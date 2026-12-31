@@ -2,6 +2,7 @@ import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 import {
   getServerEnv,
@@ -13,8 +14,15 @@ import type { Database } from "@/types/database";
 /**
  * Cookie-backed Supabase client for Server Components, Route Handlers,
  * and Server Actions. Enforces PostgreSQL RLS under the caller's session.
+ *
+ * Calls `await connection()` before constructing the client so Next.js 16
+ * Cache Components / PPR always renders session-dependent trees at request
+ * time instead of hitting `Date.now()` inside `@supabase/auth-js` during
+ * static prerendering.
  */
 export async function createSupabaseServerClient() {
+  await connection();
+
   const env = getServerEnv();
   const publicKey = getServerSupabasePublicKey();
 
@@ -38,7 +46,7 @@ export async function createSupabaseServerClient() {
           }
         } catch {
           // Called from a Server Component render where cookies are read-only;
-          // session cookie refresh is handled in src/proxy.ts (Phase 2).
+          // session cookie refresh is handled in src/proxy.ts.
         }
       },
     },

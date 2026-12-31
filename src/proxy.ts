@@ -12,6 +12,8 @@ const AUTH_ENTRY_PATHS = new Set([
   "/admin-login",
 ]);
 
+const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
 function isProtectedPath(pathname: string): "customer" | "owner" | "admin" | null {
   if (pathname === "/account" || pathname.startsWith("/account/")) return "customer";
   if (pathname === "/owner" || pathname.startsWith("/owner/")) return "owner";
@@ -30,8 +32,68 @@ function loginPathForPortal(portal: "customer" | "owner" | "admin"): string {
   }
 }
 
+function isSameOriginMutation(request: NextRequest): boolean {
+  const originHeader = request.headers.get("origin");
+  if (!originHeader) {
+    // Non-browser API clients or same-origin requests without Origin header
+    return true;
+  }
+
+  let originHost: string;
+  try {
+    originHost = new URL(originHeader).host.toLowerCase();
+  } catch {
+    return false;
+  }
+
+  const requestHost = (
+    request.headers.get("x-forwarded-host") ??
+    request.headers.get("host") ??
+    request.nextUrl.host
+  )
+    .split(",")[0]
+    ?.trim()
+    .toLowerCase();
+
+  if (requestHost && originHost === requestHost) {
+    return true;
+  }
+
+  const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL;
+  if (configuredAppUrl) {
+    try {
+      if (new URL(configuredAppUrl).host.toLowerCase() === originHost) {
+        return true;
+      }
+    } catch {
+      // Ignore invalid env value
+    }
+  }
+
+  return false;
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Defense-in-depth CSRF Origin verification for state-changing API mutations
+  if (
+    pathname.startsWith("/api/") &&
+    !pathname.startsWith("/api/schedules/") &&
+    MUTATING_METHODS.has(request.method) &&
+    !isSameOriginMutation(request)
+  ) {
+    return NextResponse.json(
+      {
+        error: {
+          code: "FORBIDDEN",
+          message: "Cross-origin state-changing API requests are not permitted.",
+        },
+      },
+      { status: 403, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
   const requiredPortal = isProtectedPath(pathname);
   const isAuthEntry = AUTH_ENTRY_PATHS.has(pathname);
 

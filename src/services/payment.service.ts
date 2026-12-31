@@ -21,6 +21,7 @@ import type {
 import { recordAuditLog } from "@/services/audit.service";
 import { requireRole } from "@/services/auth-context.service";
 import { runBookingExpirationSweep } from "@/services/booking.service";
+import { notifyUserExternally } from "@/services/notification.service";
 import type {
   BookingStatus,
   PaymentMethod,
@@ -177,6 +178,22 @@ export async function submitDirectCustomerPayment(params: {
   const row = Array.isArray(data) ? data[0] : data;
   if (!row) throw new NotFoundError("Payment submission returned no record.");
 
+  // Fan out optional external notification to turf owner (non-blocking)
+  void adminClient
+    .from("bookings")
+    .select("owner_id, booking_reference")
+    .eq("id", row.booking_id)
+    .maybeSingle()
+    .then(({ data: bk }) => {
+      if (bk?.owner_id) {
+        return notifyUserExternally({
+          userId: bk.owner_id,
+          subject: `Payment Submitted for ${bk.booking_reference}`,
+          body: `A customer submitted ${params.input.paymentMethod} payment (৳${params.input.amountBdt}) for ${bk.booking_reference}. Verify receipt in your Owner Portal.`,
+        });
+      }
+    });
+
   return {
     paymentId: row.payment_id,
     bookingId: row.booking_id,
@@ -202,6 +219,22 @@ export async function verifyDirectCustomerPayment(input: VerifyPaymentInput) {
   if (error) throw mapPostgresError(error);
   const row = Array.isArray(data) ? data[0] : data;
   if (!row) throw new NotFoundError("Payment record not found.");
+
+  // Fan out optional external notification to customer (non-blocking)
+  void adminClient
+    .from("bookings")
+    .select("customer_id, booking_reference")
+    .eq("id", row.booking_id)
+    .maybeSingle()
+    .then(({ data: bk }) => {
+      if (bk?.customer_id) {
+        return notifyUserExternally({
+          userId: bk.customer_id,
+          subject: `Payment Update for ${bk.booking_reference}`,
+          body: `Your payment status for ${bk.booking_reference} is now ${row.payment_status} (booking: ${row.booking_status}).`,
+        });
+      }
+    });
 
   if (actor.role === "admin") {
     await recordAuditLog({

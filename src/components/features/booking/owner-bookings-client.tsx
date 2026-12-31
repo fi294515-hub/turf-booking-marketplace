@@ -173,6 +173,47 @@ export function OwnerBookingsClient({ bookings }: OwnerBookingsClientProps) {
     }
   }
 
+  async function handleMarkNoShow(booking: BookingListItem) {
+    const reason = window.prompt(
+      `Enter optional no-show note for ${booking.bookingReference} (min 5 chars if provided):`,
+      "Customer did not arrive for scheduled session",
+    );
+    if (reason === null) return;
+
+    setBusyId(booking.id);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/bookings/no-show", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          bookingId: booking.id,
+          reason: reason.trim().length >= 5 ? reason.trim() : undefined,
+        }),
+      });
+      const payload = await res.json();
+      if (!res.ok) {
+        setFeedback({
+          type: "error",
+          text: payload?.error?.message ?? "Unable to mark booking as no-show.",
+        });
+        return;
+      }
+      setFeedback({
+        type: "success",
+        text: `Booking ${booking.bookingReference} marked as no-show.`,
+      });
+      router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Network error while marking no-show.",
+      });
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   function renderBookingCard(booking: BookingListItem) {
     const priceLabel = formatBdtFromPaisa(
       parseNumericStringToPaisa(booking.priceSnapshotBdt.toFixed(2)),
@@ -314,13 +355,23 @@ export function OwnerBookingsClient({ bookings }: OwnerBookingsClientProps) {
             ) : null}
 
             {booking.status === "confirmed" ? (
-              <Button
-                size="sm"
-                disabled={busyId === booking.id}
-                onClick={() => void handleMarkCompleted(booking)}
-              >
-                Mark Completed
-              </Button>
+              <>
+                <Button
+                  size="sm"
+                  disabled={busyId === booking.id}
+                  onClick={() => void handleMarkCompleted(booking)}
+                >
+                  Mark Completed
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={busyId === booking.id}
+                  onClick={() => void handleMarkNoShow(booking)}
+                >
+                  Mark No-Show
+                </Button>
+              </>
             ) : null}
 
             <Button

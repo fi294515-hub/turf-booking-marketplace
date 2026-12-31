@@ -7,7 +7,7 @@ export function getAdminNavItems(activeHref: string) {
       active: activeHref === "/admin/analytics",
     },
     {
-      label: "Bookings Monitor",
+      label: "Bookings",
       href: "/admin/bookings",
       active: activeHref === "/admin/bookings",
     },
@@ -27,14 +27,24 @@ export function getAdminNavItems(activeHref: string) {
       active: activeHref === "/admin/trust",
     },
     {
-      label: "Owners & Verification",
+      label: "Customers",
+      href: "/admin/customers",
+      active: activeHref === "/admin/customers",
+    },
+    {
+      label: "Owners",
       href: "/admin/owners",
       active: activeHref === "/admin/owners",
     },
     {
-      label: "Turfs & Approvals",
+      label: "Turfs",
       href: "/admin/turfs",
       active: activeHref === "/admin/turfs",
+    },
+    {
+      label: "Promos & Notices",
+      href: "/admin/communications",
+      active: activeHref === "/admin/communications",
     },
     {
       label: "Audit Logs",

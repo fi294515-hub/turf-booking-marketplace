@@ -1,7 +1,7 @@
 import { connection, NextResponse, type NextRequest } from "next/server";
 
 import { toErrorResponse } from "@/lib/errors";
-import { enforceRateLimit } from "@/lib/security/rate-limit";
+import { enforceDistributedRateLimit } from "@/lib/security/rate-limit";
 import { createBookingSchema } from "@/lib/validators/booking";
 import { requireRole } from "@/services/auth-context.service";
 import {
@@ -33,7 +33,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    enforceRateLimit(request, {
+    await enforceDistributedRateLimit(request, {
       namespace: "bookings:create",
       limit: 15,
       windowMs: 60_000,

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
@@ -20,17 +21,29 @@ import { formatDhakaDateTime } from "@/lib/utils/datetime";
 import { getCurrentUserContext } from "@/services/auth-context.service";
 import {
   listAllBookingsForAdmin,
-  type BookingListItem,
+  type AdminBookingsPageResult,
 } from "@/services/booking.service";
 
 export const metadata: Metadata = {
   title: "Admin — Bookings Monitor",
 };
 
+interface AdminBookingsSearchParams {
+  status?: string;
+  paymentStatus?: string;
+  q?: string;
+  area?: string;
+  createdFrom?: string;
+  createdTo?: string;
+  sessionFrom?: string;
+  sessionTo?: string;
+  page?: string;
+}
+
 async function AdminBookingsContent({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; paymentStatus?: string; q?: string }>;
+  searchParams: Promise<AdminBookingsSearchParams>;
 }) {
   const [params, user] = await Promise.all([
     searchParams,
@@ -42,13 +55,25 @@ async function AdminBookingsContent({
   if (user.role !== "admin") redirect(ROLE_DASHBOARD_ROUTES[user.role]);
 
   let configMissing = false;
-  let bookings: BookingListItem[] = [];
+  let result: AdminBookingsPageResult = {
+    items: [],
+    total: 0,
+    page: 1,
+    pageSize: 25,
+    totalPages: 1,
+  };
 
   try {
-    bookings = await listAllBookingsForAdmin({
+    result = await listAllBookingsForAdmin({
       status: params.status,
       paymentStatus: params.paymentStatus,
       search: params.q,
+      area: params.area,
+      createdFrom: params.createdFrom,
+      createdTo: params.createdTo,
+      sessionFrom: params.sessionFrom,
+      sessionTo: params.sessionTo,
+      page: params.page ? Number(params.page) : 1,
     });
   } catch (error) {
     if (error instanceof ConfigurationError) {
@@ -56,6 +81,22 @@ async function AdminBookingsContent({
     } else {
       throw error;
     }
+  }
+
+  function buildPageHref(nextPage: number): string {
+    const sp = new URLSearchParams();
+    if (params.q) sp.set("q", params.q);
+    if (params.area) sp.set("area", params.area);
+    if (params.status && params.status !== "all") sp.set("status", params.status);
+    if (params.paymentStatus && params.paymentStatus !== "all")
+      sp.set("paymentStatus", params.paymentStatus);
+    if (params.createdFrom) sp.set("createdFrom", params.createdFrom);
+    if (params.createdTo) sp.set("createdTo", params.createdTo);
+    if (params.sessionFrom) sp.set("sessionFrom", params.sessionFrom);
+    if (params.sessionTo) sp.set("sessionTo", params.sessionTo);
+    if (nextPage > 1) sp.set("page", String(nextPage));
+    const qs = sp.toString();
+    return qs ? `/admin/bookings?${qs}` : "/admin/bookings";
   }
 
   return (
@@ -67,31 +108,38 @@ async function AdminBookingsContent({
     >
       <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold text-ink">
-            Platform Bookings Monitor ({bookings.length})
+          <h1 className="font-display text-3xl font-black italic uppercase tracking-tight text-ink">
+            Platform Bookings Monitor ({result.total})
           </h1>
           <p className="text-sm text-muted">
-            Inspect every marketplace booking, separate payment states, and
-            review complete status transition timelines.
+            Inspect every marketplace booking across created date, session date,
+            location, booking status, and payment status.
           </p>
         </div>
 
         <form
           method="get"
           action="/admin/bookings"
-          className="grid gap-3 rounded-xl border border-line bg-surface p-4 shadow-xs sm:grid-cols-4"
+          className="grid gap-3 rounded-xl border border-line bg-surface p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-4"
         >
           <input
             type="search"
             name="q"
             defaultValue={params.q ?? ""}
-            placeholder="Ref, turf, customer, owner, area..."
-            className="rounded-lg border border-control px-3 py-2 text-xs"
+            placeholder="Ref, turf, customer, owner..."
+            className="h-10 rounded-lg border border-control bg-paper px-3 text-xs text-ink placeholder:text-control"
+          />
+          <input
+            type="text"
+            name="area"
+            defaultValue={params.area ?? ""}
+            placeholder="Area or city (e.g. Dhanmondi)"
+            className="h-10 rounded-lg border border-control bg-paper px-3 text-xs text-ink placeholder:text-control"
           />
           <select
             name="status"
             defaultValue={params.status ?? "all"}
-            className="rounded-lg border border-control bg-paper px-3 py-2 text-xs"
+            className="h-10 rounded-lg border border-control bg-paper px-3 text-xs text-ink"
           >
             <option value="all">All Booking Statuses</option>
             {Object.entries(BOOKING_STATUS_LABELS).map(([k, label]) => (
@@ -103,7 +151,7 @@ async function AdminBookingsContent({
           <select
             name="paymentStatus"
             defaultValue={params.paymentStatus ?? "all"}
-            className="rounded-lg border border-control bg-paper px-3 py-2 text-xs"
+            className="h-10 rounded-lg border border-control bg-paper px-3 text-xs text-ink"
           >
             <option value="all">All Payment Statuses</option>
             {Object.entries(PAYMENT_STATUS_LABELS).map(([k, label]) => (
@@ -112,12 +160,58 @@ async function AdminBookingsContent({
               </option>
             ))}
           </select>
-          <button
-            type="submit"
-            className="rounded-lg bg-violet px-4 py-2 text-xs font-semibold text-white hover:bg-violet-hover cursor-pointer"
-          >
-            Filter Bookings
-          </button>
+
+          <label className="space-y-1 text-[11px] font-semibold text-muted">
+            <span>Created From</span>
+            <input
+              type="date"
+              name="createdFrom"
+              defaultValue={params.createdFrom ?? ""}
+              className="h-9 w-full rounded-lg border border-control bg-paper px-2.5 text-xs text-ink"
+            />
+          </label>
+          <label className="space-y-1 text-[11px] font-semibold text-muted">
+            <span>Created To</span>
+            <input
+              type="date"
+              name="createdTo"
+              defaultValue={params.createdTo ?? ""}
+              className="h-9 w-full rounded-lg border border-control bg-paper px-2.5 text-xs text-ink"
+            />
+          </label>
+          <label className="space-y-1 text-[11px] font-semibold text-muted">
+            <span>Session From</span>
+            <input
+              type="date"
+              name="sessionFrom"
+              defaultValue={params.sessionFrom ?? ""}
+              className="h-9 w-full rounded-lg border border-control bg-paper px-2.5 text-xs text-ink"
+            />
+          </label>
+          <label className="space-y-1 text-[11px] font-semibold text-muted">
+            <span>Session To</span>
+            <input
+              type="date"
+              name="sessionTo"
+              defaultValue={params.sessionTo ?? ""}
+              className="h-9 w-full rounded-lg border border-control bg-paper px-2.5 text-xs text-ink"
+            />
+          </label>
+
+          <div className="flex items-center gap-2 sm:col-span-2 lg:col-span-4">
+            <button
+              type="submit"
+              className="h-10 rounded-lg bg-violet px-5 text-xs font-bold text-white hover:bg-violet-hover cursor-pointer"
+            >
+              Filter Bookings
+            </button>
+            <Link
+              href="/admin/bookings"
+              className="inline-flex h-10 items-center rounded-lg border border-control bg-paper px-4 text-xs font-bold text-muted hover:text-ink"
+            >
+              Reset
+            </Link>
+          </div>
         </form>
 
         {configMissing ? (
@@ -125,13 +219,13 @@ async function AdminBookingsContent({
             Configure <code>SUPABASE_SERVICE_ROLE_KEY</code> to monitor
             platform-wide bookings.
           </Alert>
-        ) : bookings.length === 0 ? (
+        ) : result.items.length === 0 ? (
           <div className="rounded-xl border border-dashed border-control bg-paper p-10 text-center text-sm text-muted">
             No bookings match the current filters.
           </div>
         ) : (
           <div className="space-y-3">
-            {bookings.map((b) => (
+            {result.items.map((b) => (
               <details
                 key={b.id}
                 className="rounded-xl border border-line bg-surface p-4 shadow-xs"
@@ -148,7 +242,8 @@ async function AdminBookingsContent({
                             ? "success"
                             : b.status === "rejected" ||
                                 b.status === "cancelled" ||
-                                b.status === "expired"
+                                b.status === "expired" ||
+                                b.status === "no_show"
                               ? "danger"
                               : "warning"
                         }
@@ -160,8 +255,9 @@ async function AdminBookingsContent({
                       </Badge>
                     </div>
                     <p className="text-muted">
-                      <strong>{b.turfName}</strong> ({b.turfArea}) · Customer:{" "}
-                      {b.customerName} · Owner: {b.ownerName}
+                      <strong className="text-ink">{b.turfName}</strong> (
+                      {b.turfArea}) · Customer: {b.customerName} · Owner:{" "}
+                      {b.ownerName}
                     </p>
                   </div>
 
@@ -179,7 +275,7 @@ async function AdminBookingsContent({
                   </div>
                 </summary>
 
-                <div className="mt-4 border-t border-line/70 pt-3 text-xs space-y-2">
+                <div className="mt-4 space-y-2 border-t border-line/70 pt-3 text-xs">
                   <p className="text-muted">
                     Created: {formatDhakaDateTime(b.createdAt)} · Session Date:{" "}
                     {b.sessionDate}
@@ -203,6 +299,36 @@ async function AdminBookingsContent({
                 </div>
               </details>
             ))}
+
+            {result.totalPages > 1 ? (
+              <nav
+                aria-label="Bookings pagination"
+                className="flex items-center justify-between border-t border-line pt-4 text-xs"
+              >
+                <span className="text-muted">
+                  Page {result.page} of {result.totalPages} ({result.total}{" "}
+                  total)
+                </span>
+                <div className="flex gap-2">
+                  {result.page > 1 ? (
+                    <Link
+                      href={buildPageHref(result.page - 1)}
+                      className="rounded-lg border border-control bg-surface px-3.5 py-1.5 font-bold text-ink hover:border-accent"
+                    >
+                      Previous
+                    </Link>
+                  ) : null}
+                  {result.page < result.totalPages ? (
+                    <Link
+                      href={buildPageHref(result.page + 1)}
+                      className="rounded-lg bg-violet px-3.5 py-1.5 font-bold text-white hover:bg-violet-hover"
+                    >
+                      Next
+                    </Link>
+                  ) : null}
+                </div>
+              </nav>
+            ) : null}
           </div>
         )}
       </div>
@@ -213,7 +339,7 @@ async function AdminBookingsContent({
 export default function AdminBookingsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; paymentStatus?: string; q?: string }>;
+  searchParams: Promise<AdminBookingsSearchParams>;
 }) {
   return (
     <Suspense fallback={<PortalSkeleton />}>

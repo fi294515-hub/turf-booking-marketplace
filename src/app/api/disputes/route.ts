@@ -1,7 +1,7 @@
 import { connection, NextResponse, type NextRequest } from "next/server";
 
 import { toErrorResponse } from "@/lib/errors";
-import { enforceRateLimit } from "@/lib/security/rate-limit";
+import { enforceDistributedRateLimit } from "@/lib/security/rate-limit";
 import { openDisputeSchema } from "@/lib/validators/experience";
 import { requireAuth, requireRole } from "@/services/auth-context.service";
 import {
@@ -25,7 +25,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    enforceRateLimit(request, {
+    await enforceDistributedRateLimit(request, {
       namespace: "disputes:create",
       limit: 5,
       windowMs: 300_000,

@@ -1,14 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { toErrorResponse } from "@/lib/errors";
-import { enforceRateLimit } from "@/lib/security/rate-limit";
+import { enforceDistributedRateLimit } from "@/lib/security/rate-limit";
 import { submitReviewSchema } from "@/lib/validators/experience";
 import { requireRole } from "@/services/auth-context.service";
 import { submitCustomerReview } from "@/services/reviews.service";
 
 export async function POST(request: NextRequest) {
   try {
-    enforceRateLimit(request, {
+    await enforceDistributedRateLimit(request, {
       namespace: "reviews:create",
       limit: 10,
       windowMs: 60_000,
