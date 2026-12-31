@@ -118,11 +118,11 @@ async function OwnerDashboardContent({
           </Alert>
         ) : null}
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+        <section className="rounded-2xl border border-line bg-surface p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-bold text-slate-900">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="font-display text-3xl font-black italic uppercase tracking-tight text-ink sm:text-4xl">
                   {ownerProfile?.business_name ?? user.fullName}
                 </h1>
                 <Badge
@@ -135,56 +135,59 @@ async function OwnerDashboardContent({
                   Verification: {ownerProfile?.verification_status ?? "pending"}
                 </Badge>
               </div>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-muted">
                 {metrics.assignedTurfsCount} assigned{" "}
                 {metrics.assignedTurfsCount === 1 ? "turf" : "turfs"} ·{" "}
                 {ownerProfile?.city ?? "Dhaka"}
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5">
               <Link
                 href="/owner/turfs"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-violet px-4 text-xs font-bold text-white transition-colors hover:bg-violet-hover"
               >
                 <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
                 Manage Turfs &amp; Slots
               </Link>
               <Link
                 href="/owner/calendar"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-control bg-raised px-4 text-xs font-bold text-ink transition-colors hover:border-accent hover:text-accent"
               >
-                <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                <CalendarDays className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                 Booking Calendar
               </Link>
             </div>
           </div>
         </section>
 
-        {/* Booking Requests & Action Queue (strictly separated from confirmed bookings) */}
+        {/* Booking Requests & Action Queue */}
         <section className="space-y-3">
           <div>
-            <h2 className="text-sm font-bold uppercase tracking-wide text-slate-700">
-              Booking Requests &amp; Pending Actions
+            <h2 className="font-display text-2xl font-black italic uppercase tracking-tight text-ink">
+              Booking requests &amp; pending actions
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted">
               Unconfirmed requests and payment verifications requiring owner
               attention.
             </p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
             {requestMetrics.map((item) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.label}
-                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+                  className="rounded-xl border border-line bg-surface p-4"
                 >
-                  <div className="flex items-center justify-between text-slate-500">
-                    <span className="text-xs font-medium">{item.label}</span>
-                    <Icon className="h-4 w-4 text-amber-600" aria-hidden="true" />
+                  <div className="flex items-center justify-between text-muted">
+                    <span className="text-xs font-bold">{item.label}</span>
+                    <Icon
+                      className="h-4 w-4 text-amber-300"
+                      aria-hidden="true"
+                    />
                   </div>
-                  <p className="mt-2 text-2xl font-bold text-slate-900">
+                  <p className="mt-2 font-display text-4xl font-black text-ink">
                     {item.value}
                   </p>
                 </div>
@@ -196,14 +199,11 @@ async function OwnerDashboardContent({
         {/* Confirmed Bookings & Financial Summary */}
         <section className="space-y-3">
           <div>
-            <h2 className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wide text-slate-700">
-              <CheckCircle2
-                className="h-4 w-4 text-emerald-700"
-                aria-hidden="true"
-              />
-              Confirmed Bookings &amp; Financials
+            <h2 className="flex items-center gap-2 font-display text-2xl font-black italic uppercase tracking-tight text-lime">
+              <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+              Confirmed bookings &amp; financials
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted">
               Verified bookings only — unverified payment submissions are never
               counted as confirmed revenue.
             </p>
@@ -212,15 +212,15 @@ async function OwnerDashboardContent({
             {confirmedMetrics.map((item) => (
               <div
                 key={item.label}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+                className="rounded-xl border border-line bg-surface p-5"
               >
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <p className="text-xs font-bold uppercase tracking-wider text-muted">
                   {item.label}
                 </p>
-                <p className="mt-2 text-2xl font-bold text-slate-900">
+                <p className="mt-2 font-display text-3xl font-black text-ink">
                   {item.value}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">{item.sub}</p>
+                <p className="mt-1 text-xs text-muted">{item.sub}</p>
               </div>
             ))}
           </div>

@@ -36,10 +36,10 @@ async function OwnerTurfsContent() {
     >
       <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
+          <h1 className="text-xl font-bold text-ink">
             Assigned Turfs &amp; Availability Management
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             Update facility details, upload turf photos, configure weekly hours
             and pricing rules, and schedule maintenance blocks.
           </p>

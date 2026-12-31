@@ -39,8 +39,8 @@ async function CustomerNotificationsContent() {
     >
       <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Notifications</h1>
-          <p className="text-sm text-slate-600">
+          <h1 className="text-xl font-bold text-ink">Notifications</h1>
+          <p className="text-sm text-muted">
             Real-time updates for booking requests, payment verification,
             upcoming match reminders, refunds, and disputes.
           </p>

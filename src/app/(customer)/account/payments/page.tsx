@@ -47,15 +47,15 @@ async function CustomerPaymentsContent() {
     >
       <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Payment Records</h1>
-          <p className="text-sm text-slate-600">
+          <h1 className="text-xl font-bold text-ink">Payment Records</h1>
+          <p className="text-sm text-muted">
             Complete history of your direct customer-to-owner payments and owner
             verification statuses.
           </p>
         </div>
 
         {payments.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">
+          <div className="rounded-xl border border-dashed border-control bg-paper p-10 text-center text-sm text-muted">
             No payment records submitted yet. Submit payment details from{" "}
             <strong>My Bookings</strong> once a turf owner accepts your booking
             request.
@@ -65,12 +65,12 @@ async function CustomerPaymentsContent() {
             {payments.map((p) => (
               <article
                 key={p.id}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3"
+                className="rounded-xl border border-line bg-surface p-5 shadow-xs space-y-3"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-sm font-bold text-slate-900">
+                      <span className="font-mono text-sm font-bold text-ink">
                         {p.bookingReference}
                       </span>
                       <Badge
@@ -88,13 +88,13 @@ async function CustomerPaymentsContent() {
                         {PAYMENT_METHOD_LABELS[p.paymentMethod]}
                       </Badge>
                     </div>
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="text-sm font-semibold text-ink">
                       {formatBdtFromPaisa(
                         parseNumericStringToPaisa(p.amountBdt.toFixed(2)),
                       )}{" "}
                       · {p.turfName}
                     </p>
-                    <p className="text-xs text-slate-600">
+                    <p className="text-xs text-muted">
                       Trx Ref:{" "}
                       <strong className="font-mono">
                         {p.transactionReference ?? "N/A"}
@@ -102,7 +102,7 @@ async function CustomerPaymentsContent() {
                       · Submitted {formatDhakaDateTime(p.createdAt)}
                     </p>
                     {p.rejectionReason ? (
-                      <p className="text-xs font-medium text-red-700">
+                      <p className="text-xs font-medium text-rose-300">
                         Rejection reason: {p.rejectionReason}
                       </p>
                     ) : null}
@@ -111,8 +111,8 @@ async function CustomerPaymentsContent() {
                 </div>
 
                 {p.verificationHistory.length > 0 ? (
-                  <div className="border-t border-slate-100 pt-2.5">
-                    <ul className="space-y-1 text-xs text-slate-600">
+                  <div className="border-t border-line/70 pt-2.5">
+                    <ul className="space-y-1 text-xs text-muted">
                       {p.verificationHistory.map((h) => (
                         <li
                           key={h.id}
@@ -124,7 +124,7 @@ async function CustomerPaymentsContent() {
                             </strong>
                             {h.notes ? ` — ${h.notes}` : ""}
                           </span>
-                          <span className="text-slate-400">
+                          <span className="text-control">
                             {formatDhakaDateTime(h.createdAt)}
                           </span>
                         </li>

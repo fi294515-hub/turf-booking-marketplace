@@ -40,10 +40,10 @@ export function OwnerNotificationsClient({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
+          <h1 className="text-xl font-bold text-ink">
             Owner Notifications
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             Booking requests, payment submissions, cancellations, and commission
             updates.
           </p>
@@ -66,12 +66,12 @@ export function OwnerNotificationsClient({
       </div>
 
       {notifications.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <Bell className="mx-auto h-8 w-8 text-slate-400" aria-hidden="true" />
-          <p className="mt-2 text-sm font-medium text-slate-900">
+        <div className="rounded-xl border border-dashed border-control bg-paper p-10 text-center">
+          <Bell className="mx-auto h-8 w-8 text-control" aria-hidden="true" />
+          <p className="mt-2 text-sm font-medium text-ink">
             No notifications yet
           </p>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-muted">
             You will receive alerts here whenever customers submit booking
             requests or payment proofs.
           </p>
@@ -83,20 +83,20 @@ export function OwnerNotificationsClient({
               key={item.id}
               className={
                 item.isRead
-                  ? "rounded-xl border border-slate-200 bg-white p-4"
-                  : "rounded-xl border border-emerald-200 bg-emerald-50/40 p-4"
+                  ? "rounded-xl border border-line bg-surface p-4"
+                  : "rounded-xl border border-lime/35 bg-lime/8 p-4"
               }
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <h2 className="text-sm font-semibold text-slate-900">
+                    <h2 className="text-sm font-semibold text-ink">
                       {item.title}
                     </h2>
                     {!item.isRead ? <Badge variant="success">New</Badge> : null}
                   </div>
-                  <p className="text-sm text-slate-700">{item.body}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-sm text-muted">{item.body}</p>
+                  <p className="text-xs text-muted">
                     {formatDhakaDateTime(item.createdAt)}
                   </p>
                 </div>
@@ -105,7 +105,7 @@ export function OwnerNotificationsClient({
                   {item.actionUrl ? (
                     <Link
                       href={item.actionUrl}
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                      className="rounded-lg border border-control bg-paper px-3 py-1.5 text-xs font-semibold text-ink hover:bg-paper"
                     >
                       Open
                     </Link>

@@ -50,7 +50,7 @@ export function NotificationsCenterClient({
       {error && <Alert variant="error">{error}</Alert>}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-muted">
           Showing {items.length} recent notification(s) · {unreadCount} unread
         </p>
         {unreadCount > 0 && (
@@ -68,12 +68,12 @@ export function NotificationsCenterClient({
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <Bell className="mx-auto h-8 w-8 text-slate-400" aria-hidden="true" />
-          <p className="mt-2 text-sm font-semibold text-slate-900">
+        <div className="rounded-xl border border-dashed border-control bg-paper p-10 text-center">
+          <Bell className="mx-auto h-8 w-8 text-control" aria-hidden="true" />
+          <p className="mt-2 text-sm font-semibold text-ink">
             You&apos;re all caught up
           </p>
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-muted">
             Booking status updates, payment verifications, match reminders, and
             support responses will appear here.
           </p>
@@ -85,14 +85,14 @@ export function NotificationsCenterClient({
               key={item.id}
               className={`rounded-xl border p-4 shadow-xs transition-colors ${
                 item.isRead
-                  ? "border-slate-200 bg-white"
-                  : "border-emerald-200 bg-emerald-50/40"
+                  ? "border-line bg-surface"
+                  : "border-lime/35 bg-lime/8"
               }`}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-sm font-semibold text-slate-900">
+                    <h2 className="text-sm font-semibold text-ink">
                       {item.title}
                     </h2>
                     {!item.isRead && <Badge variant="info">New</Badge>}
@@ -100,10 +100,10 @@ export function NotificationsCenterClient({
                       {item.eventType.replaceAll("_", " ")}
                     </Badge>
                   </div>
-                  <p className="text-xs leading-5 text-slate-700">
+                  <p className="text-xs leading-5 text-muted">
                     {item.body}
                   </p>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-muted">
                     {formatDhakaDateTime(item.createdAt)} (Asia/Dhaka)
                   </p>
                 </div>
@@ -112,7 +112,7 @@ export function NotificationsCenterClient({
                   {item.actionUrl && (
                     <Link
                       href={item.actionUrl}
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                      className="rounded-lg border border-control bg-paper px-3 py-1.5 text-xs font-semibold text-ink hover:bg-paper"
                     >
                       Open
                     </Link>

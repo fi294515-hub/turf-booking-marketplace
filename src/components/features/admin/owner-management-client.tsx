@@ -231,10 +231,10 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
+          <h1 className="text-xl font-bold text-ink">
             Turf Owner Management ({owners.length})
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             Invite turf owners securely, verify business details, set custom
             commission rates, and manage account status.
           </p>
@@ -248,11 +248,11 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
       {feedback ? <Alert variant={feedback.type}>{feedback.text}</Alert> : null}
 
       {showInvite ? (
-        <section className="rounded-xl border border-emerald-200 bg-white p-6 shadow-xs">
-          <h2 className="text-base font-semibold text-slate-900">
+        <section className="rounded-xl border border-lime/35 bg-surface p-6 shadow-xs">
+          <h2 className="text-base font-semibold text-ink">
             Invite a Turf Owner
           </h2>
-          <p className="mt-0.5 text-xs text-slate-600">
+          <p className="mt-0.5 text-xs text-muted">
             Sends an email invitation link to set their password and creates
             their pending owner profile.
           </p>
@@ -314,9 +314,9 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
       ) : null}
 
       {editingOwner ? (
-        <section className="rounded-xl border border-sky-200 bg-white p-6 shadow-xs space-y-4">
+        <section className="rounded-xl border border-accent/35 bg-surface p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-ink">
               Edit Owner Profile: {editingOwner.businessName}
             </h2>
             <Button
@@ -412,15 +412,15 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
       ) : null}
 
       {owners.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">
+        <div className="rounded-xl border border-dashed border-control bg-paper p-10 text-center text-sm text-muted">
           No turf owners have been onboarded yet. Click{" "}
           <strong>Invite New Owner</strong> above to create your first partner
           account.
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
+        <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-xs">
+          <table className="min-w-full divide-y divide-line text-left text-sm">
+            <thead className="bg-paper text-xs font-semibold uppercase tracking-wide text-muted">
               <tr>
                 <th className="px-4 py-3">Owner &amp; Business</th>
                 <th className="px-4 py-3">City / Contact</th>
@@ -430,22 +430,22 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line/70">
               {owners.map((owner) => {
                 const isBusy = busyId === owner.userId;
                 return (
-                  <tr key={owner.userId} className="hover:bg-slate-50/70">
+                  <tr key={owner.userId} className="hover:bg-paper/75">
                     <td className="px-4 py-3.5">
-                      <p className="font-semibold text-slate-900">
+                      <p className="font-semibold text-ink">
                         {owner.businessName}
                       </p>
-                      <p className="text-xs text-slate-600">
+                      <p className="text-xs text-muted">
                         {owner.fullName} · {owner.email}
                       </p>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-slate-700">
+                    <td className="px-4 py-3.5 text-xs text-muted">
                       <p className="font-medium">{owner.city}</p>
-                      <p className="text-slate-500">{owner.businessPhone}</p>
+                      <p className="text-muted">{owner.businessPhone}</p>
                     </td>
                     <td className="px-4 py-3.5">
                       <Badge
@@ -469,9 +469,9 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
                         {owner.accountStatus}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3.5 text-xs text-slate-700">
+                    <td className="px-4 py-3.5 text-xs text-muted">
                       <p>{owner.turfCount} assigned</p>
-                      <p className="text-slate-500">
+                      <p className="text-muted">
                         Rate:{" "}
                         {owner.customCommissionRate !== null
                           ? `${owner.customCommissionRate}%`

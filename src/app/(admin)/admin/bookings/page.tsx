@@ -67,10 +67,10 @@ async function AdminBookingsContent({
     >
       <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
+          <h1 className="text-xl font-bold text-ink">
             Platform Bookings Monitor ({bookings.length})
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             Inspect every marketplace booking, separate payment states, and
             review complete status transition timelines.
           </p>
@@ -79,19 +79,19 @@ async function AdminBookingsContent({
         <form
           method="get"
           action="/admin/bookings"
-          className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:grid-cols-4"
+          className="grid gap-3 rounded-xl border border-line bg-surface p-4 shadow-xs sm:grid-cols-4"
         >
           <input
             type="search"
             name="q"
             defaultValue={params.q ?? ""}
             placeholder="Ref, turf, customer, owner, area..."
-            className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+            className="rounded-lg border border-control px-3 py-2 text-xs"
           />
           <select
             name="status"
             defaultValue={params.status ?? "all"}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+            className="rounded-lg border border-control bg-paper px-3 py-2 text-xs"
           >
             <option value="all">All Booking Statuses</option>
             {Object.entries(BOOKING_STATUS_LABELS).map(([k, label]) => (
@@ -103,7 +103,7 @@ async function AdminBookingsContent({
           <select
             name="paymentStatus"
             defaultValue={params.paymentStatus ?? "all"}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+            className="rounded-lg border border-control bg-paper px-3 py-2 text-xs"
           >
             <option value="all">All Payment Statuses</option>
             {Object.entries(PAYMENT_STATUS_LABELS).map(([k, label]) => (
@@ -114,7 +114,7 @@ async function AdminBookingsContent({
           </select>
           <button
             type="submit"
-            className="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
+            className="rounded-lg bg-violet px-4 py-2 text-xs font-semibold text-white hover:bg-violet-hover cursor-pointer"
           >
             Filter Bookings
           </button>
@@ -126,7 +126,7 @@ async function AdminBookingsContent({
             platform-wide bookings.
           </Alert>
         ) : bookings.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">
+          <div className="rounded-xl border border-dashed border-control bg-paper p-10 text-center text-sm text-muted">
             No bookings match the current filters.
           </div>
         ) : (
@@ -134,12 +134,12 @@ async function AdminBookingsContent({
             {bookings.map((b) => (
               <details
                 key={b.id}
-                className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+                className="rounded-xl border border-line bg-surface p-4 shadow-xs"
               >
                 <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 text-xs">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono font-bold text-slate-900">
+                      <span className="font-mono font-bold text-ink">
                         {b.bookingReference}
                       </span>
                       <Badge
@@ -159,28 +159,28 @@ async function AdminBookingsContent({
                         Payment: {PAYMENT_STATUS_LABELS[b.paymentStatus]}
                       </Badge>
                     </div>
-                    <p className="text-slate-700">
+                    <p className="text-muted">
                       <strong>{b.turfName}</strong> ({b.turfArea}) · Customer:{" "}
                       {b.customerName} · Owner: {b.ownerName}
                     </p>
                   </div>
 
                   <div className="text-right">
-                    <p className="font-bold text-emerald-800">
+                    <p className="font-bold text-lime">
                       {formatBdtFromPaisa(
                         parseNumericStringToPaisa(
                           b.priceSnapshotBdt.toFixed(2),
                         ),
                       )}
                     </p>
-                    <p className="text-slate-500">
+                    <p className="text-muted">
                       Session: {formatDhakaDateTime(b.slotStart)}
                     </p>
                   </div>
                 </summary>
 
-                <div className="mt-4 border-t border-slate-100 pt-3 text-xs space-y-2">
-                  <p className="text-slate-500">
+                <div className="mt-4 border-t border-line/70 pt-3 text-xs space-y-2">
+                  <p className="text-muted">
                     Created: {formatDhakaDateTime(b.createdAt)} · Session Date:{" "}
                     {b.sessionDate}
                   </p>
@@ -188,13 +188,13 @@ async function AdminBookingsContent({
                     {b.statusHistory.map((h) => (
                       <li
                         key={h.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded bg-slate-50 px-2.5 py-1.5"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded bg-paper px-2.5 py-1.5"
                       >
                         <span>
                           <strong>{BOOKING_STATUS_LABELS[h.toStatus]}</strong>
                           {h.reason ? ` — ${h.reason}` : ""}
                         </span>
-                        <span className="text-slate-500">
+                        <span className="text-muted">
                           {formatDhakaDateTime(h.createdAt)}
                         </span>
                       </li>

@@ -70,10 +70,10 @@ async function AuditLogsContent({
     >
       <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
+          <h1 className="text-xl font-bold text-ink">
             Immutable Administrative Audit Logs ({result.total})
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             Append-only security record of owner invitations, verifications, turf
             approvals/rejections, suspensions, and policy changes.
           </p>
@@ -90,8 +90,8 @@ async function AuditLogsContent({
               }
               className={
                 entityType === f.key
-                  ? "rounded-full bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white"
-                  : "rounded-full border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  ? "rounded-full bg-violet px-3.5 py-1.5 text-xs font-semibold text-white"
+                  : "rounded-full border border-control bg-paper px-3.5 py-1.5 text-xs font-medium text-muted hover:bg-paper"
               }
             >
               {f.label}
@@ -105,13 +105,13 @@ async function AuditLogsContent({
             environment to inspect administrative audit logs.
           </Alert>
         ) : result.items.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">
+          <div className="rounded-xl border border-dashed border-control bg-paper p-10 text-center text-sm text-muted">
             No audit log records found for this filter.
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-              <thead className="bg-slate-50 font-semibold uppercase tracking-wide text-slate-600">
+          <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-xs">
+            <table className="min-w-full divide-y divide-line text-left text-xs">
+              <thead className="bg-paper font-semibold uppercase tracking-wide text-muted">
                 <tr>
                   <th className="px-4 py-3">Timestamp (Asia/Dhaka)</th>
                   <th className="px-4 py-3">Action</th>
@@ -120,32 +120,32 @@ async function AuditLogsContent({
                   <th className="px-4 py-3">Reason</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line/70">
                 {result.items.map((log) => (
-                  <tr key={log.id} className="hover:bg-slate-50/70">
-                    <td className="whitespace-nowrap px-4 py-3 text-slate-600">
+                  <tr key={log.id} className="hover:bg-paper/75">
+                    <td className="whitespace-nowrap px-4 py-3 text-muted">
                       {formatDhakaDateTime(log.createdAt)}
                     </td>
                     <td className="px-4 py-3">
                       <Badge variant="neutral">{log.action}</Badge>
                     </td>
-                    <td className="px-4 py-3 font-medium text-slate-900">
+                    <td className="px-4 py-3 font-medium text-ink">
                       {log.actorName}
                       {log.actorRole ? (
-                        <span className="ml-1 text-slate-500">
+                        <span className="ml-1 text-muted">
                           ({log.actorRole})
                         </span>
                       ) : null}
                     </td>
-                    <td className="px-4 py-3 font-mono text-slate-700">
+                    <td className="px-4 py-3 font-mono text-muted">
                       {log.entityType}
                       {log.entityId ? (
-                        <span className="block text-[10px] text-slate-400">
+                        <span className="block text-[10px] text-control">
                           {log.entityId}
                         </span>
                       ) : null}
                     </td>
-                    <td className="px-4 py-3 text-slate-700">
+                    <td className="px-4 py-3 text-muted">
                       {log.reason ?? "—"}
                     </td>
                   </tr>
@@ -156,7 +156,7 @@ async function AuditLogsContent({
         )}
 
         {result.totalPages > 1 ? (
-          <div className="flex items-center justify-between pt-2 text-xs text-slate-600">
+          <div className="flex items-center justify-between pt-2 text-xs text-muted">
             <span>
               Page {result.page} of {result.totalPages}
             </span>
@@ -164,7 +164,7 @@ async function AuditLogsContent({
               {result.page > 1 ? (
                 <Link
                   href={`/admin/audit-logs?entityType=${encodeURIComponent(entityType)}&page=${result.page - 1}`}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-800 hover:bg-slate-50"
+                  className="rounded-lg border border-control bg-paper px-3 py-1.5 font-semibold text-ink hover:bg-paper"
                 >
                   Previous
                 </Link>
@@ -172,7 +172,7 @@ async function AuditLogsContent({
               {result.page < result.totalPages ? (
                 <Link
                   href={`/admin/audit-logs?entityType=${encodeURIComponent(entityType)}&page=${result.page + 1}`}
-                  className="rounded-lg bg-emerald-700 px-3 py-1.5 font-semibold text-white hover:bg-emerald-800"
+                  className="rounded-lg bg-violet px-3 py-1.5 font-semibold text-white hover:bg-violet-hover"
                 >
                   Next
                 </Link>

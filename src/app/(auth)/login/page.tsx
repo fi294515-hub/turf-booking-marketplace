@@ -29,39 +29,43 @@ export default function CustomerLoginPage({
   searchParams: Promise<{ next?: string; error?: string }>;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
-      <div className="mb-6 space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Sign in to your account
+    <div className="rounded-2xl border border-line bg-surface p-6 shadow-[0_18px_48px_rgba(0,0,0,0.45)] sm:p-8">
+      <div className="mb-6 space-y-1.5">
+        <p className="flex items-center gap-2 text-xs font-extrabold tracking-[0.14em] text-accent uppercase">
+          <span className="h-[3px] w-4 -skew-x-20 bg-accent" />
+          Player access
+        </p>
+        <h1 className="font-display text-4xl leading-none font-black italic tracking-[-0.02em] text-ink uppercase">
+          Sign in
         </h1>
-        <p className="text-sm text-slate-600">
-          Manage your turf bookings, payment records, and favorite arenas.
+        <p className="text-sm text-muted">
+          Manage your turf bookings, payment records, and saved arenas.
         </p>
       </div>
 
       <Suspense
         fallback={
-          <div className="h-56 animate-pulse rounded-lg bg-slate-100" />
+          <div className="h-56 animate-pulse rounded-xl bg-raised" />
         }
       >
         <LoginContent searchParams={searchParams} />
       </Suspense>
 
-      <div className="mt-6 space-y-3 border-t border-slate-200 pt-5 text-center text-sm text-slate-600">
+      <div className="mt-6 space-y-3 border-t border-line pt-5 text-center text-sm text-muted">
         <p>
-          New to TurfBD Marketplace?{" "}
+          New to TurfBD?{" "}
           <Link
             href="/register"
-            className="font-semibold text-emerald-700 hover:text-emerald-800 hover:underline"
+            className="whitespace-nowrap font-bold text-lime hover:underline"
           >
-            Create a customer account
+            Create an account
           </Link>
         </p>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted">
           Manage a turf facility?{" "}
           <Link
             href="/owner-login"
-            className="font-medium text-slate-700 hover:underline"
+            className="font-bold text-accent hover:underline"
           >
             Turf Owner Portal
           </Link>

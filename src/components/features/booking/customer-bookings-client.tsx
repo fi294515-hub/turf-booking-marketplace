@@ -169,8 +169,8 @@ export function CustomerBookingsClient({
             className={cn(
               "rounded-full border px-3.5 py-1.5 text-xs font-semibold cursor-pointer",
               filter === key
-                ? "border-emerald-700 bg-emerald-700 text-white"
-                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
+                ? "border-lime/50 bg-violet text-white"
+                : "border-control bg-paper text-muted hover:bg-paper",
             )}
           >
             {label}
@@ -179,17 +179,17 @@ export function CustomerBookingsClient({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center space-y-3">
+        <div className="rounded-xl border border-dashed border-control bg-paper p-10 text-center space-y-3">
           <CalendarDays
-            className="mx-auto h-9 w-9 text-slate-400"
+            className="mx-auto h-9 w-9 text-control"
             aria-hidden="true"
           />
-          <p className="text-sm font-semibold text-slate-900">
+          <p className="text-sm font-semibold text-ink">
             No bookings found in this view
           </p>
           <Link
             href="/turfs"
-            className="inline-flex rounded-lg bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+            className="inline-flex rounded-lg bg-violet px-4 py-2 text-xs font-semibold text-white hover:bg-violet-hover"
           >
             Find a Turf
           </Link>
@@ -210,12 +210,12 @@ export function CustomerBookingsClient({
             return (
               <article
                 key={booking.id}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4"
+                className="rounded-xl border border-line bg-surface p-5 shadow-xs space-y-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-sm font-bold text-slate-900">
+                      <span className="font-mono text-sm font-bold text-ink">
                         {booking.bookingReference}
                       </span>
                       <Badge variant={bookingBadgeVariant(booking.status)}>
@@ -227,16 +227,16 @@ export function CustomerBookingsClient({
                     </div>
                     <Link
                       href={`/turfs/${booking.turfSlug}`}
-                      className="block text-base font-semibold text-slate-900 hover:text-emerald-700"
+                      className="block text-base font-semibold text-ink hover:text-lime"
                     >
                       {booking.turfName}{" "}
-                      <span className="text-xs font-normal text-slate-500">
+                      <span className="text-xs font-normal text-muted">
                         · {booking.turfArea}, {booking.turfCity}
                       </span>
                     </Link>
-                    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+                    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
                       <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                        <Clock className="h-3.5 w-3.5 text-control" aria-hidden="true" />
                         {formatDhakaDateTime(booking.slotStart)} →{" "}
                         {formatDhakaDateTime(booking.slotEnd, {
                           year: undefined,
@@ -244,7 +244,7 @@ export function CustomerBookingsClient({
                           day: undefined,
                         })}
                       </span>
-                      <span className="font-bold text-emerald-800">
+                      <span className="font-bold text-lime">
                         {priceText}
                       </span>
                     </p>
@@ -258,7 +258,7 @@ export function CustomerBookingsClient({
                         disabled={busyId === booking.id}
                         onClick={() => void handleCancel(booking)}
                       >
-                        <Ban className="h-3.5 w-3.5 text-red-600" aria-hidden="true" />
+                        <Ban className="h-3.5 w-3.5 text-rose-300" aria-hidden="true" />
                         {booking.status === "pending_owner_approval" ||
                         booking.status === "accepted_awaiting_payment"
                           ? "Cancel Request"
@@ -267,13 +267,13 @@ export function CustomerBookingsClient({
                     ) : null}
                     <Link
                       href={`/turfs/${booking.turfSlug}`}
-                      className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="inline-flex items-center rounded-lg border border-control bg-paper px-2.5 py-1.5 text-xs font-semibold text-muted hover:bg-paper"
                     >
                       Rebook
                     </Link>
                     <Link
                       href={`/account/support?bookingId=${booking.id}`}
-                      className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="inline-flex items-center rounded-lg border border-control bg-paper px-2.5 py-1.5 text-xs font-semibold text-muted hover:bg-paper"
                     >
                       Support / Refund
                     </Link>
@@ -291,7 +291,7 @@ export function CustomerBookingsClient({
                 </div>
 
                 {booking.status === "completed" ? (
-                  <div className="border-t border-slate-100 pt-2">
+                  <div className="border-t border-line/70 pt-2">
                     {reviewedSet.has(booking.id) ? (
                       <Badge variant="success">Verified review published</Badge>
                     ) : (
@@ -305,7 +305,7 @@ export function CustomerBookingsClient({
 
                 {booking.status === "pending_owner_approval" &&
                 booking.ownerResponseDeadlineAt ? (
-                  <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                  <p className="rounded-lg bg-amber-400/12 px-3 py-2 text-xs text-amber-100">
                     Owner response deadline:{" "}
                     <strong>
                       {formatDhakaDateTime(booking.ownerResponseDeadlineAt)}
@@ -315,9 +315,9 @@ export function CustomerBookingsClient({
                 ) : null}
 
                 {booking.status === "accepted_awaiting_payment" ? (
-                  <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-emerald-950 space-y-1.5">
+                  <div className="rounded-lg border border-lime/35 bg-lime/10 p-3.5 text-xs text-ink space-y-1.5">
                     <p className="flex items-center gap-1.5 font-semibold">
-                      <Wallet className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                      <Wallet className="h-4 w-4 text-lime" aria-hidden="true" />
                       Owner accepted your booking — Direct payment required
                     </p>
                     {booking.paymentDeadlineAt ? (
@@ -356,7 +356,7 @@ export function CustomerBookingsClient({
                 ) : null}
 
                 {booking.status === "payment_verification_pending" ? (
-                  <div className="rounded-lg border border-sky-200 bg-sky-50/70 p-3.5 text-xs text-sky-950 space-y-2">
+                  <div className="rounded-lg border border-accent/35 bg-violet-tint/70 p-3.5 text-xs text-sky-950 space-y-2">
                     <p className="font-semibold">
                       Payment submitted — awaiting turf owner verification
                     </p>
@@ -375,27 +375,27 @@ export function CustomerBookingsClient({
                 ) : null}
 
                 {booking.rejectionReason ? (
-                  <p className="text-xs font-medium text-red-700">
+                  <p className="text-xs font-medium text-rose-300">
                     Rejection reason: {booking.rejectionReason}
                   </p>
                 ) : null}
 
                 {isExpanded ? (
-                  <div className="border-t border-slate-100 pt-3">
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <div className="border-t border-line/70 pt-3">
+                    <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
                       Status History
                     </h3>
                     <ul className="mt-2 space-y-1.5">
                       {booking.statusHistory.map((h) => (
                         <li
                           key={h.id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-slate-50 px-3 py-2 text-xs"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-paper px-3 py-2 text-xs"
                         >
                           <span>
                             <strong>{BOOKING_STATUS_LABELS[h.toStatus]}</strong>
                             {h.reason ? ` — ${h.reason}` : ""}
                           </span>
-                          <span className="text-slate-500">
+                          <span className="text-muted">
                             {formatDhakaDateTime(h.createdAt)}
                           </span>
                         </li>

@@ -18,23 +18,23 @@ async function NavbarWithSession() {
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
+    <div className="flex min-h-screen flex-col bg-paper text-ink">
       <Suspense fallback={<PublicNavbar />}>
         <NavbarWithSession />
       </Suspense>
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6 lg:px-8">
-        <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 space-y-6">
-          <header className="space-y-1 border-b border-slate-200 pb-4">
-            <h1 className="text-2xl font-bold text-slate-900">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-12 sm:px-8">
+        <article className="space-y-6 rounded-2xl border border-line bg-surface p-6 sm:p-8">
+          <header className="space-y-1.5 border-b border-line pb-4">
+            <h1 className="font-display text-4xl font-black italic uppercase tracking-tight text-ink">
               Privacy Policy
             </h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs font-semibold text-muted">
               Effective 2026 · {APP_NAME} (Bangladesh)
             </p>
           </header>
 
-          <section className="space-y-2 text-sm leading-6 text-slate-700">
-            <h2 className="text-base font-semibold text-slate-900">
+          <section className="space-y-2 text-sm leading-6 text-muted">
+            <h2 className="text-base font-extrabold text-ink">
               1. Information We Collect
             </h2>
             <p>
@@ -45,8 +45,8 @@ export default function PrivacyPolicyPage() {
             </p>
           </section>
 
-          <section className="space-y-2 text-sm leading-6 text-slate-700">
-            <h2 className="text-base font-semibold text-slate-900">
+          <section className="space-y-2 text-sm leading-6 text-muted">
+            <h2 className="text-base font-extrabold text-ink">
               2. How Information Is Shared
             </h2>
             <p>
@@ -59,8 +59,8 @@ export default function PrivacyPolicyPage() {
             </p>
           </section>
 
-          <section className="space-y-2 text-sm leading-6 text-slate-700">
-            <h2 className="text-base font-semibold text-slate-900">
+          <section className="space-y-2 text-sm leading-6 text-muted">
+            <h2 className="text-base font-extrabold text-ink">
               3. Data Retention &amp; Security
             </h2>
             <p>
@@ -72,16 +72,16 @@ export default function PrivacyPolicyPage() {
             </p>
           </section>
 
-          <div className="border-t border-slate-200 pt-4 text-xs text-slate-600">
+          <div className="border-t border-line pt-4 text-xs text-muted">
             Questions? Contact{" "}
             <a
               href="mailto:support@turfbd.marketplace"
-              className="font-semibold text-emerald-700 underline"
+              className="font-bold text-lime underline"
             >
               support@turfbd.marketplace
             </a>{" "}
             or review our{" "}
-            <Link href="/terms" className="font-semibold text-emerald-700 underline">
+            <Link href="/terms" className="font-bold text-accent underline">
               Terms of Service
             </Link>
             .

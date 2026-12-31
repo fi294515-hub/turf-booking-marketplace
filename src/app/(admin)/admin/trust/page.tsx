@@ -59,10 +59,10 @@ async function AdminTrustContent() {
     >
       <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
+          <h1 className="text-xl font-bold text-ink">
             Trust, Disputes, Refunds &amp; Moderation
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             Resolve customer/owner booking disputes, decide direct-payment
             refund requests under policy, and moderate reported reviews.
           </p>

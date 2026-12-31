@@ -50,10 +50,10 @@ async function AdminCommissionsContent() {
     >
       <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
+          <h1 className="text-xl font-bold text-ink">
             Commission Ledger &amp; Settlement Control
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             Configure global and owner-specific commission rates, generate
             monthly statements, confirm owner settlements, record audited
             adjustments, and export CSV reports.

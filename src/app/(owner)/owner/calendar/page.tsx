@@ -69,16 +69,16 @@ async function OwnerCalendarContent({
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl font-bold text-slate-900">
+            <h1 className="text-xl font-bold text-ink">
               Booking &amp; Maintenance Calendar
             </h1>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-muted">
               Showing {calendar.fromDate} through {calendar.toDate} (Asia/Dhaka).
             </p>
           </div>
           <Link
             href="/owner/turfs"
-            className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+            className="rounded-lg border border-control bg-paper px-3.5 py-2 text-xs font-semibold text-ink hover:bg-paper"
           >
             Add Blocked Period
           </Link>
@@ -87,17 +87,17 @@ async function OwnerCalendarContent({
         <form
           method="get"
           action="/owner/calendar"
-          className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:grid-cols-4"
+          className="grid gap-3 rounded-xl border border-line bg-surface p-4 shadow-xs sm:grid-cols-4"
         >
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-700" htmlFor="cal-turf">
+            <label className="text-xs font-semibold text-muted" htmlFor="cal-turf">
               Turf
             </label>
             <select
               id="cal-turf"
               name="turfId"
               defaultValue={params.turfId ?? ""}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+              className="w-full rounded-lg border border-control bg-paper px-3 py-2 text-xs"
             >
               <option value="">All Assigned Turfs</option>
               {calendar.turfs.map((t) => (
@@ -109,7 +109,7 @@ async function OwnerCalendarContent({
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-700" htmlFor="cal-date">
+            <label className="text-xs font-semibold text-muted" htmlFor="cal-date">
               Start date
             </label>
             <input
@@ -117,19 +117,19 @@ async function OwnerCalendarContent({
               name="fromDate"
               type="date"
               defaultValue={fromDate}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+              className="w-full rounded-lg border border-control bg-paper px-3 py-2 text-xs"
             />
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-700" htmlFor="cal-days">
+            <label className="text-xs font-semibold text-muted" htmlFor="cal-days">
               Range
             </label>
             <select
               id="cal-days"
               name="days"
               defaultValue={String(days)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+              className="w-full rounded-lg border border-control bg-paper px-3 py-2 text-xs"
             >
               <option value="1">1 day</option>
               <option value="7">7 days</option>
@@ -141,7 +141,7 @@ async function OwnerCalendarContent({
           <div className="flex items-end">
             <button
               type="submit"
-              className="h-[34px] w-full rounded-lg bg-emerald-700 px-4 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer"
+              className="h-[34px] w-full rounded-lg bg-violet px-4 text-xs font-semibold text-white hover:bg-violet-hover cursor-pointer"
             >
               Apply Filter
             </button>
@@ -149,25 +149,25 @@ async function OwnerCalendarContent({
         </form>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
+          <section className="rounded-xl border border-line bg-surface p-5 shadow-xs space-y-4">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
               <CalendarDays
-                className="h-4 w-4 text-emerald-700"
+                className="h-4 w-4 text-lime"
                 aria-hidden="true"
               />
               Scheduled Reservations ({calendar.bookings.length})
             </h2>
 
             {calendar.bookings.length === 0 ? (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-muted">
                 No reservations scheduled in this window.
               </p>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-line/70">
                 {calendar.bookings.map((b) => (
                   <li key={b.id} className="py-3 first:pt-0 last:pb-0 text-xs space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono font-bold text-slate-900">
+                      <span className="font-mono font-bold text-ink">
                         {b.bookingReference}
                       </span>
                       <div className="flex gap-1.5">
@@ -189,8 +189,8 @@ async function OwnerCalendarContent({
                         </Badge>
                       </div>
                     </div>
-                    <p className="font-medium text-slate-800">{b.turfName}</p>
-                    <p className="text-slate-600">
+                    <p className="font-medium text-ink">{b.turfName}</p>
+                    <p className="text-muted">
                       {formatDhakaDateTime(b.slotStart)} →{" "}
                       {formatDhakaDateTime(b.slotEnd, {
                         year: undefined,
@@ -212,28 +212,28 @@ async function OwnerCalendarContent({
             )}
           </section>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-            <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900">
-              <Ban className="h-4 w-4 text-amber-700" aria-hidden="true" />
+          <section className="rounded-xl border border-line bg-surface p-5 shadow-xs space-y-4">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
+              <Ban className="h-4 w-4 text-amber-300" aria-hidden="true" />
               Blocked &amp; Maintenance Periods ({calendar.blockedPeriods.length})
             </h2>
 
             {calendar.blockedPeriods.length === 0 ? (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-muted">
                 No blocked or maintenance periods in this window.
               </p>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-line/70">
                 {calendar.blockedPeriods.map((bp) => (
                   <li key={bp.id} className="py-3 first:pt-0 last:pb-0 text-xs space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-slate-900">
+                      <span className="font-semibold text-ink">
                         {bp.turfName}
                       </span>
                       <Badge variant="warning">{bp.blockType}</Badge>
                     </div>
-                    <p className="text-slate-700">{bp.reason}</p>
-                    <p className="text-slate-500">
+                    <p className="text-muted">{bp.reason}</p>
+                    <p className="text-muted">
                       {formatDhakaDateTime(bp.startsAt)} →{" "}
                       {formatDhakaDateTime(bp.endsAt)}
                     </p>

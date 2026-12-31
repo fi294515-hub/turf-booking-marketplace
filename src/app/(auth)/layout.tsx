@@ -1,31 +1,31 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { APP_NAME } from "@/lib/config/constants";
+import { BrandMark } from "@/components/layout/brand-mark";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-700 text-sm font-bold text-white">
-              TB
-            </span>
-            <span className="text-sm font-semibold tracking-tight text-slate-900">
-              {APP_NAME}
-            </span>
-          </Link>
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-paper text-ink">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(ellipse_at_top,rgba(96,41,237,0.18),transparent_65%)]"
+      />
+
+      <header className="relative z-10 border-b border-line bg-paper/90 backdrop-blur-md">
+        <div className="mx-auto flex min-h-[70px] w-full max-w-[1320px] items-center justify-between px-5 sm:px-8 lg:px-12">
+          <BrandMark size="sm" />
           <Link
             href="/"
-            className="text-xs font-medium text-slate-600 hover:text-slate-900"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 text-xs font-bold text-muted transition-colors hover:border-accent hover:text-ink"
           >
-            Back to homepage
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            Back to marketplace
           </Link>
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-10 sm:px-6">
+      <main className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 py-10 sm:px-6">
         {children}
       </main>
     </div>

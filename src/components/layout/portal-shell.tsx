@@ -2,8 +2,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { LogoutButton } from "@/components/features/auth/logout-button";
+import { BrandMark } from "@/components/layout/brand-mark";
 import { Badge } from "@/components/ui/badge";
-import { APP_NAME, ROLE_LABELS } from "@/lib/config/constants";
+import { ROLE_LABELS } from "@/lib/config/constants";
 import type { AuthenticatedUserContext } from "@/services/auth-context.service";
 
 interface PortalShellProps {
@@ -22,32 +23,23 @@ export function PortalShell({
   children,
 }: PortalShellProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <div className="flex min-h-screen flex-col bg-paper text-ink">
+      <header className="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur-md">
+        <div className="mx-auto flex min-h-[70px] w-full max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
           <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-700 text-sm font-bold text-white">
-                TB
-              </span>
-              <span className="hidden text-sm font-semibold tracking-tight text-slate-900 sm:inline">
-                {APP_NAME}
-              </span>
-            </Link>
-            <span className="text-slate-300" aria-hidden="true">
+            <BrandMark size="sm" />
+            <span className="text-line" aria-hidden="true">
               /
             </span>
-            <span className="text-sm font-semibold text-slate-800">
+            <span className="font-display text-lg font-black italic uppercase tracking-tight text-accent sm:text-xl">
               {portalTitle}
             </span>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="hidden text-right sm:block">
-              <p className="text-xs font-semibold text-slate-900">
-                {user.fullName}
-              </p>
-              <p className="text-xs text-slate-500">{user.email}</p>
+              <p className="text-xs font-bold text-ink">{user.fullName}</p>
+              <p className="text-xs text-muted">{user.email}</p>
             </div>
             <Badge variant="success">{ROLE_LABELS[user.role]}</Badge>
             <LogoutButton redirectTo={logoutRedirect} />
@@ -56,17 +48,17 @@ export function PortalShell({
 
         <nav
           aria-label={`${portalTitle} navigation`}
-          className="border-t border-slate-100 bg-slate-50/70"
+          className="border-t border-line/70 bg-surface/90"
         >
-          <div className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 py-2 sm:px-6 lg:px-8">
+          <div className="mx-auto flex w-full max-w-[1320px] gap-1.5 overflow-x-auto px-5 py-2.5 sm:px-8 lg:px-12">
             {navItems.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
                 className={
                   item.active
-                    ? "whitespace-nowrap rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white"
-                    : "whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-200/70 hover:text-slate-900"
+                    ? "whitespace-nowrap rounded-full border border-lime bg-lime px-4 py-1.5 text-xs font-extrabold text-paper transition-colors"
+                    : "whitespace-nowrap rounded-full border border-transparent px-3.5 py-1.5 text-xs font-bold text-muted transition-colors hover:border-control/70 hover:bg-raised hover:text-ink"
                 }
               >
                 {item.label}
@@ -76,7 +68,7 @@ export function PortalShell({
         </nav>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-[1320px] flex-1 px-5 py-8 sm:px-8 lg:px-12">
         {children}
       </main>
     </div>
@@ -85,13 +77,13 @@ export function PortalShell({
 
 export function PortalSkeleton() {
   return (
-    <div className="min-h-screen bg-slate-50 p-6">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <div className="h-14 animate-pulse rounded-xl bg-slate-200/80" />
+    <div className="min-h-screen bg-paper p-6">
+      <div className="mx-auto max-w-[1320px] space-y-6">
+        <div className="h-16 animate-pulse rounded-xl border border-line bg-surface" />
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="h-28 animate-pulse rounded-xl bg-slate-200/70" />
-          <div className="h-28 animate-pulse rounded-xl bg-slate-200/70" />
-          <div className="h-28 animate-pulse rounded-xl bg-slate-200/70" />
+          <div className="h-28 animate-pulse rounded-xl border border-line bg-surface" />
+          <div className="h-28 animate-pulse rounded-xl border border-line bg-surface" />
+          <div className="h-28 animate-pulse rounded-xl border border-line bg-surface" />
         </div>
       </div>
     </div>

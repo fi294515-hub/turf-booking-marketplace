@@ -66,11 +66,18 @@ export function FavoriteToggleButton({
       aria-pressed={saved}
       aria-label={saved ? "Remove from favorite turfs" : "Save to favorite turfs"}
       className={cn(
-        "inline-flex items-center justify-center gap-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer disabled:opacity-60",
-        saved
-          ? "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
-          : "border-slate-200 bg-white/95 text-slate-700 hover:bg-slate-50",
-        showLabel ? "px-3 py-2" : "h-9 w-9",
+        "inline-flex items-center justify-center gap-1.5 border text-xs font-bold transition-colors cursor-pointer disabled:opacity-60",
+        showLabel
+          ? cn(
+              "min-h-11 rounded-lg px-3.5",
+              saved
+                ? "border-accent bg-violet-tint text-accent hover:bg-violet-tint-hover"
+                : "border-control bg-surface text-ink hover:border-accent hover:text-accent",
+            )
+          : cn(
+              "grid size-11 place-items-center rounded-full border-control bg-paper/90 backdrop-blur-xs hover:bg-raised",
+              saved ? "text-accent" : "text-ink",
+            ),
         className,
       )}
     >
@@ -78,7 +85,10 @@ export function FavoriteToggleButton({
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
       ) : (
         <Heart
-          className={cn("h-4 w-4", saved ? "fill-rose-600 text-rose-600" : "")}
+          className={cn(
+            "h-[18px] w-[18px]",
+            saved ? "fill-current text-accent" : "",
+          )}
           aria-hidden="true"
         />
       )}

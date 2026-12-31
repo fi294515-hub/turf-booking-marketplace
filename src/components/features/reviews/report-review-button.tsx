@@ -49,7 +49,7 @@ export function ReportReviewButton({ reviewId }: ReportReviewButtonProps) {
 
   if (status === "reported") {
     return (
-      <span className="text-[11px] font-medium text-amber-700">
+      <span className="text-[11px] font-medium text-amber-300">
         {message}
       </span>
     );
@@ -61,13 +61,13 @@ export function ReportReviewButton({ reviewId }: ReportReviewButtonProps) {
         type="button"
         disabled={status === "busy"}
         onClick={() => void handleReport()}
-        className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-red-700 cursor-pointer"
+        className="inline-flex items-center gap-1 text-[11px] font-medium text-muted hover:text-rose-300 cursor-pointer"
       >
         <Flag className="h-3 w-3" aria-hidden="true" />
         Report
       </button>
       {status === "error" && message && (
-        <span className="text-[11px] text-red-600">{message}</span>
+        <span className="text-[11px] text-rose-300">{message}</span>
       )}
     </span>
   );

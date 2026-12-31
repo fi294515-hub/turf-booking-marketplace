@@ -1,6 +1,13 @@
 "use client";
 
-import { CalendarDays, CheckCircle2, Clock, Loader2, RefreshCw } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  Loader2,
+  RefreshCw,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
@@ -139,21 +146,21 @@ export function TurfAvailabilityPreview({
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-      <div className="flex items-center justify-between gap-2">
+    <div className="space-y-5 rounded-2xl border border-line bg-surface p-5 shadow-[0_14px_36px_rgba(0,0,0,0.4)] sm:p-6">
+      <div className="flex items-start justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">
-            Live Slot Availability
+          <h2 className="font-display text-2xl font-black italic uppercase tracking-tight text-ink">
+            Pick your slot
           </h2>
-          <p className="text-xs text-slate-500">
-            {slotDurationMinutes}-minute slots · Verified on server (Asia/Dhaka)
+          <p className="mt-0.5 text-xs text-muted">
+            {slotDurationMinutes}-min slots · Server-verified (Asia/Dhaka)
           </p>
         </div>
         <button
           type="button"
           onClick={() => void fetchSlots(selectedDate)}
           disabled={loading}
-          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-50"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-control bg-paper px-3 text-xs font-bold text-ink transition-colors hover:border-accent hover:text-accent cursor-pointer disabled:opacity-50"
         >
           <RefreshCw
             className={cn("h-3.5 w-3.5", loading ? "animate-spin" : "")}
@@ -166,10 +173,10 @@ export function TurfAvailabilityPreview({
       <div className="space-y-1.5">
         <label
           htmlFor="availability-date"
-          className="flex items-center gap-1.5 text-xs font-semibold text-slate-700"
+          className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted"
         >
-          <CalendarDays className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-          Select booking date
+          <CalendarDays className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+          Play date
         </label>
         <input
           id="availability-date"
@@ -177,7 +184,7 @@ export function TurfAvailabilityPreview({
           min={initialDate}
           value={selectedDate}
           onChange={(e) => handleDateChange(e.target.value)}
-          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+          className="min-h-11 w-full rounded-lg border border-control bg-paper px-3.5 text-sm font-semibold text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
         />
       </div>
 
@@ -188,13 +195,13 @@ export function TurfAvailabilityPreview({
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-14 animate-pulse rounded-lg bg-slate-100"
+              className="h-16 animate-pulse rounded-lg border border-line bg-paper"
             />
           ))}
         </div>
       ) : slots.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-center text-xs text-slate-600">
-          No open slots available for {selectedDate}. Try selecting another date.
+        <div className="rounded-xl border border-dashed border-control bg-paper p-5 text-center text-xs text-muted">
+          No open slots available for {selectedDate}. Try another date.
         </div>
       ) : (
         <div className="grid max-h-80 grid-cols-2 gap-2 overflow-y-auto pr-0.5">
@@ -209,6 +216,7 @@ export function TurfAvailabilityPreview({
                 key={slot.slotStartIso}
                 type="button"
                 disabled={!slot.available}
+                aria-pressed={isSelected}
                 onClick={() => {
                   setSelectedSlotIso(slot.slotStartIso);
                   setError(null);
@@ -218,25 +226,32 @@ export function TurfAvailabilityPreview({
                   "flex flex-col items-start rounded-lg border p-2.5 text-left transition-colors",
                   slot.available
                     ? isSelected
-                      ? "border-emerald-700 bg-emerald-50 ring-2 ring-emerald-200 cursor-pointer"
-                      : "border-slate-200 bg-white hover:border-emerald-400 hover:bg-emerald-50/40 cursor-pointer"
-                    : "border-slate-200 bg-slate-100/80 text-slate-400 cursor-not-allowed",
+                      ? "border-accent bg-violet text-white shadow-[0_6px_18px_rgba(96,41,237,0.35)] cursor-pointer"
+                      : "border-control bg-paper text-ink hover:border-accent cursor-pointer"
+                    : "border-line/60 bg-paper/40 text-control line-through cursor-not-allowed opacity-65",
                 )}
               >
-                <span className="flex items-center gap-1 text-xs font-semibold text-slate-900">
-                  <Clock className="h-3 w-3 text-slate-500" aria-hidden="true" />
+                <span className="flex items-center gap-1 text-xs font-extrabold">
+                  <Clock className="h-3 w-3 opacity-80" aria-hidden="true" />
                   {slot.startTime}–{slot.endTime}
                 </span>
-                <div className="mt-1 flex w-full items-center justify-between gap-1 text-[11px]">
-                  <span className="font-semibold text-emerald-800">
+                <div className="mt-1.5 flex w-full items-center justify-between gap-1 text-[11px]">
+                  <span
+                    className={cn(
+                      "font-extrabold",
+                      isSelected ? "text-lime" : slot.available ? "text-accent" : "text-control",
+                    )}
+                  >
                     {priceText}
                   </span>
                   <span
                     className={cn(
-                      "rounded px-1.5 py-0.5 font-medium",
-                      slot.available
-                        ? "bg-emerald-100 text-emerald-800"
-                        : "bg-slate-200 text-slate-600",
+                      "rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide",
+                      isSelected
+                        ? "bg-white/20 text-white"
+                        : slot.available
+                          ? "bg-lime/15 text-lime"
+                          : "bg-raised text-muted",
                     )}
                   >
                     {slot.available
@@ -251,20 +266,20 @@ export function TurfAvailabilityPreview({
       )}
 
       {selectedSlot ? (
-        <div className="space-y-3 rounded-lg border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-950">
+        <div className="space-y-3 rounded-xl border border-lime/40 bg-lime/10 p-3.5 text-xs text-ink">
           <div className="space-y-1">
-            <p className="flex items-center gap-1.5 font-semibold">
-              <CheckCircle2 className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-              Selected: {selectedDate} · {selectedSlot.startTime}–{selectedSlot.endTime}
+            <p className="flex items-center gap-1.5 font-extrabold text-lime">
+              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {selectedDate} · {selectedSlot.startTime}–{selectedSlot.endTime}
             </p>
-            <p>
+            <p className="text-ink/90">
               Locked price snapshot:{" "}
-              <strong>
+              <strong className="text-white">
                 {formatBdtFromPaisa(
                   parseNumericStringToPaisa(selectedSlot.priceBdt.toFixed(2)),
                 )}
               </strong>{" "}
-              (Pay owner directly after acceptance)
+              (pay owner directly after acceptance)
             </p>
           </div>
 
@@ -272,7 +287,7 @@ export function TurfAvailabilityPreview({
             <div className="space-y-1">
               <label
                 htmlFor="booking-notes"
-                className="block font-medium text-emerald-900"
+                className="block font-bold text-ink"
               >
                 Notes for owner (optional)
               </label>
@@ -283,7 +298,7 @@ export function TurfAvailabilityPreview({
                 placeholder="e.g. 7v7 team, need match ball"
                 value={customerNotes}
                 onChange={(e) => setCustomerNotes(e.target.value)}
-                className="w-full rounded-md border border-emerald-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
+                className="min-h-9 w-full rounded-lg border border-control bg-paper px-3 text-xs text-ink placeholder:text-control focus:border-accent focus:outline-none"
               />
             </div>
           ) : null}
@@ -304,7 +319,10 @@ export function TurfAvailabilityPreview({
                 Reserving slot...
               </>
             ) : selectedSlot ? (
-              "Submit Booking Request"
+              <>
+                Submit Booking Request
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </>
             ) : (
               "Select an Open Slot to Book"
             )}
@@ -318,9 +336,10 @@ export function TurfAvailabilityPreview({
       ) : (
         <Link
           href={`/login?next=${encodeURIComponent(`/turfs/${slug}`)}`}
-          className="flex h-11 w-full items-center justify-center rounded-lg bg-emerald-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-emerald-800"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-violet px-5 text-sm font-extrabold text-white shadow-[0_6px_18px_rgba(96,41,237,0.3)] transition-colors hover:bg-violet-hover"
         >
           Sign in to Request Booking
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       )}
     </div>

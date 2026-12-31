@@ -38,10 +38,10 @@ async function OwnerReviewsContent() {
     >
       <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
+          <h1 className="text-xl font-bold text-ink">
             Verified Customer Reviews
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             View verified post-match feedback across your assigned turfs and
             publish public owner responses.
           </p>

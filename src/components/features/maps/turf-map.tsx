@@ -153,9 +153,9 @@ export function TurfMap({
             const safePrice = escapeHtml(item.priceLabel);
             infoWindow.setContent(
               `<div style="font-family:system-ui,sans-serif;padding:4px 2px;max-width:220px;">
-                <strong style="display:block;font-size:13px;color:#0f172a;">${safeName}</strong>
-                <span style="display:block;font-size:12px;color:#475569;margin-top:2px;">${safeArea} · ${safePrice}</span>
-                <a href="/turfs/${encodeURIComponent(item.slug)}" style="display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:#047857;">View Turf Details →</a>
+                <strong style="display:block;font-size:13px;color:#0b0e16;">${safeName}</strong>
+                <span style="display:block;font-size:12px;color:#343d53;margin-top:2px;">${safeArea} · ${safePrice}</span>
+                <a href="/turfs/${encodeURIComponent(item.slug)}" style="display:inline-block;margin-top:6px;font-size:12px;font-weight:700;color:#6029ed;">View Turf Details →</a>
               </div>`,
             );
             infoWindow.open({ anchor: marker, map });
@@ -179,17 +179,17 @@ export function TurfMap({
 
   if (!apiKey || mapError) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
+      <div className="space-y-4 rounded-2xl border border-line bg-surface p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+          <div className="flex items-center gap-2.5">
+            <span className="grid size-9 place-items-center rounded-lg bg-violet-tint text-accent">
               <MapPin className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">
+              <h3 className="text-sm font-bold text-ink">
                 Google Maps Locations
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted">
                 {mapError ??
                   "Interactive map activates when NEXT_PUBLIC_GOOGLE_MAPS_API_KEY is configured."}
               </p>
@@ -204,7 +204,7 @@ export function TurfMap({
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-violet px-3.5 text-xs font-bold text-white hover:bg-violet-hover"
             >
               <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
               Get Directions
@@ -214,37 +214,37 @@ export function TurfMap({
         </div>
 
         {markers.length === 0 ? (
-          <p className="rounded-lg bg-slate-50 p-4 text-xs text-slate-600">
+          <p className="rounded-xl border border-line bg-paper p-4 text-xs text-muted">
             No approved turf coordinates match your current filters.
           </p>
         ) : (
-          <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+          <ul className="divide-y divide-line rounded-xl border border-line bg-paper">
             {markers.map((marker) => (
               <li
                 key={marker.id}
-                className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs"
               >
                 <div>
                   <Link
                     href={`/turfs/${marker.slug}`}
-                    className="font-semibold text-slate-900 hover:text-emerald-700"
+                    className="font-bold text-ink hover:text-lime"
                   >
                     {marker.name}
                   </Link>
-                  <p className="text-slate-500">
+                  <p className="text-muted">
                     {marker.area}, {marker.city} ({marker.latitude.toFixed(4)},{" "}
                     {marker.longitude.toFixed(4)})
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="font-semibold text-emerald-800">
+                <div className="flex items-center gap-2.5">
+                  <span className="font-extrabold text-lime">
                     {marker.priceLabel}
                   </span>
                   <a
                     href={buildDirectionsUrl(marker.latitude, marker.longitude)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-1 font-medium text-slate-700 hover:bg-slate-50"
+                    className="inline-flex items-center gap-1 rounded-md border border-control bg-surface px-2.5 py-1 font-bold text-ink hover:border-accent hover:text-accent"
                   >
                     Directions
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -263,22 +263,22 @@ export function TurfMap({
       <div
         ref={containerRef}
         className={cn(
-          "w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-100",
+          "w-full overflow-hidden rounded-2xl border border-line bg-surface",
           heightClassName,
         )}
         aria-label="Interactive Google Map of approved football turfs"
       />
       {selectedMarker ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface px-4 py-3 text-xs">
           <div>
-            <p className="font-semibold text-slate-900">{selectedMarker.name}</p>
-            <p className="text-slate-500">{selectedMarker.address}</p>
+            <p className="font-bold text-ink">{selectedMarker.name}</p>
+            <p className="text-muted">{selectedMarker.address}</p>
           </div>
           <div className="flex items-center gap-2">
             {!singleTurfMode ? (
               <Link
                 href={`/turfs/${selectedMarker.slug}`}
-                className="rounded-md border border-slate-300 px-2.5 py-1.5 font-medium text-slate-800 hover:bg-slate-50"
+                className="rounded-lg border border-control bg-paper px-3 py-1.5 font-bold text-ink hover:border-accent hover:text-accent"
               >
                 Open Turf
               </Link>
@@ -290,7 +290,7 @@ export function TurfMap({
               )}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-md bg-emerald-700 px-2.5 py-1.5 font-semibold text-white hover:bg-emerald-800"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-violet px-3 py-1.5 font-bold text-white hover:bg-violet-hover"
             >
               <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
               Directions in Google Maps

@@ -58,13 +58,17 @@ async function CustomerAccountContent({
           </Alert>
         ) : null}
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+        <section className="rounded-2xl border border-line bg-surface p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="space-y-1">
-              <h1 className="text-xl font-bold text-slate-900">
+              <p className="flex items-center gap-2 text-xs font-extrabold tracking-[0.14em] text-accent uppercase">
+                <span className="h-[3px] w-4 -skew-x-20 bg-accent" />
+                Player dashboard
+              </p>
+              <h1 className="font-display text-3xl font-black italic uppercase tracking-tight text-ink sm:text-4xl">
                 Welcome back, {user.fullName}
               </h1>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-muted">
                 Manage your turf bookings, payment records, favorite venues,
                 notifications, and support requests.
               </p>
@@ -72,48 +76,48 @@ async function CustomerAccountContent({
             <Badge variant="success">Status: {user.status}</Badge>
           </div>
 
-          <div className="mt-6 grid gap-3 border-t border-slate-200 pt-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid gap-3.5 border-t border-line pt-5 sm:grid-cols-2 lg:grid-cols-4">
             <Link
               href="/account/bookings"
-              className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 hover:border-emerald-300"
+              className="rounded-xl border border-line bg-paper p-4 transition-colors hover:border-accent"
             >
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted">
                 Pending &amp; Awaiting Payment
               </p>
-              <p className="mt-1 text-2xl font-bold text-amber-700">
+              <p className="mt-1.5 font-display text-4xl font-black text-amber-300">
                 {summary.pendingCount}
               </p>
             </Link>
             <Link
               href="/account/bookings"
-              className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 hover:border-emerald-300"
+              className="rounded-xl border border-line bg-paper p-4 transition-colors hover:border-lime"
             >
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted">
                 Confirmed Bookings
               </p>
-              <p className="mt-1 text-2xl font-bold text-emerald-700">
+              <p className="mt-1.5 font-display text-4xl font-black text-lime">
                 {summary.confirmedCount}
               </p>
             </Link>
             <Link
               href="/account/bookings"
-              className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 hover:border-emerald-300"
+              className="rounded-xl border border-line bg-paper p-4 transition-colors hover:border-accent"
             >
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted">
                 Completed Matches
               </p>
-              <p className="mt-1 text-2xl font-bold text-slate-900">
+              <p className="mt-1.5 font-display text-4xl font-black text-ink">
                 {summary.completedCount}
               </p>
             </Link>
             <Link
               href="/account/favorites"
-              className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 hover:border-emerald-300"
+              className="rounded-xl border border-line bg-paper p-4 transition-colors hover:border-accent"
             >
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted">
                 Saved Favorites
               </p>
-              <p className="mt-1 text-2xl font-bold text-slate-900">
+              <p className="mt-1.5 font-display text-4xl font-black text-accent">
                 {summary.favoritesCount}
               </p>
             </Link>
@@ -121,36 +125,36 @@ async function CustomerAccountContent({
         </section>
 
         {/* Recent Notifications */}
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+        <section className="space-y-4 rounded-2xl border border-line bg-surface p-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900">
-              Recent Notifications ({summary.unreadNotificationsCount} unread)
+            <h2 className="font-display text-2xl font-black italic uppercase tracking-tight text-ink">
+              Recent notifications ({summary.unreadNotificationsCount} unread)
             </h2>
             <Link
               href="/account/notifications"
-              className="text-xs font-semibold text-emerald-700 hover:underline"
+              className="text-xs font-bold text-accent hover:text-lime hover:underline"
             >
               View All
             </Link>
           </div>
 
           {recentNotifications.length === 0 ? (
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-muted">
               No notifications yet. Activity on your booking requests and
               payments will appear here.
             </p>
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-line">
               {recentNotifications.map((n) => (
                 <li
                   key={n.id}
-                  className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs"
                 >
                   <div>
-                    <p className="font-semibold text-slate-900">{n.title}</p>
-                    <p className="text-slate-600">{n.body}</p>
+                    <p className="font-bold text-ink">{n.title}</p>
+                    <p className="text-muted">{n.body}</p>
                   </div>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] text-control">
                     {formatDhakaDateTime(n.createdAt)}
                   </span>
                 </li>
@@ -160,14 +164,15 @@ async function CustomerAccountContent({
         </section>
 
         {/* Profile Settings */}
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+        <section className="space-y-4 rounded-2xl border border-line bg-surface p-6">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
-              Profile &amp; Preferences
+            <h2 className="font-display text-2xl font-black italic uppercase tracking-tight text-ink">
+              Profile &amp; preferences
             </h2>
-            <p className="text-xs text-slate-600">
-              Signed in as <strong>{user.email}</strong>. Keep your Bangladesh
-              mobile number updated so turf owners can coordinate matches.
+            <p className="text-xs text-muted">
+              Signed in as <strong className="text-ink">{user.email}</strong>.
+              Keep your Bangladesh mobile number updated so turf owners can
+              coordinate matches.
             </p>
           </div>
 
