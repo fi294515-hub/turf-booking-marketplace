@@ -339,6 +339,12 @@ export function CustomerBookingsClient({
                           Nagad: <strong>{booking.ownerNagad}</strong>
                         </span>
                       ) : null}
+                      {booking.ownerBankDetails ? (
+                        <span>
+                          Bank Transfer:{" "}
+                          <strong>{booking.ownerBankDetails}</strong>
+                        </span>
+                      ) : null}
                       {booking.ownerPhone ? (
                         <span className="inline-flex items-center gap-1">
                           <Phone className="h-3 w-3" aria-hidden="true" />
@@ -356,11 +362,11 @@ export function CustomerBookingsClient({
                 ) : null}
 
                 {booking.status === "payment_verification_pending" ? (
-                  <div className="rounded-lg border border-accent/35 bg-violet-tint/70 p-3.5 text-xs text-sky-950 space-y-2">
-                    <p className="font-semibold">
+                  <div className="rounded-lg border border-accent/35 bg-violet-tint/70 p-3.5 text-xs text-ink space-y-2">
+                    <p className="font-semibold text-accent">
                       Payment submitted — awaiting turf owner verification
                     </p>
-                    <p>
+                    <p className="text-muted">
                       Need to submit updated proof or additional evidence? You
                       can attach another record below without overwriting prior
                       history.

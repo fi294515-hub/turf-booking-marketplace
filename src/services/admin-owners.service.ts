@@ -10,6 +10,25 @@ import { recordAuditLog } from "@/services/audit.service";
 import { requireRole } from "@/services/auth-context.service";
 import type { AccountStatus } from "@/types/domain";
 
+function formatBankDetailsText(raw: unknown): string | null {
+  if (!raw) return null;
+  if (typeof raw === "string") return raw.trim() || null;
+  if (typeof raw === "object") {
+    const obj = raw as Record<string, unknown>;
+    if (typeof obj.instructions === "string" && obj.instructions.trim()) {
+      return obj.instructions.trim();
+    }
+    const parts = [
+      obj.bankName,
+      obj.branch,
+      obj.accountName,
+      obj.accountNumber ? `A/C ${obj.accountNumber}` : null,
+    ].filter((v): v is string => typeof v === "string" && v.trim().length > 0);
+    return parts.length > 0 ? parts.join(" · ") : null;
+  }
+  return null;
+}
+
 export interface AdminOwnerListItem {
   userId: string;
   email: string;
@@ -25,6 +44,7 @@ export interface AdminOwnerListItem {
   nidNumber: string | null;
   payoutBkashNumber: string | null;
   payoutNagadNumber: string | null;
+  payoutBankDetails: string | null;
   verificationStatus: "pending" | "verified" | "rejected";
   verificationNotes: string | null;
   verifiedAt: string | null;
@@ -54,6 +74,7 @@ export async function listOwnersForAdmin(filters?: {
       nid_number,
       payout_bkash_number,
       payout_nagad_number,
+      payout_bank_details,
       verification_status,
       verification_notes,
       verified_at,
@@ -119,6 +140,7 @@ export async function listOwnersForAdmin(filters?: {
       nidNumber: row.nid_number,
       payoutBkashNumber: row.payout_bkash_number,
       payoutNagadNumber: row.payout_nagad_number,
+      payoutBankDetails: formatBankDetailsText(row.payout_bank_details),
       verificationStatus: row.verification_status as
         | "pending"
         | "verified"
@@ -215,6 +237,9 @@ export async function updateOwnerProfileByAdmin(input: UpdateOwnerProfileInput) 
 
   const cleanBkash = input.payoutBkashNumber || null;
   const cleanNagad = input.payoutNagadNumber || null;
+  const cleanBankDetails = input.payoutBankDetails
+    ? { instructions: input.payoutBankDetails }
+    : null;
   const cleanEffDate = input.customCommissionEffectiveFrom || null;
 
   if (input.customCommissionRate !== null && input.customCommissionRate !== undefined && !Number.isFinite(input.customCommissionRate)) {
@@ -232,6 +257,7 @@ export async function updateOwnerProfileByAdmin(input: UpdateOwnerProfileInput) 
       nid_number: input.nidNumber ?? null,
       payout_bkash_number: cleanBkash,
       payout_nagad_number: cleanNagad,
+      payout_bank_details: cleanBankDetails,
       custom_commission_rate: input.customCommissionRate ?? null,
       custom_commission_effective_from: cleanEffDate,
     })
