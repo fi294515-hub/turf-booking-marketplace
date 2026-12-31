@@ -351,21 +351,21 @@ export function AdminCommissionsClient({
   return (
     <div className="space-y-6">
       {/* Header Actions: CSV Exports */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
-        <p className="text-xs text-slate-600">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3 shadow-xs">
+        <p className="text-xs text-muted">
           All financial figures are computed server-side from the immutable
           PostgreSQL commission ledger using exact decimal arithmetic.
         </p>
         <div className="flex flex-wrap gap-2">
           <a
             href="/api/admin/commissions/export?type=summary"
-            className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+            className="inline-flex items-center justify-center rounded-lg border border-control bg-paper px-3 py-1.5 text-xs font-semibold text-ink hover:bg-paper"
           >
             Export Owner Summary CSV
           </a>
           <a
             href="/api/admin/commissions/export?type=ledger"
-            className="inline-flex items-center justify-center rounded-lg border border-emerald-700 bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+            className="inline-flex items-center justify-center rounded-lg border border-lime/50 bg-violet px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-hover"
           >
             Export Full Ledger CSV
           </a>
@@ -386,45 +386,45 @@ export function AdminCommissionsClient({
 
       {/* Platform KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div className="rounded-xl border border-line bg-surface p-4 shadow-xs">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
             Total Commission Generated
           </p>
-          <p className="mt-1.5 text-2xl font-bold text-slate-900">
+          <p className="mt-1.5 text-2xl font-bold text-ink">
             {formatBdtFromPaisa(totalGeneratedPaisa)}
           </p>
-          <p className="text-xs text-slate-500">From verified bookings</p>
+          <p className="text-xs text-muted">From verified bookings</p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div className="rounded-xl border border-line bg-surface p-4 shadow-xs">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
             Net Adjustments / Reversals
           </p>
-          <p className="mt-1.5 text-2xl font-bold text-slate-900">
+          <p className="mt-1.5 text-2xl font-bold text-ink">
             {totalAdjustmentsPaisa < 0 ? "-" : ""}
             {formatBdtFromPaisa(Math.abs(totalAdjustmentsPaisa))}
           </p>
-          <p className="text-xs text-slate-500">Audited ledger entries</p>
+          <p className="text-xs text-muted">Audited ledger entries</p>
         </div>
 
-        <div className="rounded-xl border border-emerald-200 bg-white p-4 shadow-xs">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div className="rounded-xl border border-lime/35 bg-surface p-4 shadow-xs">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
             Commission Collected
           </p>
-          <p className="mt-1.5 text-2xl font-bold text-emerald-800">
+          <p className="mt-1.5 text-2xl font-bold text-lime">
             {formatBdtFromPaisa(totalSettledPaisa)}
           </p>
-          <p className="text-xs text-slate-500">Confirmed owner settlements</p>
+          <p className="text-xs text-muted">Confirmed owner settlements</p>
         </div>
 
-        <div className="rounded-xl border border-amber-200 bg-white p-4 shadow-xs">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div className="rounded-xl border border-amber-400/35 bg-surface p-4 shadow-xs">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
             Outstanding Commission
           </p>
-          <p className="mt-1.5 text-2xl font-bold text-amber-800">
+          <p className="mt-1.5 text-2xl font-bold text-amber-200">
             {formatBdtFromPaisa(totalOutstandingPaisa)}
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             {pendingSettlements.length} settlement(s) awaiting review
           </p>
         </div>
@@ -432,8 +432,8 @@ export function AdminCommissionsClient({
 
       {/* Pending Owner Settlements Queue */}
       {pendingSettlements.length > 0 && (
-        <section className="rounded-xl border border-amber-200 bg-amber-50/40 p-5 shadow-xs">
-          <h2 className="text-sm font-semibold text-amber-950">
+        <section className="rounded-xl border border-amber-400/35 bg-amber-400/10 p-5 shadow-xs">
+          <h2 className="text-sm font-semibold text-amber-100">
             Pending Owner Settlements Requiring Confirmation (
             {pendingSettlements.length})
           </h2>
@@ -441,21 +441,21 @@ export function AdminCommissionsClient({
             {pendingSettlements.map((pay) => (
               <div
                 key={pay.id}
-                className="flex flex-col gap-3 rounded-lg border border-amber-200 bg-white p-4 lg:flex-row lg:items-center lg:justify-between"
+                className="flex flex-col gap-3 rounded-lg border border-amber-400/35 bg-surface p-4 lg:flex-row lg:items-center lg:justify-between"
               >
                 <div className="space-y-1 text-xs">
-                  <p className="font-semibold text-slate-900">
+                  <p className="font-semibold text-ink">
                     {pay.ownerName} — {formatBdt(pay.amountBdt)}
                   </p>
-                  <p className="text-slate-600">
+                  <p className="text-muted">
                     {PAYMENT_METHOD_LABELS[pay.paymentMethod]} &middot; Ref:{" "}
-                    <span className="font-mono font-semibold text-slate-900">
+                    <span className="font-mono font-semibold text-ink">
                       {pay.transactionReference ?? "—"}
                     </span>{" "}
                     &middot; Submitted {formatDhakaDateTime(pay.createdAt)}
                   </p>
                   {pay.notes && (
-                    <p className="text-slate-500">Owner note: {pay.notes}</p>
+                    <p className="text-muted">Owner note: {pay.notes}</p>
                   )}
                 </div>
 
@@ -471,7 +471,7 @@ export function AdminCommissionsClient({
                         [pay.id]: e.target.value,
                       }))
                     }
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
+                    className="rounded-lg border border-control px-3 py-1.5 text-xs text-ink focus:border-accent focus:outline-none"
                   />
                   <Button
                     type="button"
@@ -500,11 +500,11 @@ export function AdminCommissionsClient({
       {/* Configuration & Operational Forms */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Global Commission & Business Policies */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <h2 className="text-base font-semibold text-slate-900">
+        <section className="rounded-xl border border-line bg-surface p-5 shadow-xs">
+          <h2 className="text-base font-semibold text-ink">
             Global Commission &amp; Policy Settings
           </h2>
-          <p className="mt-0.5 text-xs text-slate-600">
+          <p className="mt-0.5 text-xs text-muted">
             Applies to newly verified bookings only. Historical bookings always
             keep their snapshotted commission rate.
           </p>
@@ -547,12 +547,12 @@ export function AdminCommissionsClient({
               />
             </div>
 
-            <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
+            <label className="flex items-center gap-2 text-xs font-medium text-muted">
               <input
                 type="checkbox"
                 checked={cashEnabled}
                 onChange={(e) => setCashEnabled(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-600"
+                className="h-4 w-4 rounded border-control text-lime focus:ring-emerald-600"
               />
               Allow Cash at Venue payment workflow
             </label>
@@ -575,11 +575,11 @@ export function AdminCommissionsClient({
         </section>
 
         {/* Owner-Specific Commission Override */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <h2 className="text-base font-semibold text-slate-900">
+        <section className="rounded-xl border border-line bg-surface p-5 shadow-xs">
+          <h2 className="text-base font-semibold text-ink">
             Owner-Specific Commission Override
           </h2>
-          <p className="mt-0.5 text-xs text-slate-600">
+          <p className="mt-0.5 text-xs text-muted">
             Set a custom commission percentage and effective date for an
             individual owner, or leave blank to revert to the global rate.
           </p>
@@ -588,7 +588,7 @@ export function AdminCommissionsClient({
             <div>
               <label
                 htmlFor="rate-owner-select"
-                className="mb-1.5 block text-xs font-medium text-slate-700"
+                className="mb-1.5 block text-xs font-medium text-muted"
               >
                 Turf Owner
               </label>
@@ -607,7 +607,7 @@ export function AdminCommissionsClient({
                   );
                   setEffectiveFrom(row?.customCommissionEffectiveFrom ?? "");
                 }}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+                className="w-full rounded-lg border border-control bg-paper px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
               >
                 {ownerSummaries.length === 0 ? (
                   <option value="">No owners registered</option>
@@ -668,11 +668,11 @@ export function AdminCommissionsClient({
         </section>
 
         {/* Generate Monthly Commission Statements */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <h2 className="text-base font-semibold text-slate-900">
+        <section className="rounded-xl border border-line bg-surface p-5 shadow-xs">
+          <h2 className="text-base font-semibold text-ink">
             Generate Monthly Statements
           </h2>
-          <p className="mt-0.5 text-xs text-slate-600">
+          <p className="mt-0.5 text-xs text-muted">
             Aggregates eligible bookings, accrued commission, adjustments, and
             confirmed settlements for each owner in the selected Dhaka month.
           </p>
@@ -700,11 +700,11 @@ export function AdminCommissionsClient({
         </section>
 
         {/* Record Ledger Adjustment / Reversal */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <h2 className="text-base font-semibold text-slate-900">
+        <section className="rounded-xl border border-line bg-surface p-5 shadow-xs">
+          <h2 className="text-base font-semibold text-ink">
             Record Ledger Adjustment or Reversal
           </h2>
-          <p className="mt-0.5 text-xs text-slate-600">
+          <p className="mt-0.5 text-xs text-muted">
             Financial history is immutable. Always record a reversal (negative
             BDT) or audited adjustment instead of modifying past entries.
           </p>
@@ -714,7 +714,7 @@ export function AdminCommissionsClient({
               <div>
                 <label
                   htmlFor="adj-owner-select"
-                  className="mb-1.5 block text-xs font-medium text-slate-700"
+                  className="mb-1.5 block text-xs font-medium text-muted"
                 >
                   Owner
                 </label>
@@ -725,7 +725,7 @@ export function AdminCommissionsClient({
                     setAdjOwnerId(e.target.value);
                     setAdjStatementId("");
                   }}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+                  className="w-full rounded-lg border border-control bg-paper px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
                 >
                   {ownerSummaries.length === 0 ? (
                     <option value="">No owners registered</option>
@@ -742,7 +742,7 @@ export function AdminCommissionsClient({
               <div>
                 <label
                   htmlFor="adj-entry-type"
-                  className="mb-1.5 block text-xs font-medium text-slate-700"
+                  className="mb-1.5 block text-xs font-medium text-muted"
                 >
                   Entry Type
                 </label>
@@ -752,7 +752,7 @@ export function AdminCommissionsClient({
                   onChange={(e) =>
                     setAdjType(e.target.value as "adjustment" | "reversal")
                   }
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+                  className="w-full rounded-lg border border-control bg-paper px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
                 >
                   <option value="adjustment">Adjustment (+/- BDT)</option>
                   <option value="reversal">Reversal (Negative BDT)</option>
@@ -779,7 +779,7 @@ export function AdminCommissionsClient({
               <div>
                 <label
                   htmlFor="adj-statement-select"
-                  className="mb-1.5 block text-xs font-medium text-slate-700"
+                  className="mb-1.5 block text-xs font-medium text-muted"
                 >
                   Apply to Statement (Optional)
                 </label>
@@ -787,7 +787,7 @@ export function AdminCommissionsClient({
                   id="adj-statement-select"
                   value={adjStatementId}
                   onChange={(e) => setAdjStatementId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+                  className="w-full rounded-lg border border-control bg-paper px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
                 >
                   <option value="">Account ledger only</option>
                   {ownerStatementsForAdj.map((s) => (
@@ -826,7 +826,7 @@ export function AdminCommissionsClient({
       {/* Data Tables Tabs */}
       <div className="space-y-4">
         <div
-          className="flex flex-wrap gap-2 border-b border-slate-200 pb-2"
+          className="flex flex-wrap gap-2 border-b border-line pb-2"
           role="tablist"
           aria-label="Admin Commission Tables"
         >
@@ -837,8 +837,8 @@ export function AdminCommissionsClient({
             onClick={() => setActiveTab("owners")}
             className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
               activeTab === "owners"
-                ? "bg-emerald-700 text-white"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                ? "bg-violet text-white"
+                : "bg-raised text-muted hover:bg-raised"
             }`}
           >
             Owner Balances ({ownerSummaries.length})
@@ -850,8 +850,8 @@ export function AdminCommissionsClient({
             onClick={() => setActiveTab("settlements")}
             className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
               activeTab === "settlements"
-                ? "bg-emerald-700 text-white"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                ? "bg-violet text-white"
+                : "bg-raised text-muted hover:bg-raised"
             }`}
           >
             Settlements ({settlements.length})
@@ -863,8 +863,8 @@ export function AdminCommissionsClient({
             onClick={() => setActiveTab("statements")}
             className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
               activeTab === "statements"
-                ? "bg-emerald-700 text-white"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                ? "bg-violet text-white"
+                : "bg-raised text-muted hover:bg-raised"
             }`}
           >
             Monthly Statements ({statements.length})
@@ -876,8 +876,8 @@ export function AdminCommissionsClient({
             onClick={() => setActiveTab("ledger")}
             className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
               activeTab === "ledger"
-                ? "bg-emerald-700 text-white"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                ? "bg-violet text-white"
+                : "bg-raised text-muted hover:bg-raised"
             }`}
           >
             Immutable Ledger ({ledger.length})
@@ -886,14 +886,14 @@ export function AdminCommissionsClient({
 
         {/* Owner Balances */}
         {activeTab === "owners" && (
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-xs">
             {ownerSummaries.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-600">
+              <div className="p-8 text-center text-sm text-muted">
                 No turf owners onboarded yet.
               </div>
             ) : (
-              <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-                <thead className="bg-slate-50 font-semibold uppercase tracking-wide text-slate-600">
+              <table className="min-w-full divide-y divide-line text-left text-xs">
+                <thead className="bg-paper font-semibold uppercase tracking-wide text-muted">
                   <tr>
                     <th className="px-4 py-3">Owner / Business</th>
                     <th className="px-4 py-3">Rate Policy</th>
@@ -904,14 +904,14 @@ export function AdminCommissionsClient({
                     <th className="px-4 py-3">Outstanding</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line/70">
                   {ownerSummaries.map((row) => (
-                    <tr key={row.ownerId} className="hover:bg-slate-50/70">
+                    <tr key={row.ownerId} className="hover:bg-paper/75">
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-slate-900">
+                        <p className="font-semibold text-ink">
                           {row.businessName}
                         </p>
-                        <p className="text-slate-500">{row.ownerName}</p>
+                        <p className="text-muted">{row.ownerName}</p>
                       </td>
                       <td className="px-4 py-3">
                         {row.customCommissionRate !== null ? (
@@ -920,7 +920,7 @@ export function AdminCommissionsClient({
                               {row.customCommissionRate.toFixed(2)}% Custom
                             </Badge>
                             {row.customCommissionEffectiveFrom && (
-                              <span className="mt-0.5 block text-[10px] text-slate-500">
+                              <span className="mt-0.5 block text-[10px] text-muted">
                                 Effective {row.customCommissionEffectiveFrom}
                               </span>
                             )}
@@ -931,20 +931,20 @@ export function AdminCommissionsClient({
                           </Badge>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-slate-700">
+                      <td className="px-4 py-3 text-muted">
                         {formatBdtFromPaisa(row.eligibleBookingsPaisa)}
                       </td>
-                      <td className="px-4 py-3 font-medium text-slate-900">
+                      <td className="px-4 py-3 font-medium text-ink">
                         {formatBdtFromPaisa(row.generatedPaisa)}
                       </td>
-                      <td className="px-4 py-3 text-slate-700">
+                      <td className="px-4 py-3 text-muted">
                         {row.adjustmentsPaisa < 0 ? "-" : ""}
                         {formatBdtFromPaisa(Math.abs(row.adjustmentsPaisa))}
                       </td>
-                      <td className="px-4 py-3 text-emerald-700">
+                      <td className="px-4 py-3 text-lime">
                         {formatBdtFromPaisa(row.settledPaisa)}
                       </td>
-                      <td className="px-4 py-3 font-bold text-amber-800">
+                      <td className="px-4 py-3 font-bold text-amber-200">
                         {formatBdtFromPaisa(row.outstandingPaisa)}
                       </td>
                     </tr>
@@ -957,14 +957,14 @@ export function AdminCommissionsClient({
 
         {/* Settlements */}
         {activeTab === "settlements" && (
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-xs">
             {settlements.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-600">
+              <div className="p-8 text-center text-sm text-muted">
                 No owner commission settlement records yet.
               </div>
             ) : (
-              <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-                <thead className="bg-slate-50 font-semibold uppercase tracking-wide text-slate-600">
+              <table className="min-w-full divide-y divide-line text-left text-xs">
+                <thead className="bg-paper font-semibold uppercase tracking-wide text-muted">
                   <tr>
                     <th className="px-4 py-3">Owner</th>
                     <th className="px-4 py-3">Method &amp; Reference</th>
@@ -974,21 +974,21 @@ export function AdminCommissionsClient({
                     <th className="px-4 py-3">Notes</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line/70">
                   {settlements.map((pay) => (
-                    <tr key={pay.id} className="hover:bg-slate-50/70">
-                      <td className="px-4 py-3 font-semibold text-slate-900">
+                    <tr key={pay.id} className="hover:bg-paper/75">
+                      <td className="px-4 py-3 font-semibold text-ink">
                         {pay.ownerName}
                       </td>
                       <td className="px-4 py-3">
-                        <p className="font-medium text-slate-900">
+                        <p className="font-medium text-ink">
                           {PAYMENT_METHOD_LABELS[pay.paymentMethod]}
                         </p>
-                        <p className="font-mono text-slate-500">
+                        <p className="font-mono text-muted">
                           {pay.transactionReference ?? "—"}
                         </p>
                       </td>
-                      <td className="px-4 py-3 font-bold text-slate-900">
+                      <td className="px-4 py-3 font-bold text-ink">
                         {formatBdt(pay.amountBdt)}
                       </td>
                       <td className="px-4 py-3">
@@ -996,15 +996,15 @@ export function AdminCommissionsClient({
                           {pay.status}
                         </Badge>
                       </td>
-                      <td className="px-4 py-3 text-slate-600">
+                      <td className="px-4 py-3 text-muted">
                         <p>{formatDhakaDateTime(pay.createdAt)}</p>
                         {pay.confirmedAt && (
-                          <p className="text-[10px] text-emerald-700">
+                          <p className="text-[10px] text-lime">
                             Confirmed {formatDhakaDateTime(pay.confirmedAt)}
                           </p>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-slate-600">
+                      <td className="px-4 py-3 text-muted">
                         {pay.notes ?? "—"}
                       </td>
                     </tr>
@@ -1017,15 +1017,15 @@ export function AdminCommissionsClient({
 
         {/* Monthly Statements */}
         {activeTab === "statements" && (
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-xs">
             {statements.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-600">
+              <div className="p-8 text-center text-sm text-muted">
                 No monthly statements generated yet. Use the form above to
                 generate statements for any month.
               </div>
             ) : (
-              <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-                <thead className="bg-slate-50 font-semibold uppercase tracking-wide text-slate-600">
+              <table className="min-w-full divide-y divide-line text-left text-xs">
+                <thead className="bg-paper font-semibold uppercase tracking-wide text-muted">
                   <tr>
                     <th className="px-4 py-3">Month</th>
                     <th className="px-4 py-3">Owner</th>
@@ -1037,28 +1037,28 @@ export function AdminCommissionsClient({
                     <th className="px-4 py-3">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line/70">
                   {statements.map((stmt) => (
-                    <tr key={stmt.id} className="hover:bg-slate-50/70">
-                      <td className="px-4 py-3 font-semibold text-slate-900">
+                    <tr key={stmt.id} className="hover:bg-paper/75">
+                      <td className="px-4 py-3 font-semibold text-ink">
                         {stmt.statementMonth.slice(0, 7)}
                       </td>
-                      <td className="px-4 py-3 font-medium text-slate-800">
+                      <td className="px-4 py-3 font-medium text-ink">
                         {stmt.ownerName}
                       </td>
-                      <td className="px-4 py-3 text-slate-700">
+                      <td className="px-4 py-3 text-muted">
                         {formatBdt(stmt.totalEligibleBookingsBdt)}
                       </td>
-                      <td className="px-4 py-3 font-medium text-slate-900">
+                      <td className="px-4 py-3 font-medium text-ink">
                         {formatBdt(stmt.totalCommissionBdt)}
                       </td>
-                      <td className="px-4 py-3 text-slate-700">
+                      <td className="px-4 py-3 text-muted">
                         {formatBdt(stmt.totalAdjustmentsBdt)}
                       </td>
-                      <td className="px-4 py-3 text-emerald-700">
+                      <td className="px-4 py-3 text-lime">
                         {formatBdt(stmt.totalSettledBdt)}
                       </td>
-                      <td className="px-4 py-3 font-bold text-slate-900">
+                      <td className="px-4 py-3 font-bold text-ink">
                         {formatBdt(stmt.outstandingBdt)}
                       </td>
                       <td className="px-4 py-3">
@@ -1076,14 +1076,14 @@ export function AdminCommissionsClient({
 
         {/* Immutable Ledger */}
         {activeTab === "ledger" && (
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-xs">
             {ledger.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-600">
+              <div className="p-8 text-center text-sm text-muted">
                 No commission ledger entries recorded yet.
               </div>
             ) : (
-              <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-                <thead className="bg-slate-50 font-semibold uppercase tracking-wide text-slate-600">
+              <table className="min-w-full divide-y divide-line text-left text-xs">
+                <thead className="bg-paper font-semibold uppercase tracking-wide text-muted">
                   <tr>
                     <th className="px-4 py-3">Date (Dhaka)</th>
                     <th className="px-4 py-3">Owner</th>
@@ -1095,16 +1095,16 @@ export function AdminCommissionsClient({
                     <th className="px-4 py-3">Reason / Settlement Ref</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-line/70">
                   {ledger.map((item) => (
-                    <tr key={item.id} className="hover:bg-slate-50/70">
-                      <td className="px-4 py-3 text-slate-700">
+                    <tr key={item.id} className="hover:bg-paper/75">
+                      <td className="px-4 py-3 text-muted">
                         {formatDhakaDateTime(item.createdAt)}
                       </td>
-                      <td className="px-4 py-3 font-medium text-slate-900">
+                      <td className="px-4 py-3 font-medium text-ink">
                         {item.ownerName}
                       </td>
-                      <td className="px-4 py-3 font-mono text-slate-800">
+                      <td className="px-4 py-3 font-mono text-ink">
                         {item.bookingReference ?? "—"}
                       </td>
                       <td className="px-4 py-3">
@@ -1112,12 +1112,12 @@ export function AdminCommissionsClient({
                           {item.entryType}
                         </Badge>
                       </td>
-                      <td className="px-4 py-3 text-slate-700">
+                      <td className="px-4 py-3 text-muted">
                         {item.eligibleBookingAmountBdt > 0
                           ? formatBdt(item.eligibleBookingAmountBdt)
                           : "—"}
                       </td>
-                      <td className="px-4 py-3 text-slate-700">
+                      <td className="px-4 py-3 text-muted">
                         {item.entryType === "accrual"
                           ? `${item.commissionRate.toFixed(2)}%`
                           : "—"}
@@ -1125,16 +1125,16 @@ export function AdminCommissionsClient({
                       <td
                         className={`px-4 py-3 font-bold ${
                           item.commissionAmountBdt < 0
-                            ? "text-emerald-700"
-                            : "text-slate-900"
+                            ? "text-lime"
+                            : "text-ink"
                         }`}
                       >
                         {item.commissionAmountBdt > 0 ? "+" : ""}
                         {formatBdt(item.commissionAmountBdt)}
                       </td>
-                      <td className="px-4 py-3 text-slate-600">
+                      <td className="px-4 py-3 text-muted">
                         {item.settlementReference && (
-                          <span className="mr-1.5 font-mono text-slate-800">
+                          <span className="mr-1.5 font-mono text-ink">
                             [{item.settlementReference}]
                           </span>
                         )}

@@ -118,6 +118,17 @@ async function TurfDiscoveryContent({
     return qs ? `/turfs?${qs}` : "/turfs";
   }
 
+  const hasActiveFilters = Boolean(
+    query.q ||
+      query.city ||
+      query.area ||
+      query.minPrice !== undefined ||
+      query.maxPrice !== undefined ||
+      query.date ||
+      query.time ||
+      query.facilities.length > 0,
+  );
+
   return (
     <div className="space-y-6">
       <TurfDiscoveryFilters
@@ -135,17 +146,14 @@ async function TurfDiscoveryContent({
         }}
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
         <p>
           Showing{" "}
-          <span className="font-semibold text-slate-900">
-            {results.items.length}
-          </span>{" "}
-          of{" "}
-          <span className="font-semibold text-slate-900">{results.total}</span>{" "}
+          <span className="font-extrabold text-ink">{results.items.length}</span>{" "}
+          of <span className="font-extrabold text-ink">{results.total}</span>{" "}
           approved {results.total === 1 ? "turf" : "turfs"}
         </p>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-control">
           Only administrator-approved, active arenas are shown publicly.
         </p>
       </div>
@@ -155,28 +163,48 @@ async function TurfDiscoveryContent({
       ) : null}
 
       {results.items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <Compass
-            className="mx-auto h-10 w-10 text-slate-400"
-            aria-hidden="true"
-          />
-          <h2 className="mt-3 text-base font-semibold text-slate-900">
-            No matching approved turfs found
+        <div className="rounded-2xl border border-line bg-surface p-10 text-center sm:p-12">
+          <div className="mx-auto grid size-14 place-items-center rounded-xl bg-violet-tint text-accent">
+            <Compass className="h-7 w-7" aria-hidden="true" />
+          </div>
+          <h2 className="mt-4 font-display text-3xl font-black italic uppercase tracking-[-0.015em] text-ink">
+            {hasActiveFilters
+              ? "No matching arenas found"
+              : "Verified arenas launching soon"}
           </h2>
-          <p className="mx-auto mt-1 max-w-md text-sm text-slate-600">
-            Try clearing some filters or broadening your location search. New
-            verified turfs appear here automatically once approved by the
-            marketplace administrator.
+          <p className="mx-auto mt-2 max-w-md text-sm text-muted">
+            {hasActiveFilters
+              ? "Try clearing some filters or broadening your location search. New verified turfs appear here automatically once approved."
+              : "Only administrator-approved football turfs are listed publicly. New arenas will appear here as owners complete verification."}
           </p>
-          <Link
-            href="/turfs"
-            className="mt-5 inline-flex items-center rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
-          >
-            Reset all filters
-          </Link>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            {hasActiveFilters ? (
+              <Link
+                href="/turfs"
+                className="inline-flex min-h-11 items-center rounded-lg bg-violet px-5 text-sm font-bold text-white transition-colors hover:bg-violet-hover"
+              >
+                Reset all filters
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/"
+                  className="inline-flex min-h-11 items-center rounded-lg bg-violet px-5 text-sm font-bold text-white transition-colors hover:bg-violet-hover"
+                >
+                  Back to homepage
+                </Link>
+                <Link
+                  href="/owner-login"
+                  className="inline-flex min-h-11 items-center rounded-lg border border-control bg-raised px-5 text-sm font-bold text-ink transition-colors hover:border-accent hover:text-accent"
+                >
+                  Turf Owner Portal
+                </Link>
+              </>
+            )}
+          </div>
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {results.items.map((turf) => (
             <TurfCard
               key={turf.id}
@@ -191,16 +219,16 @@ async function TurfDiscoveryContent({
       {results.totalPages > 1 ? (
         <nav
           aria-label="Pagination"
-          className="flex items-center justify-between border-t border-slate-200 pt-6"
+          className="flex items-center justify-between border-t border-line pt-6"
         >
-          <p className="text-xs text-slate-600">
+          <p className="text-xs font-semibold text-muted">
             Page {results.page} of {results.totalPages}
           </p>
           <div className="flex gap-2">
             {results.page > 1 ? (
               <Link
                 href={buildPageHref(results.page - 1)}
-                className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                className="inline-flex min-h-10 items-center rounded-lg border border-control bg-surface px-4 text-xs font-bold text-ink hover:border-accent hover:text-accent"
               >
                 Previous
               </Link>
@@ -208,7 +236,7 @@ async function TurfDiscoveryContent({
             {results.page < results.totalPages ? (
               <Link
                 href={buildPageHref(results.page + 1)}
-                className="rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+                className="inline-flex min-h-10 items-center rounded-lg bg-violet px-4 text-xs font-bold text-white hover:bg-violet-hover"
               >
                 Next
               </Link>
@@ -223,12 +251,12 @@ async function TurfDiscoveryContent({
 function DiscoverySkeleton() {
   return (
     <div className="space-y-6">
-      <div className="h-28 animate-pulse rounded-2xl bg-white border border-slate-200" />
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="h-28 animate-pulse rounded-2xl border border-line bg-surface" />
+      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: 6 }).map((_, i) => (
           <div
             key={i}
-            className="h-72 animate-pulse rounded-xl bg-white border border-slate-200"
+            className="h-[340px] animate-pulse rounded-xl border border-line bg-surface"
           />
         ))}
       </div>
@@ -242,23 +270,27 @@ export default function TurfsPage({
   searchParams: Promise<TurfsSearchParams>;
 }) {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
+    <div className="flex min-h-screen flex-col bg-paper text-ink">
       <Suspense fallback={<PublicNavbar />}>
         <NavbarWithSession />
       </Suspense>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <main className="mx-auto w-full max-w-[1320px] flex-1 space-y-6 px-5 py-10 sm:px-8 lg:px-12">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Find a Football Turf
+            <p className="flex items-center gap-2 text-xs font-extrabold tracking-[0.14em] text-accent uppercase sm:text-sm">
+              <span className="h-[3px] w-5 -skew-x-20 bg-accent" />
+              Marketplace directory
+            </p>
+            <h1 className="mt-1.5 font-display text-[clamp(2.4rem,4.5vw,3.8rem)] leading-none font-black italic tracking-[-0.02em] text-ink uppercase">
+              Explore venues
             </h1>
-            <p className="mt-1 text-sm text-slate-600">
-              Compare verified football turfs by area, BDT price, facilities, and
-              interactive map.
+            <p className="mt-2 text-sm text-muted">
+              Compare verified football turfs by area, BDT price, facilities,
+              and interactive map.
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
+          <span className="inline-flex items-center gap-2 rounded-full border border-lime/40 bg-lime/10 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-lime">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             Admin-Approved Listings Only
           </span>

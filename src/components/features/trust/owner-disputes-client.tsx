@@ -76,11 +76,11 @@ export function OwnerDisputesClient({
       {feedback && <Alert variant={feedback.type}>{feedback.text}</Alert>}
 
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-slate-900">
+        <h2 className="text-base font-semibold text-ink">
           Booking Disputes ({disputes.length})
         </h2>
         {disputes.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
+          <div className="rounded-xl border border-dashed border-control bg-paper p-8 text-center text-sm text-muted">
             No customer disputes on your turfs.
           </div>
         ) : (
@@ -88,14 +88,14 @@ export function OwnerDisputesClient({
             {disputes.map((d) => (
               <article
                 key={d.id}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3"
+                className="rounded-xl border border-line bg-surface p-5 shadow-xs space-y-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-slate-900">
+                    <span className="font-mono text-xs font-bold text-ink">
                       {d.bookingReference}
                     </span>
-                    <span className="text-sm font-semibold text-slate-900">
+                    <span className="text-sm font-semibold text-ink">
                       {d.subject}
                     </span>
                     <Badge
@@ -108,29 +108,29 @@ export function OwnerDisputesClient({
                       {d.status.replaceAll("_", " ")}
                     </Badge>
                   </div>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-muted">
                     {formatDhakaDateTime(d.createdAt)}
                   </span>
                 </div>
 
-                <p className="text-xs text-slate-700">
+                <p className="text-xs text-muted">
                   <strong>Customer ({d.customerName}):</strong> {d.description}
                 </p>
 
                 {d.ownerResponse && (
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+                  <div className="rounded-lg border border-line bg-paper p-3 text-xs text-muted">
                     <strong>Your Response:</strong> {d.ownerResponse}
                   </div>
                 )}
 
                 {d.resolution && (
-                  <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3 text-xs text-emerald-950">
+                  <div className="rounded-lg border border-lime/35 bg-lime/10 p-3 text-xs text-ink">
                     <strong>Administrator Resolution:</strong> {d.resolution}
                   </div>
                 )}
 
                 {(d.status === "open" || d.status === "under_review") && (
-                  <div className="space-y-2 border-t border-slate-100 pt-3">
+                  <div className="space-y-2 border-t border-line/70 pt-3">
                     <textarea
                       rows={2}
                       aria-label={`Response for dispute ${d.id}`}
@@ -142,7 +142,7 @@ export function OwnerDisputesClient({
                           [d.id]: e.target.value,
                         }))
                       }
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
+                      className="w-full rounded-lg border border-control px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
                     />
                     <Button
                       type="button"
@@ -165,11 +165,11 @@ export function OwnerDisputesClient({
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-slate-900">
+        <h2 className="text-base font-semibold text-ink">
           Customer Refund Requests ({refunds.length})
         </h2>
         {refunds.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
+          <div className="rounded-xl border border-dashed border-control bg-paper p-8 text-center text-sm text-muted">
             No customer refund requests on your turfs.
           </div>
         ) : (
@@ -177,14 +177,14 @@ export function OwnerDisputesClient({
             {refunds.map((r) => (
               <article
                 key={r.id}
-                className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-1.5"
+                className="rounded-xl border border-line bg-surface p-4 shadow-xs space-y-1.5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-slate-900">
+                    <span className="font-mono text-xs font-bold text-ink">
                       {r.bookingReference}
                     </span>
-                    <span className="text-xs font-semibold text-slate-900">
+                    <span className="text-xs font-semibold text-ink">
                       {formatBdtFromPaisa(
                         parseNumericStringToPaisa(r.amountBdt.toFixed(2)),
                       )}
@@ -201,15 +201,15 @@ export function OwnerDisputesClient({
                       {r.status}
                     </Badge>
                   </div>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-muted">
                     {formatDhakaDateTime(r.createdAt)}
                   </span>
                 </div>
-                <p className="text-xs text-slate-700">
+                <p className="text-xs text-muted">
                   <strong>{r.customerName}:</strong> {r.reason}
                 </p>
                 {r.resolutionNotes && (
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-muted">
                     <strong>Admin Note:</strong> {r.resolutionNotes}
                   </p>
                 )}

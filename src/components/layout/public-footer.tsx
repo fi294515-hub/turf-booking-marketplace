@@ -1,114 +1,143 @@
 import Link from "next/link";
 
+import { BrandMark } from "@/components/layout/brand-mark";
 import { APP_NAME, BUSINESS_TIMEZONE } from "@/lib/config/constants";
 
 export function PublicFooter() {
   return (
-    <footer className="border-t border-slate-200 bg-white">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="space-y-3">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-xs font-bold text-white">
-                TB
-              </span>
-              <span className="text-sm font-bold text-slate-900">{APP_NAME}</span>
-            </div>
-            <p className="text-sm leading-6 text-slate-600">
-              Bangladesh&apos;s verified football turf booking marketplace. Compare
-              approved arenas, check live slot availability, and book with
-              transparent direct owner payment tracking.
+    <footer className="border-t border-line bg-paper">
+      <div className="mx-auto w-full max-w-[1320px] px-5 py-12 sm:px-8 lg:px-12">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-3.5">
+            <BrandMark size="sm" />
+            <p className="text-sm leading-6 text-muted">
+              Bangladesh&apos;s verified football turf booking marketplace.
+              Compare approved arenas, lock server-verified slots, and pay
+              owners directly via bKash, Nagad, or bank transfer.
             </p>
-            <p className="text-xs text-slate-500">
-              Operating timezone: {BUSINESS_TIMEZONE} (UTC+6) · Currency: BDT (৳)
+            <p className="text-xs font-medium text-control">
+              Timezone: {BUSINESS_TIMEZONE} (UTC+6) · Currency: BDT (৳)
             </p>
           </div>
 
-          <div className="space-y-2.5">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-900">
+          <div className="space-y-3">
+            <h3 className="font-display text-base font-black italic uppercase tracking-[0.06em] text-lime">
               Marketplace
             </h3>
-            <ul className="space-y-2 text-sm text-slate-600">
+            <ul className="space-y-2 text-sm text-muted">
               <li>
-                <Link href="/turfs" className="hover:text-emerald-700">
-                  Find a Turf
+                <Link href="/turfs" className="transition-colors hover:text-accent">
+                  Explore all venues
                 </Link>
               </li>
               <li>
-                <Link href="/turfs?city=Dhaka" className="hover:text-emerald-700">
+                <Link
+                  href="/turfs?city=Dhaka"
+                  className="transition-colors hover:text-accent"
+                >
                   Dhaka Turfs
                 </Link>
               </li>
               <li>
-                <Link href="/turfs?city=Chattogram" className="hover:text-emerald-700">
+                <Link
+                  href="/turfs?city=Chattogram"
+                  className="transition-colors hover:text-accent"
+                >
                   Chattogram Turfs
                 </Link>
               </li>
               <li>
-                <Link href="/turfs?city=Sylhet" className="hover:text-emerald-700">
+                <Link
+                  href="/turfs?city=Sylhet"
+                  className="transition-colors hover:text-accent"
+                >
                   Sylhet Turfs
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div className="space-y-2.5">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-900">
+          <div className="space-y-3">
+            <h3 className="font-display text-base font-black italic uppercase tracking-[0.06em] text-lime">
               Accounts &amp; Partners
             </h3>
-            <ul className="space-y-2 text-sm text-slate-600">
+            <ul className="space-y-2 text-sm text-muted">
               <li>
-                <Link href="/register" className="hover:text-emerald-700">
+                <Link
+                  href="/register"
+                  className="transition-colors hover:text-accent"
+                >
                   Customer Registration
                 </Link>
               </li>
               <li>
-                <Link href="/login" className="hover:text-emerald-700">
+                <Link
+                  href="/login"
+                  className="transition-colors hover:text-accent"
+                >
                   Customer Sign In
                 </Link>
               </li>
               <li>
-                <Link href="/owner-login" className="hover:text-emerald-700">
+                <Link
+                  href="/owner-login"
+                  className="transition-colors hover:text-accent"
+                >
                   Turf Owner Portal
                 </Link>
               </li>
               <li>
-                <Link href="/account/favorites" className="hover:text-emerald-700">
+                <Link
+                  href="/account/favorites"
+                  className="transition-colors hover:text-accent"
+                >
                   Saved Favorites
                 </Link>
               </li>
             </ul>
           </div>
 
-          <div className="space-y-2.5">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-900">
+          <div className="space-y-3">
+            <h3 className="font-display text-base font-black italic uppercase tracking-[0.06em] text-lime">
               Policies &amp; Support
             </h3>
-            <ul className="space-y-2 text-sm text-slate-600">
+            <ul className="space-y-2 text-sm text-muted">
               <li>
-                <Link href="/cancellation-policy" className="hover:text-emerald-700">
+                <Link
+                  href="/cancellation-policy"
+                  className="transition-colors hover:text-accent"
+                >
                   Cancellation &amp; Refund Policy
                 </Link>
               </li>
               <li>
-                <Link href="/privacy" className="hover:text-emerald-700">
+                <Link
+                  href="/privacy"
+                  className="transition-colors hover:text-accent"
+                >
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="hover:text-emerald-700">
+                <Link
+                  href="/terms"
+                  className="transition-colors hover:text-accent"
+                >
                   Terms of Service
                 </Link>
               </li>
               <li>
-                <Link href="/account/support" className="hover:text-emerald-700">
-                  Customer Support &amp; Disputes
+                <Link
+                  href="/account/support"
+                  className="transition-colors hover:text-accent"
+                >
+                  Support &amp; Disputes
                 </Link>
               </li>
               <li>
                 <a
                   href="mailto:support@turfbd.marketplace"
-                  className="hover:text-emerald-700"
+                  className="transition-colors hover:text-accent"
                 >
                   support@turfbd.marketplace
                 </a>
@@ -117,9 +146,11 @@ export function PublicFooter() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row">
+        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-line pt-6 text-xs text-muted sm:flex-row">
           <p>&copy; 2026 {APP_NAME}. All rights reserved.</p>
-          <p>Only administrator-approved football turfs are listed publicly.</p>
+          <p className="text-control">
+            Only administrator-approved football arenas are published publicly.
+          </p>
         </div>
       </div>
     </footer>

@@ -46,7 +46,7 @@ export function EvidenceLinkButton({ paymentId }: { paymentId: string }) {
         View Evidence
         <ExternalLink className="h-3 w-3" aria-hidden="true" />
       </Button>
-      {err ? <span className="text-[11px] text-red-700">{err}</span> : null}
+      {err ? <span className="text-[11px] text-rose-300">{err}</span> : null}
     </div>
   );
 }

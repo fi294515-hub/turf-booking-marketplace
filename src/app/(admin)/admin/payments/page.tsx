@@ -78,10 +78,10 @@ async function AdminPaymentsContent() {
     >
       <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
+          <h1 className="text-xl font-bold text-ink">
             Payment Verification Monitoring
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             Audit direct customer-to-owner payment records and verification
             history. Unverified submissions are strictly separated from verified
             totals.
@@ -89,23 +89,23 @@ async function AdminPaymentsContent() {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-emerald-200 bg-white p-4 shadow-xs">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <div className="rounded-xl border border-lime/35 bg-surface p-4 shadow-xs">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
               Verified Direct Payments
             </p>
-            <p className="mt-1.5 text-2xl font-bold text-emerald-800">
+            <p className="mt-1.5 text-2xl font-bold text-lime">
               {formatBdtFromPaisa(verifiedPaisa)}
             </p>
-            <p className="text-xs text-slate-500">{verifiedCount} verified</p>
+            <p className="text-xs text-muted">{verifiedCount} verified</p>
           </div>
-          <div className="rounded-xl border border-amber-200 bg-white p-4 shadow-xs">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <div className="rounded-xl border border-amber-400/35 bg-surface p-4 shadow-xs">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
               Pending / Unverified
             </p>
-            <p className="mt-1.5 text-2xl font-bold text-amber-800">
+            <p className="mt-1.5 text-2xl font-bold text-amber-200">
               {formatBdtFromPaisa(pendingPaisa)}
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted">
               {pendingCount} awaiting owner verification
             </p>
           </div>
@@ -117,13 +117,13 @@ async function AdminPaymentsContent() {
             platform-wide payment verification records.
           </Alert>
         ) : payments.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">
+          <div className="rounded-xl border border-dashed border-control bg-paper p-10 text-center text-sm text-muted">
             No customer payment records submitted yet.
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-              <thead className="bg-slate-50 font-semibold uppercase tracking-wide text-slate-600">
+          <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-xs">
+            <table className="min-w-full divide-y divide-line text-left text-xs">
+              <thead className="bg-paper font-semibold uppercase tracking-wide text-muted">
                 <tr>
                   <th className="px-4 py-3">Booking / Turf</th>
                   <th className="px-4 py-3">Parties</th>
@@ -133,32 +133,32 @@ async function AdminPaymentsContent() {
                   <th className="px-4 py-3 text-right">Evidence</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line/70">
                 {payments.map((p) => (
-                  <tr key={p.id} className="hover:bg-slate-50/70">
+                  <tr key={p.id} className="hover:bg-paper/75">
                     <td className="px-4 py-3">
-                      <p className="font-mono font-bold text-slate-900">
+                      <p className="font-mono font-bold text-ink">
                         {p.bookingReference}
                       </p>
-                      <p className="text-slate-600">{p.turfName}</p>
+                      <p className="text-muted">{p.turfName}</p>
                     </td>
-                    <td className="px-4 py-3 text-slate-700">
+                    <td className="px-4 py-3 text-muted">
                       <p>Customer: {p.customerName}</p>
-                      <p className="text-slate-500">Owner: {p.ownerName}</p>
+                      <p className="text-muted">Owner: {p.ownerName}</p>
                     </td>
                     <td className="px-4 py-3">
-                      <p className="font-medium text-slate-900">
+                      <p className="font-medium text-ink">
                         {PAYMENT_METHOD_LABELS[p.paymentMethod]}
                       </p>
-                      <p className="font-mono text-slate-500">
+                      <p className="font-mono text-muted">
                         {p.transactionReference ?? "—"}
                       </p>
                     </td>
-                    <td className="px-4 py-3 font-bold text-slate-900">
+                    <td className="px-4 py-3 font-bold text-ink">
                       {formatBdtFromPaisa(
                         parseNumericStringToPaisa(p.amountBdt.toFixed(2)),
                       )}
-                      <span className="block text-[10px] font-normal text-slate-500">
+                      <span className="block text-[10px] font-normal text-muted">
                         {formatDhakaDateTime(p.createdAt)}
                       </span>
                     </td>
@@ -179,7 +179,7 @@ async function AdminPaymentsContent() {
                       {p.hasEvidence ? (
                         <EvidenceLinkButton paymentId={p.id} />
                       ) : (
-                        <span className="text-slate-400">None</span>
+                        <span className="text-control">None</span>
                       )}
                     </td>
                   </tr>

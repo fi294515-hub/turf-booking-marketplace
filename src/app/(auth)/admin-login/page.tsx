@@ -29,16 +29,16 @@ export default function AdminLoginPage({
   searchParams: Promise<{ next?: string; error?: string }>;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+    <div className="rounded-2xl border border-line bg-surface p-6 shadow-[0_18px_48px_rgba(0,0,0,0.45)] sm:p-8">
       <div className="mb-6 space-y-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-800">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-violet-tint px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-accent">
           <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
           Restricted Administrator Access
         </span>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Administrator sign in
+        <h1 className="font-display text-4xl leading-none font-black italic tracking-[-0.04em] text-ink uppercase">
+          Admin sign in
         </h1>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-muted">
           Authorized marketplace administrators only. All administrative actions
           are recorded in the immutable audit log.
         </p>
@@ -46,7 +46,7 @@ export default function AdminLoginPage({
 
       <Suspense
         fallback={
-          <div className="h-56 animate-pulse rounded-lg bg-slate-100" />
+          <div className="h-56 animate-pulse rounded-xl bg-raised" />
         }
       >
         <AdminLoginContent searchParams={searchParams} />

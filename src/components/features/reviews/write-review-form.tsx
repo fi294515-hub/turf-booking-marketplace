@@ -66,16 +66,16 @@ export function WriteReviewForm({ bookingId, turfName }: WriteReviewFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-3 rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-3"
+      className="mt-3 rounded-xl border border-amber-400/35 bg-amber-400/10 p-4 space-y-3"
     >
       <div className="flex items-center justify-between">
-        <p className="text-xs font-semibold text-slate-900">
+        <p className="text-xs font-semibold text-ink">
           Rate your session at {turfName}
         </p>
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="text-xs text-slate-500 hover:text-slate-800 cursor-pointer"
+          className="text-xs text-muted hover:text-ink cursor-pointer"
         >
           Cancel
         </button>
@@ -91,19 +91,19 @@ export function WriteReviewForm({ bookingId, turfName }: WriteReviewFormProps) {
             aria-label={`${value} star${value > 1 ? "s" : ""}`}
             aria-pressed={rating === value}
             onClick={() => setRating(value)}
-            className="rounded p-1 hover:bg-amber-100 cursor-pointer"
+            className="rounded p-1 hover:bg-amber-400/18 cursor-pointer"
           >
             <Star
               className={
                 value <= rating
                   ? "h-5 w-5 fill-amber-400 text-amber-500"
-                  : "h-5 w-5 text-slate-300"
+                  : "h-5 w-5 text-line"
               }
               aria-hidden="true"
             />
           </button>
         ))}
-        <span className="ml-2 text-xs font-semibold text-slate-700">
+        <span className="ml-2 text-xs font-semibold text-muted">
           {rating} / 5
         </span>
       </div>
@@ -114,7 +114,7 @@ export function WriteReviewForm({ bookingId, turfName }: WriteReviewFormProps) {
         placeholder="Share turf surface quality, lighting, staff helpfulness, and venue cleanliness..."
         value={comment}
         onChange={(e) => setComment(e.target.value)}
-        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
+        className="w-full rounded-lg border border-control bg-paper px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
       />
 
       <Button type="submit" size="sm" disabled={submitting}>

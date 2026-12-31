@@ -78,16 +78,16 @@ async function TurfDetailsContent({
       <div className="space-y-4">
         <Link
           href="/turfs"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline"
+          className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-accent transition-colors hover:text-lime"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-          Back to Turf Directory
+          Back to Explore Venues
         </Link>
 
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="success">
+              <Badge variant="lime">
                 <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                 Verified Turf
               </Badge>
@@ -97,18 +97,18 @@ async function TurfDetailsContent({
               ) : null}
             </div>
 
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="font-display text-[clamp(2.2rem,4.5vw,3.6rem)] leading-none font-black italic tracking-[-0.04em] text-ink uppercase">
               {turf.name}
             </h1>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-slate-600">
-              <span className="inline-flex items-center gap-1">
-                <MapPin className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-muted">
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="h-4 w-4 text-accent" aria-hidden="true" />
                 {turf.address}, {turf.area}, {turf.city}
               </span>
-              <span className="inline-flex items-center gap-1 font-medium text-slate-800">
+              <span className="inline-flex items-center gap-1.5 font-bold text-ink">
                 <Star
-                  className="h-4 w-4 fill-amber-400 text-amber-500"
+                  className="h-4 w-4 fill-star text-star"
                   aria-hidden="true"
                 />
                 {turf.reviewCount > 0
@@ -129,7 +129,7 @@ async function TurfDetailsContent({
               href={buildDirectionsUrl(turf.latitude, turf.longitude)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-control bg-surface px-4 text-xs font-bold text-ink transition-colors hover:border-accent hover:text-accent"
             >
               Directions
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -141,64 +141,67 @@ async function TurfDetailsContent({
       {/* Main 2-column Grid */}
       <div className="grid gap-8 lg:grid-cols-12">
         {/* Left column: Gallery + Info + Map + Reviews */}
-        <div className="space-y-8 lg:col-span-8">
+        <div className="space-y-7 lg:col-span-8">
           <TurfGallery turfName={turf.name} images={turf.images} />
 
           {/* About & Specs */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-5">
+          <section className="space-y-5 rounded-2xl border border-line bg-surface p-6">
             <div>
-              <h2 className="text-lg font-semibold text-slate-900">
-                About this Turf
+              <h2 className="font-display text-2xl font-black italic uppercase tracking-tight text-ink">
+                About this venue
               </h2>
-              <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">
+              <p className="mt-2 whitespace-pre-line text-sm leading-6 text-muted">
                 {turf.description}
               </p>
             </div>
 
-            <dl className="grid gap-4 border-t border-slate-100 pt-5 text-sm sm:grid-cols-3">
-              <div>
-                <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <dl className="grid gap-4 border-t border-line pt-5 text-sm sm:grid-cols-3">
+              <div className="rounded-xl border border-line/70 bg-paper/70 p-3.5">
+                <dt className="text-[11px] font-bold uppercase tracking-wider text-muted">
                   Base Rate
                 </dt>
-                <dd className="mt-1 font-semibold text-slate-900">
-                  {basePriceLabel} / {turf.slotDurationMinutes} mins
+                <dd className="mt-1 text-base font-extrabold text-lime">
+                  {basePriceLabel}{" "}
+                  <span className="text-xs font-normal text-muted">
+                    / {turf.slotDurationMinutes} mins
+                  </span>
                 </dd>
               </div>
-              <div>
-                <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+              <div className="rounded-xl border border-line/70 bg-paper/70 p-3.5">
+                <dt className="text-[11px] font-bold uppercase tracking-wider text-muted">
                   Dimensions &amp; Type
                 </dt>
-                <dd className="mt-1 flex items-center gap-1 font-medium text-slate-900">
-                  <Ruler className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                <dd className="mt-1 flex items-center gap-1.5 font-bold text-ink">
+                  <Ruler className="h-4 w-4 text-accent" aria-hidden="true" />
                   {turf.dimensions ?? turf.turfType ?? "Standard football turf"}
                 </dd>
               </div>
-              <div>
-                <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+              <div className="rounded-xl border border-line/70 bg-paper/70 p-3.5">
+                <dt className="text-[11px] font-bold uppercase tracking-wider text-muted">
                   Facility Contact
                 </dt>
-                <dd className="mt-1 flex items-center gap-1 font-medium text-slate-900">
-                  <Phone className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                  {turf.contactPhone ?? "Shared upon booking acceptance"}
+                <dd className="mt-1 flex items-center gap-1.5 font-bold text-ink">
+                  <Phone className="h-4 w-4 text-accent" aria-hidden="true" />
+                  {turf.contactPhone ?? "Shared upon acceptance"}
                 </dd>
               </div>
             </dl>
           </section>
 
           {/* Facilities */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-            <h2 className="text-lg font-semibold text-slate-900">
-              Facilities &amp; Amenities
+          <section className="space-y-4 rounded-2xl border border-line bg-surface p-6">
+            <h2 className="font-display text-2xl font-black italic uppercase tracking-tight text-ink">
+              Facilities &amp; amenities
             </h2>
             {turf.facilities.length > 0 ? (
-              <ul className="grid gap-2.5 sm:grid-cols-2">
+              <ul className="grid gap-3 sm:grid-cols-2">
                 {turf.facilities.map((facility) => (
                   <li
                     key={facility.key}
-                    className="flex items-center gap-2 text-sm text-slate-700"
+                    className="flex items-center gap-2.5 rounded-lg border border-line/60 bg-paper/60 px-3.5 py-2.5 text-sm font-semibold text-ink"
                   >
                     <CheckCircle2
-                      className="h-4 w-4 shrink-0 text-emerald-700"
+                      className="h-4 w-4 shrink-0 text-lime"
                       aria-hidden="true"
                     />
                     <span>{facility.label}</span>
@@ -206,29 +209,29 @@ async function TurfDetailsContent({
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-muted">
                 Facility details have not been listed yet.
               </p>
             )}
           </section>
 
           {/* Operating Hours & Pricing Rules */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-5">
-            <h2 className="text-lg font-semibold text-slate-900">
-              Operating Hours &amp; Slot Pricing
+          <section className="space-y-5 rounded-2xl border border-line bg-surface p-6">
+            <h2 className="font-display text-2xl font-black italic uppercase tracking-tight text-ink">
+              Operating hours &amp; pricing
             </h2>
 
             {turf.operatingHours.length > 0 ? (
-              <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+              <div className="divide-y divide-line rounded-xl border border-line bg-paper/60">
                 {turf.operatingHours.map((item) => (
                   <div
                     key={item.dayOfWeek}
                     className="flex items-center justify-between px-4 py-2.5 text-sm"
                   >
-                    <span className="font-medium text-slate-800">
+                    <span className="font-bold text-ink">
                       {DAY_OF_WEEK_LABELS[item.dayOfWeek]}
                     </span>
-                    <span className="text-slate-600">
+                    <span className="text-muted">
                       {item.isClosed
                         ? "Closed"
                         : `${item.openTime} – ${item.closeTime}`}
@@ -237,35 +240,35 @@ async function TurfDetailsContent({
                 ))}
               </div>
             ) : (
-              <p className="flex items-center gap-1.5 text-sm text-slate-600">
-                <Clock className="h-4 w-4 text-slate-400" aria-hidden="true" />
+              <p className="flex items-center gap-2 text-sm text-muted">
+                <Clock className="h-4 w-4 text-accent" aria-hidden="true" />
                 Default daily operating window: 06:00 – 23:00 (Asia/Dhaka)
               </p>
             )}
 
             {turf.pricingRules.length > 0 ? (
-              <div className="space-y-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <div className="space-y-2.5">
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-accent">
                   Time-Period Pricing
                 </h3>
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid gap-2.5 sm:grid-cols-2">
                   {turf.pricingRules.map((rule) => (
                     <div
                       key={rule.id}
-                      className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs"
+                      className="flex items-center justify-between rounded-xl border border-line bg-paper/70 px-4 py-3 text-xs"
                     >
                       <div>
-                        <p className="font-semibold text-slate-900">
+                        <p className="font-bold text-ink">
                           {rule.label ?? "Special Rate"}
                         </p>
-                        <p className="text-slate-600">
+                        <p className="mt-0.5 text-muted">
                           {rule.dayOfWeek !== null
                             ? `${DAY_OF_WEEK_LABELS[rule.dayOfWeek]} · `
                             : "Daily · "}
                           {rule.startTime}–{rule.endTime}
                         </p>
                       </div>
-                      <span className="font-bold text-emerald-800">
+                      <span className="text-sm font-extrabold text-lime">
                         {formatBdtFromPaisa(
                           parseNumericStringToPaisa(rule.priceBdt.toFixed(2)),
                         )}
@@ -279,11 +282,11 @@ async function TurfDetailsContent({
 
           {/* Rules & Policies */}
           {turf.rules ? (
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-2">
-              <h2 className="text-lg font-semibold text-slate-900">
-                Venue Rules &amp; Policies
+            <section className="space-y-2 rounded-2xl border border-line bg-surface p-6">
+              <h2 className="font-display text-2xl font-black italic uppercase tracking-tight text-ink">
+                Venue rules &amp; policies
               </h2>
-              <p className="whitespace-pre-line text-sm leading-6 text-slate-600">
+              <p className="whitespace-pre-line text-sm leading-6 text-muted">
                 {turf.rules}
               </p>
             </section>
@@ -291,7 +294,9 @@ async function TurfDetailsContent({
 
           {/* Google Maps Location */}
           <section className="space-y-3">
-            <h2 className="text-lg font-semibold text-slate-900">Location</h2>
+            <h2 className="font-display text-2xl font-black italic uppercase tracking-tight text-ink">
+              Location
+            </h2>
             <TurfMap
               singleTurfMode
               heightClassName="h-72"
@@ -312,15 +317,15 @@ async function TurfDetailsContent({
           </section>
 
           {/* Reviews */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+          <section className="space-y-4 rounded-2xl border border-line bg-surface p-6">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-slate-900">
-                Verified Player Reviews ({turf.reviewCount})
+              <h2 className="font-display text-2xl font-black italic uppercase tracking-tight text-ink">
+                Verified player reviews ({turf.reviewCount})
               </h2>
               {turf.reviewCount > 0 ? (
-                <span className="inline-flex items-center gap-1 text-sm font-semibold text-slate-900">
+                <span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-ink">
                   <Star
-                    className="h-4 w-4 fill-amber-400 text-amber-500"
+                    className="h-4 w-4 fill-star text-star"
                     aria-hidden="true"
                   />
                   {turf.averageRating.toFixed(1)} / 5
@@ -329,18 +334,18 @@ async function TurfDetailsContent({
             </div>
 
             {turf.reviews.length > 0 ? (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-line">
                 {turf.reviews.map((review) => (
                   <article key={review.id} className="py-4 first:pt-0 last:pb-0">
-                    <div className="flex items-center justify-between text-xs text-slate-500">
+                    <div className="flex items-center justify-between text-xs text-muted">
                       <div className="flex items-center gap-0.5">
                         {Array.from({ length: 5 }).map((_, idx) => (
                           <Star
                             key={idx}
                             className={
                               idx < review.rating
-                                ? "h-3.5 w-3.5 fill-amber-400 text-amber-500"
-                                : "h-3.5 w-3.5 text-slate-200"
+                                ? "h-3.5 w-3.5 fill-star text-star"
+                                : "h-3.5 w-3.5 text-line"
                             }
                             aria-hidden="true"
                           />
@@ -357,15 +362,13 @@ async function TurfDetailsContent({
                       </div>
                     </div>
                     {review.comment ? (
-                      <p className="mt-2 text-sm leading-6 text-slate-700">
+                      <p className="mt-2.5 text-sm leading-6 text-ink/90">
                         {review.comment}
                       </p>
                     ) : null}
                     {review.ownerResponse ? (
-                      <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
-                        <p className="font-semibold text-slate-900">
-                          Owner response
-                        </p>
+                      <div className="mt-3 rounded-lg border border-line bg-paper p-3 text-xs text-muted">
+                        <p className="font-bold text-accent">Owner response</p>
                         <p className="mt-1">{review.ownerResponse}</p>
                       </div>
                     ) : null}
@@ -373,15 +376,15 @@ async function TurfDetailsContent({
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-slate-600">
-                No reviews yet. Customers who complete a booking at this venue
-                can share verified feedback.
+              <p className="text-sm text-muted">
+                No reviews yet. Players who complete a booking at this venue can
+                share verified feedback.
               </p>
             )}
           </section>
         </div>
 
-        {/* Right sticky column: Live Availability & Booking Preview */}
+        {/* Right sticky column: Live Availability & Booking */}
         <aside className="lg:col-span-4">
           <div className="lg:sticky lg:top-24">
             <TurfAvailabilityPreview
@@ -403,10 +406,10 @@ async function TurfDetailsContent({
 function TurfDetailSkeleton() {
   return (
     <div className="space-y-6">
-      <div className="h-24 animate-pulse rounded-xl bg-white border border-slate-200" />
+      <div className="h-24 animate-pulse rounded-xl border border-line bg-surface" />
       <div className="grid gap-8 lg:grid-cols-12">
-        <div className="h-96 animate-pulse rounded-2xl bg-white border border-slate-200 lg:col-span-8" />
-        <div className="h-96 animate-pulse rounded-2xl bg-white border border-slate-200 lg:col-span-4" />
+        <div className="h-96 animate-pulse rounded-2xl border border-line bg-surface lg:col-span-8" />
+        <div className="h-96 animate-pulse rounded-2xl border border-line bg-surface lg:col-span-4" />
       </div>
     </div>
   );
@@ -418,12 +421,12 @@ export default function TurfDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
+    <div className="flex min-h-screen flex-col bg-paper text-ink">
       <Suspense fallback={<PublicNavbar />}>
         <NavbarWithSession />
       </Suspense>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-[1320px] flex-1 px-5 py-8 sm:px-8 lg:px-12">
         <Suspense fallback={<TurfDetailSkeleton />}>
           <TurfDetailsContent params={params} />
         </Suspense>

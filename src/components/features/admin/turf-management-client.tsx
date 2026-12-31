@@ -291,10 +291,10 @@ export function TurfManagementClient({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
+          <h1 className="text-xl font-bold text-ink">
             Turf Listings &amp; Approval Queue ({turfs.length})
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             Create, assign, review, approve, reject, suspend, and audit all
             marketplace turf listings.
           </p>
@@ -308,8 +308,8 @@ export function TurfManagementClient({
       {feedback ? <Alert variant={feedback.type}>{feedback.text}</Alert> : null}
 
       {showCreate ? (
-        <section className="rounded-xl border border-emerald-200 bg-white p-6 shadow-xs space-y-4">
-          <h2 className="text-base font-semibold text-slate-900">
+        <section className="rounded-xl border border-lime/35 bg-surface p-6 shadow-xs space-y-4">
+          <h2 className="text-base font-semibold text-ink">
             Create &amp; Assign New Turf Listing
           </h2>
           {owners.length === 0 ? (
@@ -326,7 +326,7 @@ export function TurfManagementClient({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="turf-owner-select"
-                    className="block text-sm font-medium text-slate-800"
+                    className="block text-sm font-medium text-ink"
                   >
                     Assigned Owner
                   </label>
@@ -335,7 +335,7 @@ export function TurfManagementClient({
                     required
                     value={ownerId}
                     onChange={(e) => setOwnerId(e.target.value)}
-                    className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900"
+                    className="block w-full rounded-lg border border-control bg-paper px-3 py-2.5 text-sm text-ink"
                   >
                     {owners.map((o) => (
                       <option key={o.userId} value={o.userId}>
@@ -412,7 +412,7 @@ export function TurfManagementClient({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="slot-duration"
-                    className="block text-sm font-medium text-slate-800"
+                    className="block text-sm font-medium text-ink"
                   >
                     Slot duration
                   </label>
@@ -420,7 +420,7 @@ export function TurfManagementClient({
                     id="slot-duration"
                     value={slotDurationMinutes}
                     onChange={(e) => setSlotDurationMinutes(e.target.value)}
-                    className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900"
+                    className="block w-full rounded-lg border border-control bg-paper px-3 py-2.5 text-sm text-ink"
                   >
                     <option value="30">30 minutes</option>
                     <option value="60">60 minutes</option>
@@ -445,7 +445,7 @@ export function TurfManagementClient({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="initial-status"
-                    className="block text-sm font-medium text-slate-800"
+                    className="block text-sm font-medium text-ink"
                   >
                     Initial approval status
                   </label>
@@ -457,7 +457,7 @@ export function TurfManagementClient({
                         e.target.value as "pending_review" | "approved",
                       )
                     }
-                    className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900"
+                    className="block w-full rounded-lg border border-control bg-paper px-3 py-2.5 text-sm text-ink"
                   >
                     <option value="pending_review">Pending Review</option>
                     <option value="approved">Approve &amp; Publish Now</option>
@@ -468,7 +468,7 @@ export function TurfManagementClient({
               <div className="space-y-1.5">
                 <label
                   htmlFor="turf-description"
-                  className="block text-sm font-medium text-slate-800"
+                  className="block text-sm font-medium text-ink"
                 >
                   Description (minimum 20 characters)
                 </label>
@@ -478,13 +478,13 @@ export function TurfManagementClient({
                   required
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                  className="block w-full rounded-lg border border-control bg-paper px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
                   placeholder="Describe pitch surface quality, lighting, parking, and surroundings..."
                 />
               </div>
 
               <div className="space-y-2">
-                <p className="text-sm font-medium text-slate-800">Facilities</p>
+                <p className="text-sm font-medium text-ink">Facilities</p>
                 <div className="flex flex-wrap gap-2">
                   {TURF_FACILITY_OPTIONS.map((f) => {
                     const active = selectedFacilities.includes(f.key);
@@ -496,8 +496,8 @@ export function TurfManagementClient({
                         className={cn(
                           "rounded-full border px-3 py-1 text-xs font-medium cursor-pointer",
                           active
-                            ? "border-emerald-700 bg-emerald-700 text-white"
-                            : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
+                            ? "border-lime/50 bg-violet text-white"
+                            : "border-control bg-paper text-muted hover:bg-paper",
                         )}
                       >
                         {f.label}
@@ -539,8 +539,8 @@ export function TurfManagementClient({
             className={cn(
               "rounded-full border px-3.5 py-1.5 text-xs font-semibold cursor-pointer transition-colors",
               statusFilter === status
-                ? "border-emerald-700 bg-emerald-700 text-white"
-                : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
+                ? "border-lime/50 bg-violet text-white"
+                : "border-control bg-paper text-muted hover:bg-paper",
             )}
           >
             {status === "all"
@@ -551,7 +551,7 @@ export function TurfManagementClient({
       </div>
 
       {filteredTurfs.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">
+        <div className="rounded-xl border border-dashed border-control bg-paper p-10 text-center text-sm text-muted">
           No turf listings match this approval filter.
         </div>
       ) : (
@@ -566,12 +566,12 @@ export function TurfManagementClient({
             return (
               <article
                 key={turf.id}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4"
+                className="rounded-xl border border-line bg-surface p-5 shadow-xs space-y-4"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-base font-bold text-slate-900">
+                      <h3 className="text-base font-bold text-ink">
                         {turf.name}
                       </h3>
                       <Badge variant={statusBadgeVariant(turf.approvalStatus)}>
@@ -581,16 +581,16 @@ export function TurfManagementClient({
                         <Badge variant="info">Featured</Badge>
                       ) : null}
                     </div>
-                    <p className="text-xs text-slate-600">
+                    <p className="text-xs text-muted">
                       {turf.address}, {turf.area}, {turf.city} ·{" "}
                       <strong>{priceLabel}</strong> / {turf.slotDurationMinutes}m
                     </p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-muted">
                       Assigned Owner: <strong>{turf.ownerName}</strong> (
                       {turf.ownerEmail})
                     </p>
                     {turf.rejectionReason ? (
-                      <p className="text-xs font-medium text-red-700">
+                      <p className="text-xs font-medium text-rose-300">
                         Latest reason: {turf.rejectionReason}
                       </p>
                     ) : null}
@@ -600,7 +600,7 @@ export function TurfManagementClient({
                     {turf.approvalStatus === "approved" ? (
                       <Link
                         href={`/turfs/${turf.slug}`}
-                        className="inline-flex h-9 items-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                        className="inline-flex h-9 items-center rounded-lg border border-control bg-paper px-3 text-xs font-medium text-muted hover:bg-paper"
                       >
                         View Public Page
                       </Link>
@@ -689,12 +689,12 @@ export function TurfManagementClient({
                 </div>
 
                 {historyOpen ? (
-                  <div className="border-t border-slate-100 pt-3">
-                    <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <div className="border-t border-line/70 pt-3">
+                    <h4 className="text-xs font-semibold uppercase tracking-wide text-muted">
                       Approval &amp; Governance History
                     </h4>
                     {turf.approvalHistory.length === 0 ? (
-                      <p className="mt-2 text-xs text-slate-500">
+                      <p className="mt-2 text-xs text-muted">
                         No approval history entries recorded.
                       </p>
                     ) : (
@@ -702,25 +702,25 @@ export function TurfManagementClient({
                         {turf.approvalHistory.map((h) => (
                           <li
                             key={h.id}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs"
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-paper px-3 py-2 text-xs"
                           >
                             <div>
-                              <span className="font-semibold text-slate-900">
+                              <span className="font-semibold text-ink">
                                 {h.fromStatus
                                   ? `${TURF_APPROVAL_LABELS[h.fromStatus]} → `
                                   : ""}
                                 {TURF_APPROVAL_LABELS[h.toStatus]}
                               </span>
-                              <span className="ml-2 text-slate-600">
+                              <span className="ml-2 text-muted">
                                 by {h.actorName}
                               </span>
                               {h.reason ? (
-                                <p className="mt-0.5 text-slate-600">
+                                <p className="mt-0.5 text-muted">
                                   Reason: {h.reason}
                                 </p>
                               ) : null}
                             </div>
-                            <span className="text-slate-500">
+                            <span className="text-muted">
                               {formatDhakaDateTime(h.createdAt)}
                             </span>
                           </li>

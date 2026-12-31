@@ -38,10 +38,10 @@ async function OwnerBookingsContent() {
     >
       <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
+          <h1 className="text-xl font-bold text-ink">
             Booking Requests &amp; Fulfillment
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             Respond to incoming booking requests before expiration, manage
             cancellations, and mark finished sessions completed.
           </p>

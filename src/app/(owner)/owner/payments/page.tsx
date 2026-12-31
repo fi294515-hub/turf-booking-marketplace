@@ -38,10 +38,10 @@ async function OwnerPaymentsContent() {
     >
       <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
+          <h1 className="text-xl font-bold text-ink">
             Direct Customer Payment Verification
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             Inspect submitted transaction references and private payment
             screenshots, verify receipt to confirm bookings, or mark cash
             received at the venue.

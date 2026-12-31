@@ -203,39 +203,39 @@ export function AdminTrustClient({
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-amber-200 bg-white p-4 shadow-xs">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div className="rounded-xl border border-amber-400/35 bg-surface p-4 shadow-xs">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
             Active Disputes
           </p>
-          <p className="mt-1.5 text-2xl font-bold text-amber-800">
+          <p className="mt-1.5 text-2xl font-bold text-amber-200">
             {openDisputesCount}
           </p>
-          <p className="text-xs text-slate-500">{disputes.length} total cases</p>
+          <p className="text-xs text-muted">{disputes.length} total cases</p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div className="rounded-xl border border-line bg-surface p-4 shadow-xs">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
             Open Refund Requests
           </p>
-          <p className="mt-1.5 text-2xl font-bold text-slate-900">
+          <p className="mt-1.5 text-2xl font-bold text-ink">
             {pendingRefundsCount}
           </p>
-          <p className="text-xs text-slate-500">{refunds.length} total requests</p>
+          <p className="text-xs text-muted">{refunds.length} total requests</p>
         </div>
-        <div className="rounded-xl border border-red-200 bg-white p-4 shadow-xs">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <div className="rounded-xl border border-rose-400/35 bg-surface p-4 shadow-xs">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
             Flagged / Reported Reviews
           </p>
-          <p className="mt-1.5 text-2xl font-bold text-red-700">
+          <p className="mt-1.5 text-2xl font-bold text-rose-300">
             {flaggedReviewsCount}
           </p>
-          <p className="text-xs text-slate-500">{reviews.length} total reviews</p>
+          <p className="text-xs text-muted">{reviews.length} total reviews</p>
         </div>
       </div>
 
       {feedback && <Alert variant={feedback.type}>{feedback.text}</Alert>}
 
       <div
-        className="flex flex-wrap gap-2 border-b border-slate-200 pb-2"
+        className="flex flex-wrap gap-2 border-b border-line pb-2"
         role="tablist"
         aria-label="Trust and Moderation Sections"
       >
@@ -246,8 +246,8 @@ export function AdminTrustClient({
           onClick={() => setActiveTab("disputes")}
           className={`rounded-lg px-3.5 py-2 text-xs font-semibold ${
             activeTab === "disputes"
-              ? "bg-emerald-700 text-white"
-              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+              ? "bg-violet text-white"
+              : "bg-raised text-muted hover:bg-raised"
           }`}
         >
           Disputes ({disputes.length})
@@ -259,8 +259,8 @@ export function AdminTrustClient({
           onClick={() => setActiveTab("refunds")}
           className={`rounded-lg px-3.5 py-2 text-xs font-semibold ${
             activeTab === "refunds"
-              ? "bg-emerald-700 text-white"
-              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+              ? "bg-violet text-white"
+              : "bg-raised text-muted hover:bg-raised"
           }`}
         >
           Refund Requests ({refunds.length})
@@ -272,8 +272,8 @@ export function AdminTrustClient({
           onClick={() => setActiveTab("reviews")}
           className={`rounded-lg px-3.5 py-2 text-xs font-semibold ${
             activeTab === "reviews"
-              ? "bg-emerald-700 text-white"
-              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+              ? "bg-violet text-white"
+              : "bg-raised text-muted hover:bg-raised"
           }`}
         >
           Review Moderation ({reviews.length})
@@ -284,21 +284,21 @@ export function AdminTrustClient({
       {activeTab === "disputes" && (
         <div className="space-y-4">
           {disputes.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">
+            <div className="rounded-xl border border-dashed border-control bg-paper p-10 text-center text-sm text-muted">
               No disputes recorded.
             </div>
           ) : (
             disputes.map((d) => (
               <article
                 key={d.id}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3"
+                className="rounded-xl border border-line bg-surface p-5 shadow-xs space-y-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-slate-900">
+                    <span className="font-mono text-xs font-bold text-ink">
                       {d.bookingReference}
                     </span>
-                    <span className="text-sm font-semibold text-slate-900">
+                    <span className="text-sm font-semibold text-ink">
                       {d.subject}
                     </span>
                     <Badge
@@ -311,34 +311,34 @@ export function AdminTrustClient({
                       {d.status.replaceAll("_", " ")}
                     </Badge>
                   </div>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-muted">
                     {d.turfName} · {formatDhakaDateTime(d.createdAt)}
                   </span>
                 </div>
 
-                <p className="text-xs text-slate-700">
+                <p className="text-xs text-muted">
                   <strong>Customer ({d.customerName}):</strong> {d.description}
                 </p>
 
                 {d.ownerResponse ? (
-                  <p className="rounded-lg bg-slate-50 p-2.5 text-xs text-slate-700">
+                  <p className="rounded-lg bg-paper p-2.5 text-xs text-muted">
                     <strong>Owner Response:</strong> {d.ownerResponse}
                   </p>
                 ) : (
-                  <p className="text-xs italic text-slate-500">
+                  <p className="text-xs italic text-muted">
                     Awaiting owner response.
                   </p>
                 )}
 
                 {d.internalNotes && (
-                  <p className="rounded-lg border border-amber-200 bg-amber-50/40 p-2.5 text-xs text-amber-950">
+                  <p className="rounded-lg border border-amber-400/35 bg-amber-400/10 p-2.5 text-xs text-amber-100">
                     <strong>Internal Notes (Admin-only):</strong>{" "}
                     {d.internalNotes}
                   </p>
                 )}
 
                 {d.status !== "closed" && (
-                  <div className="space-y-2 border-t border-slate-100 pt-3">
+                  <div className="space-y-2 border-t border-line/70 pt-3">
                     <div className="grid gap-2 sm:grid-cols-2">
                       <input
                         type="text"
@@ -350,7 +350,7 @@ export function AdminTrustClient({
                             [d.id]: e.target.value,
                           }))
                         }
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
+                        className="rounded-lg border border-control px-3 py-1.5 text-xs text-ink focus:border-accent focus:outline-none"
                       />
                       <input
                         type="text"
@@ -364,7 +364,7 @@ export function AdminTrustClient({
                             [d.id]: e.target.value,
                           }))
                         }
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
+                        className="rounded-lg border border-control px-3 py-1.5 text-xs text-ink focus:border-accent focus:outline-none"
                       />
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -407,21 +407,21 @@ export function AdminTrustClient({
       {activeTab === "refunds" && (
         <div className="space-y-4">
           {refunds.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">
+            <div className="rounded-xl border border-dashed border-control bg-paper p-10 text-center text-sm text-muted">
               No refund requests recorded.
             </div>
           ) : (
             refunds.map((r) => (
               <article
                 key={r.id}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3"
+                className="rounded-xl border border-line bg-surface p-5 shadow-xs space-y-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-slate-900">
+                    <span className="font-mono text-xs font-bold text-ink">
                       {r.bookingReference}
                     </span>
-                    <span className="text-sm font-bold text-slate-900">
+                    <span className="text-sm font-bold text-ink">
                       {formatBdtFromPaisa(
                         parseNumericStringToPaisa(r.amountBdt.toFixed(2)),
                       )}
@@ -438,23 +438,23 @@ export function AdminTrustClient({
                       {r.status}
                     </Badge>
                   </div>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-muted">
                     {r.turfName} · {formatDhakaDateTime(r.createdAt)}
                   </span>
                 </div>
 
-                <p className="text-xs text-slate-700">
+                <p className="text-xs text-muted">
                   <strong>{r.customerName}:</strong> {r.reason}
                 </p>
 
                 {r.resolutionNotes && (
-                  <p className="rounded bg-slate-50 p-2 text-xs text-slate-700">
+                  <p className="rounded bg-paper p-2 text-xs text-muted">
                     <strong>Resolution Note:</strong> {r.resolutionNotes}
                   </p>
                 )}
 
                 {(r.status === "pending" || r.status === "approved") && (
-                  <div className="flex flex-col gap-2 border-t border-slate-100 pt-3 sm:flex-row sm:items-center">
+                  <div className="flex flex-col gap-2 border-t border-line/70 pt-3 sm:flex-row sm:items-center">
                     <input
                       type="text"
                       placeholder="Policy decision / refund transfer reference (min 5 chars)..."
@@ -465,7 +465,7 @@ export function AdminTrustClient({
                           [r.id]: e.target.value,
                         }))
                       }
-                      className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-900 focus:border-emerald-600 focus:outline-none"
+                      className="flex-1 rounded-lg border border-control px-3 py-1.5 text-xs text-ink focus:border-accent focus:outline-none"
                     />
                     {r.status === "pending" && (
                       <>
@@ -509,21 +509,21 @@ export function AdminTrustClient({
       {activeTab === "reviews" && (
         <div className="space-y-4">
           {reviews.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">
+            <div className="rounded-xl border border-dashed border-control bg-paper p-10 text-center text-sm text-muted">
               No reviews submitted yet.
             </div>
           ) : (
             reviews.map((review) => (
               <article
                 key={review.id}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-2.5"
+                className="rounded-xl border border-line bg-surface p-5 shadow-xs space-y-2.5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold text-ink">
                       {review.turfName}
                     </span>
-                    <span className="font-mono text-xs text-slate-500">
+                    <span className="font-mono text-xs text-muted">
                       {review.bookingReference}
                     </span>
                     <Badge
@@ -543,7 +543,7 @@ export function AdminTrustClient({
                       </Badge>
                     )}
                   </div>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-muted">
                     By {review.customerName} ·{" "}
                     {formatDhakaDateTime(review.createdAt)}
                   </span>
@@ -556,7 +556,7 @@ export function AdminTrustClient({
                       className={
                         idx < review.rating
                           ? "h-3.5 w-3.5 fill-amber-400 text-amber-500"
-                          : "h-3.5 w-3.5 text-slate-200"
+                          : "h-3.5 w-3.5 text-line"
                       }
                       aria-hidden="true"
                     />
@@ -564,10 +564,10 @@ export function AdminTrustClient({
                 </div>
 
                 {review.comment && (
-                  <p className="text-xs text-slate-700">{review.comment}</p>
+                  <p className="text-xs text-muted">{review.comment}</p>
                 )}
 
-                <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-2.5">
+                <div className="flex flex-wrap gap-2 border-t border-line/70 pt-2.5">
                   {review.moderationStatus !== "published" && (
                     <Button
                       type="button"

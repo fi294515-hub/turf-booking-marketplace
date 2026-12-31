@@ -97,22 +97,22 @@ export function SubmitPaymentForm({
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="space-y-3.5 rounded-lg border border-emerald-200 bg-white p-4"
+          className="space-y-3.5 rounded-lg border border-lime/35 bg-surface p-4"
         >
           <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold uppercase tracking-wide text-emerald-900">
+            <h4 className="text-xs font-bold uppercase tracking-wide text-lime">
               Direct Payment Submission — {bookingReference}
             </h4>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="text-xs font-medium text-slate-500 hover:text-slate-800 cursor-pointer"
+              className="text-xs font-medium text-muted hover:text-ink cursor-pointer"
             >
               Close
             </button>
           </div>
 
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-muted">
             Pay the turf owner directly, then enter your transaction details
             below. Uploaded screenshots serve as supporting evidence; the owner
             must verify receipt before confirmation.
@@ -122,7 +122,7 @@ export function SubmitPaymentForm({
             <div className="space-y-1.5">
               <label
                 htmlFor={`pay-method-${bookingId}`}
-                className="block text-sm font-medium text-slate-800"
+                className="block text-sm font-medium text-ink"
               >
                 Payment method
               </label>
@@ -132,7 +132,7 @@ export function SubmitPaymentForm({
                 onChange={(e) =>
                   setPaymentMethod(e.target.value as PaymentMethod)
                 }
-                className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900"
+                className="block w-full rounded-lg border border-control bg-paper px-3 py-2.5 text-sm text-ink"
               >
                 {availableMethods.map((m) => (
                   <option key={m} value={m}>
@@ -168,7 +168,7 @@ export function SubmitPaymentForm({
               <div className="space-y-1.5">
                 <label
                   htmlFor={`pay-file-${bookingId}`}
-                  className="block text-sm font-medium text-slate-800"
+                  className="block text-sm font-medium text-ink"
                 >
                   Payment screenshot (optional · JPEG/PNG/WebP · max 5 MB)
                 </label>
@@ -177,7 +177,7 @@ export function SubmitPaymentForm({
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={(e) => setEvidenceFile(e.target.files?.[0] ?? null)}
-                  className="block w-full text-xs text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-800 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-slate-900"
+                  className="block w-full text-xs text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-violet file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-violet-hover"
                 />
               </div>
             </>

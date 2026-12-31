@@ -93,7 +93,7 @@ export function LoginForm({ portal, nextPath, initialNotice }: LoginFormProps) {
         <div className="flex justify-end pt-0.5">
           <Link
             href="/forgot-password"
-            className="text-xs font-medium text-emerald-700 hover:text-emerald-800 hover:underline"
+            className="text-xs font-bold text-accent hover:text-lime hover:underline"
           >
             Forgot password?
           </Link>

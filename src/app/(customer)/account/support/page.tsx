@@ -50,10 +50,10 @@ async function CustomerSupportContent({
     >
       <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
+          <h1 className="text-xl font-bold text-ink">
             Support, Refund Requests &amp; Disputes
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             Submit refund requests under platform policy or open a booking
             dispute for administrator review.
           </p>

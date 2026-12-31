@@ -3,17 +3,18 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils/cn";
 
 export interface BadgeProps {
-  variant?: "neutral" | "success" | "warning" | "danger" | "info";
+  variant?: "neutral" | "success" | "warning" | "danger" | "info" | "lime";
   children: ReactNode;
   className?: string;
 }
 
 const styles = {
-  neutral: "border-slate-200 bg-slate-100 text-slate-800",
-  success: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  warning: "border-amber-200 bg-amber-50 text-amber-900",
-  danger: "border-red-200 bg-red-50 text-red-800",
-  info: "border-sky-200 bg-sky-50 text-sky-800",
+  neutral: "border-line bg-raised text-muted",
+  success: "border-lime/35 bg-lime/12 text-lime",
+  warning: "border-amber-400/35 bg-amber-400/12 text-amber-200",
+  danger: "border-rose-400/35 bg-rose-500/15 text-rose-200",
+  info: "border-accent/40 bg-violet-tint text-accent",
+  lime: "border-lime bg-lime text-paper font-extrabold",
 };
 
 export function Badge({
@@ -24,7 +25,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold tracking-wide",
         styles[variant],
         className,
       )}

@@ -123,12 +123,12 @@ export function OwnerPaymentsClient({ payments }: OwnerPaymentsClientProps) {
     return (
       <article
         key={payment.id}
-        className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3"
+        className="rounded-xl border border-line bg-surface p-5 shadow-xs space-y-3"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-sm font-bold text-slate-900">
+              <span className="font-mono text-sm font-bold text-ink">
                 {payment.bookingReference}
               </span>
               <Badge
@@ -148,13 +148,13 @@ export function OwnerPaymentsClient({ payments }: OwnerPaymentsClientProps) {
               </Badge>
             </div>
 
-            <p className="text-sm font-semibold text-slate-900">
+            <p className="text-sm font-semibold text-ink">
               {amountText} · {payment.turfName}{" "}
-              <span className="text-xs font-normal text-slate-500">
+              <span className="text-xs font-normal text-muted">
                 (Customer: {payment.customerName})
               </span>
             </p>
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-muted">
               Trx Ref:{" "}
               <strong className="font-mono">
                 {payment.transactionReference ?? "N/A"}
@@ -162,7 +162,7 @@ export function OwnerPaymentsClient({ payments }: OwnerPaymentsClientProps) {
               · Submitted: {formatDhakaDateTime(payment.createdAt)}
             </p>
             {payment.rejectionReason ? (
-              <p className="text-xs font-medium text-red-700">
+              <p className="text-xs font-medium text-rose-300">
                 Rejection reason: {payment.rejectionReason}
               </p>
             ) : null}
@@ -240,12 +240,12 @@ export function OwnerPaymentsClient({ payments }: OwnerPaymentsClientProps) {
         </div>
 
         {isExpanded ? (
-          <div className="border-t border-slate-100 pt-3">
+          <div className="border-t border-line/70 pt-3">
             <ul className="space-y-1.5">
               {payment.verificationHistory.map((h) => (
                 <li
                   key={h.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded bg-slate-50 px-3 py-1.5 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded bg-paper px-3 py-1.5 text-xs"
                 >
                   <span>
                     <strong className="capitalize">
@@ -254,7 +254,7 @@ export function OwnerPaymentsClient({ payments }: OwnerPaymentsClientProps) {
                     ({PAYMENT_STATUS_LABELS[h.toStatus]})
                     {h.notes ? ` — ${h.notes}` : ""}
                   </span>
-                  <span className="text-slate-500">
+                  <span className="text-muted">
                     {formatDhakaDateTime(h.createdAt)}
                   </span>
                 </li>
@@ -272,16 +272,16 @@ export function OwnerPaymentsClient({ payments }: OwnerPaymentsClientProps) {
 
       <section className="space-y-3">
         <div>
-          <h2 className="text-sm font-bold uppercase tracking-wide text-amber-800">
+          <h2 className="text-sm font-bold uppercase tracking-wide text-amber-200">
             Awaiting Your Verification ({pendingQueue.length})
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             Confirm actual receipt in your bKash/Nagad/Bank account before
             clicking Verify. Screenshots alone are never automatic proof.
           </p>
         </div>
         {pendingQueue.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-500">
+          <p className="rounded-xl border border-dashed border-control bg-paper p-6 text-sm text-muted">
             No customer payment submissions pending verification right now.
           </p>
         ) : (
@@ -290,11 +290,11 @@ export function OwnerPaymentsClient({ payments }: OwnerPaymentsClientProps) {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-sm font-bold uppercase tracking-wide text-slate-700">
+        <h2 className="text-sm font-bold uppercase tracking-wide text-muted">
           Verified &amp; Historical Payment Records ({historyList.length})
         </h2>
         {historyList.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-500">
+          <p className="rounded-xl border border-dashed border-control bg-paper p-6 text-sm text-muted">
             Verified, rejected, and cash-received records will appear here with
             immutable verification history.
           </p>

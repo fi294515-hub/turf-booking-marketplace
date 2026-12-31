@@ -105,7 +105,7 @@ async function AdminOverviewContent() {
       label: "Total Bookings",
       value: metrics.totalBookings,
       icon: ShieldCheck,
-      href: "/admin",
+      href: "/admin/bookings",
     },
   ];
 
@@ -117,32 +117,36 @@ async function AdminOverviewContent() {
       navItems={getAdminNavItems("/admin")}
     >
       <div className="space-y-6">
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-6">
           <div>
-            <h1 className="text-xl font-bold text-slate-900">
-              Marketplace Control Panel
+            <p className="flex items-center gap-2 text-xs font-extrabold tracking-[0.14em] text-accent uppercase">
+              <span className="h-[3px] w-4 -skew-x-20 bg-accent" />
+              Platform governance
+            </p>
+            <h1 className="mt-1 font-display text-3xl font-black italic uppercase tracking-tight text-ink sm:text-4xl">
+              Marketplace control panel
             </h1>
-            <p className="mt-0.5 text-sm text-slate-600">
-              Live database counts for onboarding, turf approvals, and governance
-              activity (Asia/Dhaka).
+            <p className="mt-1 text-sm text-muted">
+              Live database counts for onboarding, turf approvals, and
+              governance activity (Asia/Dhaka).
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link
               href="/admin/analytics"
-              className="rounded-lg border border-emerald-700 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+              className="inline-flex min-h-10 items-center rounded-lg border border-lime/50 bg-lime/12 px-4 text-xs font-extrabold text-lime transition-colors hover:bg-lime hover:text-paper"
             >
               Live Daily Analytics
             </Link>
             <Link
               href="/admin/owners"
-              className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+              className="inline-flex min-h-10 items-center rounded-lg border border-control bg-raised px-4 text-xs font-bold text-ink transition-colors hover:border-accent hover:text-accent"
             >
               Manage Owners
             </Link>
             <Link
               href="/admin/turfs"
-              className="rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+              className="inline-flex min-h-10 items-center rounded-lg bg-violet px-4 text-xs font-bold text-white transition-colors hover:bg-violet-hover"
             >
               Review Turf Queue
             </Link>
@@ -151,8 +155,9 @@ async function AdminOverviewContent() {
 
         {configMissing ? (
           <Alert variant="warning" title="Service-Role Key Required">
-            Set <code>SUPABASE_SERVICE_ROLE_KEY</code> in your server environment
-            to load platform-wide admin metrics and execute onboarding actions.
+            Set <code>SUPABASE_SERVICE_ROLE_KEY</code> in your server
+            environment to load platform-wide admin metrics and execute
+            onboarding actions.
           </Alert>
         ) : null}
 
@@ -166,67 +171,68 @@ async function AdminOverviewContent() {
               <Link
                 key={card.label}
                 href={card.href}
-                className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-colors hover:border-emerald-300"
+                className="group rounded-xl border border-line bg-surface p-5 transition-colors hover:border-accent"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted">
                     {card.label}
                   </span>
-                  <Icon className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                  <Icon
+                    className="h-4 w-4 text-lime"
+                    aria-hidden="true"
+                  />
                 </div>
-                <p className="mt-2 text-3xl font-bold text-slate-900">
+                <p className="mt-2 font-display text-4xl font-black text-ink group-hover:text-lime">
                   {card.value}
                 </p>
                 {card.sub ? (
-                  <p className="mt-1 text-xs text-slate-600">{card.sub}</p>
+                  <p className="mt-1 text-xs text-muted">{card.sub}</p>
                 ) : null}
               </Link>
             );
           })}
         </section>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+        <section className="space-y-4 rounded-2xl border border-line bg-surface p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4 text-emerald-700" aria-hidden="true" />
-              <h2 className="text-base font-semibold text-slate-900">
-                Recent Administrative Audit Activity
+              <FileText className="h-4 w-4 text-accent" aria-hidden="true" />
+              <h2 className="font-display text-2xl font-black italic uppercase tracking-tight text-ink">
+                Recent audit activity
               </h2>
             </div>
             <Link
               href="/admin/audit-logs"
-              className="text-xs font-semibold text-emerald-700 hover:underline"
+              className="text-xs font-bold text-accent hover:text-lime hover:underline"
             >
               View full audit log →
             </Link>
           </div>
 
           {recentLogs.length === 0 ? (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted">
               No administrative actions recorded yet. Every owner invite,
               verification, turf approval, rejection, and suspension is logged
               immutably here.
             </p>
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-line">
               {recentLogs.map((log) => (
                 <li
                   key={log.id}
                   className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs"
                 >
                   <div className="space-y-0.5">
-                    <div className="flex items-center gap-2">
-                      <Badge variant="neutral">{log.action}</Badge>
-                      <span className="font-semibold text-slate-900">
-                        {log.actorName}
-                      </span>
-                      <span className="text-slate-500">({log.entityType})</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="info">{log.action}</Badge>
+                      <span className="font-bold text-ink">{log.actorName}</span>
+                      <span className="text-muted">({log.entityType})</span>
                     </div>
                     {log.reason ? (
-                      <p className="text-slate-600">{log.reason}</p>
+                      <p className="text-muted">{log.reason}</p>
                     ) : null}
                   </div>
-                  <span className="text-slate-500">
+                  <span className="text-control">
                     {formatDhakaDateTime(log.createdAt)}
                   </span>
                 </li>

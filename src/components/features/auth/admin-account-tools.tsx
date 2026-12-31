@@ -109,16 +109,16 @@ export function AdminAccountTools() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+      <section className="rounded-xl border border-line bg-surface p-6 shadow-xs">
         <div className="mb-4 flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-lime/10 text-lime">
             <UserPlus className="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-ink">
               Invite Turf Owner
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted">
               Creates an owner account, profile record, and sends a secure invite link.
             </p>
           </div>
@@ -181,16 +181,16 @@ export function AdminAccountTools() {
         </form>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+      <section className="rounded-xl border border-line bg-surface p-6 shadow-xs">
         <div className="mb-4 flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-400/12 text-amber-300">
             <ShieldAlert className="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-ink">
               Account Suspension Control
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted">
               Immediately revokes restricted portal access and logs an audit entry.
             </p>
           </div>
@@ -213,7 +213,7 @@ export function AdminAccountTools() {
           <div className="space-y-1.5">
             <label
               htmlFor="suspension-action"
-              className="block text-sm font-medium text-slate-800"
+              className="block text-sm font-medium text-ink"
             >
               Action
             </label>
@@ -223,7 +223,7 @@ export function AdminAccountTools() {
               onChange={(e) =>
                 setAction(e.target.value as "suspend" | "reactivate")
               }
-              className="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+              className="block w-full rounded-lg border border-control bg-paper px-3.5 py-2.5 text-sm text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
             >
               <option value="suspend">Suspend account</option>
               <option value="reactivate">Reactivate account</option>

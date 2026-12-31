@@ -156,12 +156,12 @@ export function CustomerSupportClient({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700">
+      <div className="rounded-xl border border-line bg-paper p-4 text-xs text-muted">
         Because customers pay turf owners directly, refund requests and booking
         disputes are reviewed by platform administrators against our{" "}
         <Link
           href="/cancellation-policy"
-          className="font-semibold text-emerald-700 underline"
+          className="font-semibold text-lime underline"
         >
           Cancellation &amp; Refund Policy
         </Link>
@@ -172,11 +172,11 @@ export function CustomerSupportClient({
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Request Refund */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <h2 className="text-base font-semibold text-slate-900">
+        <section className="rounded-xl border border-line bg-surface p-5 shadow-xs">
+          <h2 className="text-base font-semibold text-ink">
             Request a Direct Payment Refund
           </h2>
-          <p className="mt-0.5 text-xs text-slate-600">
+          <p className="mt-0.5 text-xs text-muted">
             Available for bookings with a submitted or verified customer payment.
           </p>
 
@@ -184,7 +184,7 @@ export function CustomerSupportClient({
             <div>
               <label
                 htmlFor="refund-booking"
-                className="mb-1.5 block text-xs font-medium text-slate-700"
+                className="mb-1.5 block text-xs font-medium text-muted"
               >
                 Booking
               </label>
@@ -197,7 +197,7 @@ export function CustomerSupportClient({
                   const bk = eligibleRefundBookings.find((b) => b.id === id);
                   if (bk) setRefundAmount(bk.priceSnapshotBdt.toFixed(2));
                 }}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+                className="w-full rounded-lg border border-control bg-paper px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
               >
                 {eligibleRefundBookings.length === 0 ? (
                   <option value="">No eligible paid bookings</option>
@@ -226,7 +226,7 @@ export function CustomerSupportClient({
             <div>
               <label
                 htmlFor="refund-reason"
-                className="mb-1.5 block text-xs font-medium text-slate-700"
+                className="mb-1.5 block text-xs font-medium text-muted"
               >
                 Reason
               </label>
@@ -238,7 +238,7 @@ export function CustomerSupportClient({
                 placeholder="Explain why you are requesting a refund and include your bKash/Nagad return details if applicable."
                 value={refundReason}
                 onChange={(e) => setRefundReason(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+                className="w-full rounded-lg border border-control px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
               />
             </div>
 
@@ -253,11 +253,11 @@ export function CustomerSupportClient({
         </section>
 
         {/* Open Dispute */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <h2 className="text-base font-semibold text-slate-900">
+        <section className="rounded-xl border border-line bg-surface p-5 shadow-xs">
+          <h2 className="text-base font-semibold text-ink">
             Open a Booking Dispute
           </h2>
-          <p className="mt-0.5 text-xs text-slate-600">
+          <p className="mt-0.5 text-xs text-muted">
             Report payment disagreements, facility issues, or unfulfilled
             sessions for administrator mediation.
           </p>
@@ -266,7 +266,7 @@ export function CustomerSupportClient({
             <div>
               <label
                 htmlFor="dispute-booking"
-                className="mb-1.5 block text-xs font-medium text-slate-700"
+                className="mb-1.5 block text-xs font-medium text-muted"
               >
                 Booking
               </label>
@@ -274,7 +274,7 @@ export function CustomerSupportClient({
                 id="dispute-booking"
                 value={disputeBookingId}
                 onChange={(e) => setDisputeBookingId(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+                className="w-full rounded-lg border border-control bg-paper px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
               >
                 {bookings.length === 0 ? (
                   <option value="">No bookings yet</option>
@@ -302,7 +302,7 @@ export function CustomerSupportClient({
             <div>
               <label
                 htmlFor="dispute-desc"
-                className="mb-1.5 block text-xs font-medium text-slate-700"
+                className="mb-1.5 block text-xs font-medium text-muted"
               >
                 Full Details
               </label>
@@ -314,7 +314,7 @@ export function CustomerSupportClient({
                 placeholder="Provide clear dates, times, and any transaction references."
                 value={disputeDescription}
                 onChange={(e) => setDisputeDescription(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+                className="w-full rounded-lg border border-control px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
               />
             </div>
 
@@ -332,11 +332,11 @@ export function CustomerSupportClient({
 
       {/* Existing Refund Requests */}
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-slate-900">
+        <h2 className="text-base font-semibold text-ink">
           My Refund Requests ({refunds.length})
         </h2>
         {refunds.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center text-xs text-slate-600">
+          <div className="rounded-xl border border-dashed border-control bg-paper p-6 text-center text-xs text-muted">
             No refund requests submitted.
           </div>
         ) : (
@@ -344,14 +344,14 @@ export function CustomerSupportClient({
             {refunds.map((r) => (
               <article
                 key={r.id}
-                className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-1.5"
+                className="rounded-xl border border-line bg-surface p-4 shadow-xs space-y-1.5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-slate-900">
+                    <span className="font-mono text-xs font-bold text-ink">
                       {r.bookingReference}
                     </span>
-                    <span className="text-xs font-semibold text-slate-800">
+                    <span className="text-xs font-semibold text-ink">
                       {formatBdt(r.amountBdt)}
                     </span>
                     <Badge
@@ -366,13 +366,13 @@ export function CustomerSupportClient({
                       {r.status}
                     </Badge>
                   </div>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] text-muted">
                     {formatDhakaDateTime(r.createdAt)}
                   </span>
                 </div>
-                <p className="text-xs text-slate-700">{r.reason}</p>
+                <p className="text-xs text-muted">{r.reason}</p>
                 {r.resolutionNotes && (
-                  <p className="rounded bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700">
+                  <p className="rounded bg-paper px-2.5 py-1.5 text-xs text-muted">
                     <strong>Admin Decision:</strong> {r.resolutionNotes}
                   </p>
                 )}
@@ -384,11 +384,11 @@ export function CustomerSupportClient({
 
       {/* Existing Disputes */}
       <section className="space-y-3">
-        <h2 className="text-base font-semibold text-slate-900">
+        <h2 className="text-base font-semibold text-ink">
           My Dispute Cases ({disputes.length})
         </h2>
         {disputes.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center text-xs text-slate-600">
+          <div className="rounded-xl border border-dashed border-control bg-paper p-6 text-center text-xs text-muted">
             No dispute cases opened.
           </div>
         ) : (
@@ -396,14 +396,14 @@ export function CustomerSupportClient({
             {disputes.map((d) => (
               <article
                 key={d.id}
-                className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-2"
+                className="rounded-xl border border-line bg-surface p-4 shadow-xs space-y-2"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-slate-900">
+                    <span className="font-mono text-xs font-bold text-ink">
                       {d.bookingReference}
                     </span>
-                    <span className="text-sm font-semibold text-slate-900">
+                    <span className="text-sm font-semibold text-ink">
                       {d.subject}
                     </span>
                     <Badge
@@ -416,18 +416,18 @@ export function CustomerSupportClient({
                       {d.status.replaceAll("_", " ")}
                     </Badge>
                   </div>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] text-muted">
                     {formatDhakaDateTime(d.createdAt)}
                   </span>
                 </div>
-                <p className="text-xs text-slate-700">{d.description}</p>
+                <p className="text-xs text-muted">{d.description}</p>
                 {d.ownerResponse && (
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-700">
+                  <div className="rounded-lg border border-line bg-paper p-2.5 text-xs text-muted">
                     <strong>Turf Owner Response:</strong> {d.ownerResponse}
                   </div>
                 )}
                 {d.resolution && (
-                  <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-2.5 text-xs text-emerald-950">
+                  <div className="rounded-lg border border-lime/35 bg-lime/10 p-2.5 text-xs text-ink">
                     <strong>Admin Resolution:</strong> {d.resolution}
                   </div>
                 )}

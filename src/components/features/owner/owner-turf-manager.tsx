@@ -361,11 +361,11 @@ function TurfEditorPanel({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-xs">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-5">
+    <div className="rounded-xl border border-line bg-surface shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-5">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-lg font-bold text-slate-900">{turf.name}</h2>
+            <h2 className="text-lg font-bold text-ink">{turf.name}</h2>
             <Badge
               variant={
                 turf.approvalStatus === "approved"
@@ -378,7 +378,7 @@ function TurfEditorPanel({
               {TURF_APPROVAL_LABELS[turf.approvalStatus]}
             </Badge>
           </div>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-muted">
             {turf.area}, {turf.city} · Approval status is controlled exclusively
             by platform administrators.
           </p>
@@ -403,8 +403,8 @@ function TurfEditorPanel({
               className={cn(
                 "rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer transition-colors",
                 tab === key
-                  ? "bg-emerald-700 text-white"
-                  : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100",
+                  ? "bg-violet text-white"
+                  : "border border-line bg-paper text-muted hover:bg-raised",
               )}
             >
               {label}
@@ -473,7 +473,7 @@ function TurfEditorPanel({
               <div className="space-y-1.5">
                 <label
                   htmlFor="owner-slot-duration"
-                  className="block text-sm font-medium text-slate-800"
+                  className="block text-sm font-medium text-ink"
                 >
                   Slot duration
                 </label>
@@ -481,7 +481,7 @@ function TurfEditorPanel({
                   id="owner-slot-duration"
                   value={slotDurationMinutes}
                   onChange={(e) => setSlotDurationMinutes(e.target.value)}
-                  className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900"
+                  className="block w-full rounded-lg border border-control bg-paper px-3 py-2.5 text-sm text-ink"
                 >
                   <option value="30">30 minutes</option>
                   <option value="60">60 minutes</option>
@@ -515,7 +515,7 @@ function TurfEditorPanel({
             <div className="space-y-1.5">
               <label
                 htmlFor="owner-turf-desc"
-                className="block text-sm font-medium text-slate-800"
+                className="block text-sm font-medium text-ink"
               >
                 Description
               </label>
@@ -525,14 +525,14 @@ function TurfEditorPanel({
                 required
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900"
+                className="block w-full rounded-lg border border-control bg-paper px-3.5 py-2.5 text-sm text-ink"
               />
             </div>
 
             <div className="space-y-1.5">
               <label
                 htmlFor="owner-turf-rules"
-                className="block text-sm font-medium text-slate-800"
+                className="block text-sm font-medium text-ink"
               >
                 Venue rules &amp; policies
               </label>
@@ -542,12 +542,12 @@ function TurfEditorPanel({
                 value={rules}
                 onChange={(e) => setRules(e.target.value)}
                 placeholder="e.g. Turf shoes only, arrive 10 minutes early..."
-                className="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900"
+                className="block w-full rounded-lg border border-control bg-paper px-3.5 py-2.5 text-sm text-ink"
               />
             </div>
 
             <div className="space-y-2">
-              <p className="text-sm font-medium text-slate-800">Facilities</p>
+              <p className="text-sm font-medium text-ink">Facilities</p>
               <div className="flex flex-wrap gap-2">
                 {TURF_FACILITY_OPTIONS.map((f) => {
                   const active = facilities.includes(f.key);
@@ -559,8 +559,8 @@ function TurfEditorPanel({
                       className={cn(
                         "rounded-full border px-3 py-1 text-xs font-medium cursor-pointer",
                         active
-                          ? "border-emerald-700 bg-emerald-700 text-white"
-                          : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
+                          ? "border-lime/50 bg-violet text-white"
+                          : "border-control bg-paper text-muted hover:bg-paper",
                       )}
                     >
                       {f.label}
@@ -587,12 +587,12 @@ function TurfEditorPanel({
           <div className="space-y-6">
             <form
               onSubmit={handleImageUpload}
-              className="grid gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-12"
+              className="grid gap-4 rounded-xl border border-line bg-paper p-4 sm:grid-cols-12"
             >
               <div className="space-y-1 sm:col-span-5">
                 <label
                   htmlFor="turf-photo-file"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-muted"
                 >
                   Upload photo (JPEG, PNG, WebP · max 5 MB)
                 </label>
@@ -601,7 +601,7 @@ function TurfEditorPanel({
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
-                  className="block w-full text-xs text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-emerald-800"
+                  className="block w-full text-xs text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-violet file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-violet-hover"
                 />
               </div>
               <div className="sm:col-span-4">
@@ -622,7 +622,7 @@ function TurfEditorPanel({
             </form>
 
             {turf.images.length === 0 ? (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-muted">
                 No photos uploaded yet. Add clear daylight and floodlight photos
                 of your turf to help customers decide.
               </p>
@@ -631,9 +631,9 @@ function TurfEditorPanel({
                 {turf.images.map((img) => (
                   <div
                     key={img.id}
-                    className="overflow-hidden rounded-xl border border-slate-200 bg-white"
+                    className="overflow-hidden rounded-xl border border-line bg-surface"
                   >
-                    <div className="relative aspect-[16/10] bg-slate-100">
+                    <div className="relative aspect-[16/10] bg-raised">
                       <Image
                         src={img.publicUrl}
                         alt={img.altText ?? turf.name}
@@ -642,7 +642,7 @@ function TurfEditorPanel({
                         className="object-cover"
                       />
                       {img.isPrimary ? (
-                        <span className="absolute top-2 left-2 rounded-full bg-emerald-700 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                        <span className="absolute top-2 left-2 rounded-full bg-violet px-2.5 py-0.5 text-[11px] font-semibold text-white">
                           Primary
                         </span>
                       ) : null}
@@ -661,7 +661,7 @@ function TurfEditorPanel({
                           Set Primary
                         </Button>
                       ) : (
-                        <span className="text-xs text-slate-500">Cover image</span>
+                        <span className="text-xs text-muted">Cover image</span>
                       )}
                       <Button
                         size="sm"
@@ -684,8 +684,8 @@ function TurfEditorPanel({
           <div className="space-y-8">
             <form onSubmit={handleSaveOperatingHours} className="space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                  <Clock className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-ink">
+                  <Clock className="h-4 w-4 text-lime" aria-hidden="true" />
                   Weekly Operating Hours (Asia/Dhaka)
                 </h3>
                 <Button type="submit" size="sm" disabled={busy}>
@@ -694,16 +694,16 @@ function TurfEditorPanel({
                 </Button>
               </div>
 
-              <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+              <div className="divide-y divide-line/70 rounded-xl border border-line">
                 {weekHours.map((day, idx) => (
                   <div
                     key={day.dayOfWeek}
                     className="grid items-center gap-3 px-4 py-2.5 sm:grid-cols-12"
                   >
-                    <span className="text-sm font-medium text-slate-800 sm:col-span-3">
+                    <span className="text-sm font-medium text-ink sm:col-span-3">
                       {DAY_OF_WEEK_LABELS[day.dayOfWeek]}
                     </span>
-                    <label className="inline-flex items-center gap-2 text-xs text-slate-700 sm:col-span-3">
+                    <label className="inline-flex items-center gap-2 text-xs text-muted sm:col-span-3">
                       <input
                         type="checkbox"
                         checked={day.isClosed}
@@ -731,9 +731,9 @@ function TurfEditorPanel({
                             ),
                           );
                         }}
-                        className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs disabled:bg-slate-100"
+                        className="rounded-lg border border-control px-2.5 py-1.5 text-xs disabled:bg-raised"
                       />
-                      <span className="text-xs text-slate-500">to</span>
+                      <span className="text-xs text-muted">to</span>
                       <input
                         type="time"
                         disabled={day.isClosed}
@@ -746,7 +746,7 @@ function TurfEditorPanel({
                             ),
                           );
                         }}
-                        className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs disabled:bg-slate-100"
+                        className="rounded-lg border border-control px-2.5 py-1.5 text-xs disabled:bg-raised"
                       />
                     </div>
                   </div>
@@ -754,24 +754,24 @@ function TurfEditorPanel({
               </div>
             </form>
 
-            <div className="space-y-4 border-t border-slate-200 pt-6">
-              <h3 className="text-sm font-semibold text-slate-900">
+            <div className="space-y-4 border-t border-line pt-6">
+              <h3 className="text-sm font-semibold text-ink">
                 Time-Period Dynamic Pricing Rules
               </h3>
 
               <form
                 onSubmit={handleCreatePricingRule}
-                className="grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-6"
+                className="grid gap-3 rounded-xl border border-line bg-paper p-4 sm:grid-cols-6"
               >
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700" htmlFor="rule-day">
+                  <label className="text-xs font-medium text-muted" htmlFor="rule-day">
                     Day
                   </label>
                   <select
                     id="rule-day"
                     value={ruleDay}
                     onChange={(e) => setRuleDay(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs"
+                    className="w-full rounded-lg border border-control bg-paper px-2.5 py-2 text-xs"
                   >
                     <option value="all">Every Day</option>
                     {DAY_OF_WEEK_LABELS.map((d, i) => (
@@ -782,7 +782,7 @@ function TurfEditorPanel({
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700" htmlFor="rule-start">
+                  <label className="text-xs font-medium text-muted" htmlFor="rule-start">
                     Start
                   </label>
                   <input
@@ -790,11 +790,11 @@ function TurfEditorPanel({
                     type="time"
                     value={ruleStart}
                     onChange={(e) => setRuleStart(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs"
+                    className="w-full rounded-lg border border-control bg-paper px-2.5 py-2 text-xs"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700" htmlFor="rule-end">
+                  <label className="text-xs font-medium text-muted" htmlFor="rule-end">
                     End
                   </label>
                   <input
@@ -802,11 +802,11 @@ function TurfEditorPanel({
                     type="time"
                     value={ruleEnd}
                     onChange={(e) => setRuleEnd(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs"
+                    className="w-full rounded-lg border border-control bg-paper px-2.5 py-2 text-xs"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700" htmlFor="rule-price">
+                  <label className="text-xs font-medium text-muted" htmlFor="rule-price">
                     Price (৳)
                   </label>
                   <input
@@ -815,11 +815,11 @@ function TurfEditorPanel({
                     min="0"
                     value={rulePrice}
                     onChange={(e) => setRulePrice(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs"
+                    className="w-full rounded-lg border border-control bg-paper px-2.5 py-2 text-xs"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-xs font-medium text-slate-700" htmlFor="rule-label">
+                  <label className="text-xs font-medium text-muted" htmlFor="rule-label">
                     Label
                   </label>
                   <input
@@ -827,7 +827,7 @@ function TurfEditorPanel({
                     type="text"
                     value={ruleLabel}
                     onChange={(e) => setRuleLabel(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs"
+                    className="w-full rounded-lg border border-control bg-paper px-2.5 py-2 text-xs"
                   />
                 </div>
                 <div className="flex items-end">
@@ -839,22 +839,22 @@ function TurfEditorPanel({
               </form>
 
               {turf.pricingRules.length === 0 ? (
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-muted">
                   No special pricing rules configured. Base slot rate applies to
                   all open hours.
                 </p>
               ) : (
-                <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+                <ul className="divide-y divide-line/70 rounded-xl border border-line">
                   {turf.pricingRules.map((rule) => (
                     <li
                       key={rule.id}
                       className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs"
                     >
                       <div>
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-semibold text-ink">
                           {rule.label ?? "Custom Rate"}
                         </span>
-                        <span className="ml-2 text-slate-600">
+                        <span className="ml-2 text-muted">
                           {rule.dayOfWeek !== null
                             ? DAY_OF_WEEK_LABELS[rule.dayOfWeek]
                             : "Every day"}{" "}
@@ -862,7 +862,7 @@ function TurfEditorPanel({
                         </span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="font-bold text-emerald-800">
+                        <span className="font-bold text-lime">
                           {formatBdtFromPaisa(
                             parseNumericStringToPaisa(rule.priceBdt.toFixed(2)),
                           )}
@@ -873,7 +873,7 @@ function TurfEditorPanel({
                           disabled={busy}
                           onClick={() => handleDeletePricingRule(rule.id)}
                         >
-                          <Trash2 className="h-3.5 w-3.5 text-red-600" aria-hidden="true" />
+                          <Trash2 className="h-3.5 w-3.5 text-rose-300" aria-hidden="true" />
                         </Button>
                       </div>
                     </li>
@@ -888,14 +888,14 @@ function TurfEditorPanel({
           <div className="space-y-5">
             <form
               onSubmit={handleCreateBlockedPeriod}
-              className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4"
+              className="space-y-4 rounded-xl border border-line bg-paper p-4"
             >
               <div>
-                <h3 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-                  <Ban className="h-4 w-4 text-amber-700" aria-hidden="true" />
+                <h3 className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                  <Ban className="h-4 w-4 text-amber-300" aria-hidden="true" />
                   Block Date, Slot, or Maintenance Window
                 </h3>
-                <p className="text-xs text-slate-600">
+                <p className="text-xs text-muted">
                   Blocked periods immediately prevent new customer requests and
                   cannot overwrite existing confirmed bookings.
                 </p>
@@ -929,7 +929,7 @@ function TurfEditorPanel({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="block-type"
-                    className="block text-sm font-medium text-slate-800"
+                    className="block text-sm font-medium text-ink"
                   >
                     Block type
                   </label>
@@ -945,7 +945,7 @@ function TurfEditorPanel({
                           | "private_event",
                       )
                     }
-                    className="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900"
+                    className="block w-full rounded-lg border border-control bg-paper px-3 py-2.5 text-sm text-ink"
                   >
                     <option value="maintenance">Maintenance</option>
                     <option value="manual">Manual Slot Block</option>
@@ -971,11 +971,11 @@ function TurfEditorPanel({
             </form>
 
             {turf.blockedPeriods.length === 0 ? (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-muted">
                 No blocked or maintenance periods scheduled.
               </p>
             ) : (
-              <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+              <ul className="divide-y divide-line/70 rounded-xl border border-line">
                 {turf.blockedPeriods.map((bp) => (
                   <li
                     key={bp.id}
@@ -984,11 +984,11 @@ function TurfEditorPanel({
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-2">
                         <Badge variant="warning">{bp.blockType}</Badge>
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-semibold text-ink">
                           {bp.reason}
                         </span>
                       </div>
-                      <p className="text-slate-600">
+                      <p className="text-muted">
                         {formatDhakaDateTime(bp.startsAt)} →{" "}
                         {formatDhakaDateTime(bp.endsAt)}
                       </p>
@@ -999,7 +999,7 @@ function TurfEditorPanel({
                       disabled={busy}
                       onClick={() => handleDeleteBlockedPeriod(bp.id)}
                     >
-                      <Trash2 className="h-3.5 w-3.5 text-red-600" aria-hidden="true" />
+                      <Trash2 className="h-3.5 w-3.5 text-rose-300" aria-hidden="true" />
                       Remove
                     </Button>
                   </li>
@@ -1018,7 +1018,7 @@ export function OwnerTurfManager({ turfs, todayDhaka }: OwnerTurfManagerProps) {
 
   if (turfs.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-600">
+      <div className="rounded-xl border border-dashed border-control bg-paper p-10 text-center text-sm text-muted">
         No turfs have been assigned to your owner account yet. Contact the
         platform administrator to register and assign your turf facility.
       </div>
@@ -1039,8 +1039,8 @@ export function OwnerTurfManager({ turfs, todayDhaka }: OwnerTurfManagerProps) {
               className={cn(
                 "rounded-full border px-4 py-1.5 text-xs font-semibold cursor-pointer",
                 t.id === activeTurf.id
-                  ? "border-emerald-700 bg-emerald-700 text-white"
-                  : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
+                  ? "border-lime/50 bg-violet text-white"
+                  : "border-control bg-paper text-muted hover:bg-paper",
               )}
             >
               {t.name} ({t.area})

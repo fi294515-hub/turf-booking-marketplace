@@ -1,6 +1,5 @@
 "use client";
 
-import { ImageIcon } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 
@@ -22,11 +21,21 @@ export function TurfGallery({ turfName, images }: TurfGalleryProps) {
 
   if (images.length === 0) {
     return (
-      <div className="flex aspect-[16/9] w-full flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-100 text-slate-500">
-        <ImageIcon className="h-10 w-10 text-slate-400" aria-hidden="true" />
-        <p className="mt-2 text-sm font-medium">
-          Photos for {turfName} will appear once uploaded by the turf owner.
-        </p>
+      <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-line bg-pitch">
+        <Image
+          src="/images/turf-card-fallback.jpg"
+          alt={`${turfName} preview arena`}
+          fill
+          priority
+          sizes="(max-width: 1024px) 100vw, 66vw"
+          className="object-cover opacity-80"
+        />
+        <div className="absolute inset-0 flex items-end bg-gradient-to-t from-paper/90 via-paper/20 to-transparent p-5">
+          <p className="text-xs font-semibold text-muted">
+            Official venue photos for {turfName} will appear once uploaded by the
+            turf owner.
+          </p>
+        </div>
       </div>
     );
   }
@@ -35,7 +44,7 @@ export function TurfGallery({ turfName, images }: TurfGalleryProps) {
 
   return (
     <div className="space-y-3">
-      <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+      <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-line bg-pitch">
         <Image
           src={active.publicUrl}
           alt={active.altText ?? turfName}
@@ -61,8 +70,8 @@ export function TurfGallery({ turfName, images }: TurfGalleryProps) {
               className={cn(
                 "relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 transition-opacity cursor-pointer",
                 idx === activeIndex
-                  ? "border-emerald-700 opacity-100"
-                  : "border-transparent opacity-70 hover:opacity-100",
+                  ? "border-lime opacity-100"
+                  : "border-line opacity-65 hover:opacity-100",
               )}
             >
               <Image

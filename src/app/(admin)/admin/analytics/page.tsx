@@ -48,10 +48,10 @@ async function AdminAnalyticsContent() {
     >
       <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
+          <h1 className="text-xl font-bold text-ink">
             Live Analytics &amp; Daily Booking Monitoring
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             Real-time database reporting for daily bookings, verified vs
             unverified direct payments, peak Dhaka hours, and owner/turf/area
             performance.

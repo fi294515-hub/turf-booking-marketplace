@@ -182,12 +182,12 @@ export function OwnerBookingsClient({ bookings }: OwnerBookingsClientProps) {
     return (
       <article
         key={booking.id}
-        className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3"
+        className="rounded-xl border border-line bg-surface p-5 shadow-xs space-y-3"
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-sm font-bold text-slate-900">
+              <span className="font-mono text-sm font-bold text-ink">
                 {booking.bookingReference}
               </span>
               <Badge
@@ -209,13 +209,13 @@ export function OwnerBookingsClient({ bookings }: OwnerBookingsClientProps) {
               </Badge>
             </div>
 
-            <p className="text-sm font-semibold text-slate-900">
+            <p className="text-sm font-semibold text-ink">
               {booking.turfName} ·{" "}
-              <span className="text-emerald-800">{priceLabel}</span>
+              <span className="text-lime">{priceLabel}</span>
             </p>
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
               <span className="inline-flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                <Clock className="h-3.5 w-3.5 text-control" aria-hidden="true" />
                 {formatDhakaDateTime(booking.slotStart)} →{" "}
                 {formatDhakaDateTime(booking.slotEnd, {
                   year: undefined,
@@ -228,7 +228,7 @@ export function OwnerBookingsClient({ bookings }: OwnerBookingsClientProps) {
                 {booking.customerEmail})
               </span>
               {booking.customerPhone ? (
-                <span className="inline-flex items-center gap-1 font-medium text-slate-800">
+                <span className="inline-flex items-center gap-1 font-medium text-ink">
                   <Phone className="h-3 w-3" aria-hidden="true" />
                   {booking.customerPhone}
                 </span>
@@ -236,21 +236,21 @@ export function OwnerBookingsClient({ bookings }: OwnerBookingsClientProps) {
             </p>
 
             {booking.customerNotes ? (
-              <p className="text-xs text-slate-700">
+              <p className="text-xs text-muted">
                 Customer note: <em>{booking.customerNotes}</em>
               </p>
             ) : null}
 
             {booking.status === "pending_owner_approval" &&
             booking.ownerResponseDeadlineAt ? (
-              <p className="text-xs font-medium text-amber-800">
+              <p className="text-xs font-medium text-amber-200">
                 Respond before:{" "}
                 {formatDhakaDateTime(booking.ownerResponseDeadlineAt)}
               </p>
             ) : null}
 
             {booking.pendingCancellation ? (
-              <p className="rounded-md bg-amber-50 px-2.5 py-1.5 text-xs text-amber-900">
+              <p className="rounded-md bg-amber-400/12 px-2.5 py-1.5 text-xs text-amber-100">
                 Cancellation reason: {booking.pendingCancellation.reason}
               </p>
             ) : null}
@@ -335,18 +335,18 @@ export function OwnerBookingsClient({ bookings }: OwnerBookingsClientProps) {
         </div>
 
         {isExpanded ? (
-          <div className="border-t border-slate-100 pt-3">
+          <div className="border-t border-line/70 pt-3">
             <ul className="space-y-1.5">
               {booking.statusHistory.map((h) => (
                 <li
                   key={h.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-slate-50 px-3 py-1.5 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-paper px-3 py-1.5 text-xs"
                 >
                   <span>
                     <strong>{BOOKING_STATUS_LABELS[h.toStatus]}</strong>
                     {h.reason ? ` — ${h.reason}` : ""}
                   </span>
-                  <span className="text-slate-500">
+                  <span className="text-muted">
                     {formatDhakaDateTime(h.createdAt)}
                   </span>
                 </li>
@@ -363,11 +363,11 @@ export function OwnerBookingsClient({ bookings }: OwnerBookingsClientProps) {
       {feedback ? <Alert variant={feedback.type}>{feedback.text}</Alert> : null}
 
       <section className="space-y-3">
-        <h2 className="text-sm font-bold uppercase tracking-wide text-amber-800">
+        <h2 className="text-sm font-bold uppercase tracking-wide text-amber-200">
           Incoming Booking Requests ({pendingRequests.length})
         </h2>
         {pendingRequests.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-500">
+          <p className="rounded-xl border border-dashed border-control bg-paper p-6 text-sm text-muted">
             No pending requests awaiting your response right now.
           </p>
         ) : (
@@ -377,7 +377,7 @@ export function OwnerBookingsClient({ bookings }: OwnerBookingsClientProps) {
 
       {cancellationQueue.length > 0 ? (
         <section className="space-y-3">
-          <h2 className="text-sm font-bold uppercase tracking-wide text-red-800">
+          <h2 className="text-sm font-bold uppercase tracking-wide text-rose-200">
             Pending Cancellation Requests ({cancellationQueue.length})
           </h2>
           <div className="space-y-3">{cancellationQueue.map(renderBookingCard)}</div>
@@ -385,11 +385,11 @@ export function OwnerBookingsClient({ bookings }: OwnerBookingsClientProps) {
       ) : null}
 
       <section className="space-y-3">
-        <h2 className="text-sm font-bold uppercase tracking-wide text-slate-700">
+        <h2 className="text-sm font-bold uppercase tracking-wide text-muted">
           Active &amp; Historical Bookings ({otherBookings.length})
         </h2>
         {otherBookings.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-500">
+          <p className="rounded-xl border border-dashed border-control bg-paper p-6 text-sm text-muted">
             Accepted, confirmed, completed, and expired bookings will appear here.
           </p>
         ) : (

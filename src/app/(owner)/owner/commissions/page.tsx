@@ -38,10 +38,10 @@ async function OwnerCommissionsContent() {
     >
       <div className="space-y-6">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">
+          <h1 className="text-xl font-bold text-ink">
             Platform Commissions &amp; Settlements
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-muted">
             Track your booking-wise commission ledger, monthly statements, and
             commission settlement payments to the marketplace.
           </p>

@@ -1,8 +1,18 @@
 "use client";
 
-import { Map as MapIcon, LayoutGrid, Search, SlidersHorizontal, X } from "lucide-react";
+import {
+  Calendar,
+  Check,
+  ChevronDown,
+  Clock,
+  LayoutGrid,
+  Map as MapIcon,
+  Search,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { TURF_FACILITY_OPTIONS } from "@/lib/config/facilities";
@@ -24,6 +34,17 @@ interface TurfDiscoveryFiltersProps {
   };
 }
 
+const SORT_OPTIONS: readonly { value: TurfSortOption; label: string }[] = [
+  { value: "popular", label: "Most Popular" },
+  { value: "rating_desc", label: "Highest Rated" },
+  { value: "price_asc", label: "Price: Low to High" },
+  { value: "price_desc", label: "Price: High to Low" },
+  { value: "newest", label: "Recently Added" },
+];
+
+const INPUT_CLASS =
+  "h-11 w-full rounded-lg border border-control bg-paper px-3.5 text-sm font-medium text-ink placeholder:text-control transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25";
+
 export function TurfDiscoveryFilters({
   initialValues,
 }: TurfDiscoveryFiltersProps) {
@@ -39,6 +60,9 @@ export function TurfDiscoveryFilters({
     initialValues.facilities,
   );
   const [sort, setSort] = useState<TurfSortOption>(initialValues.sort);
+  const [sortOpen, setSortOpen] = useState(false);
+  const sortRef = useRef<HTMLDivElement>(null);
+
   const [showAdvanced, setShowAdvanced] = useState(
     Boolean(
       initialValues.minPrice ||
@@ -49,7 +73,30 @@ export function TurfDiscoveryFilters({
     ),
   );
 
-  function pushSearch(overrides?: Partial<{ sort: TurfSortOption; view: "list" | "map" }>) {
+  const activeSortLabel =
+    SORT_OPTIONS.find((opt) => opt.value === sort)?.label ?? "Most Popular";
+
+  useEffect(() => {
+    if (!sortOpen) return;
+    function handleOutside(e: MouseEvent) {
+      if (sortRef.current && !sortRef.current.contains(e.target as Node)) {
+        setSortOpen(false);
+      }
+    }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setSortOpen(false);
+    }
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [sortOpen]);
+
+  function pushSearch(
+    overrides?: Partial<{ sort: TurfSortOption; view: "list" | "map" }>,
+  ) {
     const params = new URLSearchParams();
     if (q.trim()) params.set("q", q.trim());
     if (city.trim()) params.set("city", city.trim());
@@ -97,12 +144,12 @@ export function TurfDiscoveryFilters({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 space-y-4"
+      className="space-y-4 rounded-xl border border-line bg-surface p-4 shadow-[0_12px_32px_rgba(0,0,0,0.35)] sm:p-5"
     >
       <div className="grid gap-3 md:grid-cols-12">
         <div className="relative md:col-span-4">
           <Search
-            className="pointer-events-none absolute top-3 left-3 h-4 w-4 text-slate-400"
+            className="pointer-events-none absolute top-3.5 left-3.5 h-4 w-4 text-accent"
             aria-hidden="true"
           />
           <input
@@ -111,7 +158,7 @@ export function TurfDiscoveryFilters({
             placeholder="Search turf name or venue..."
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+            className={cn(INPUT_CLASS, "pl-10")}
           />
         </div>
 
@@ -121,7 +168,7 @@ export function TurfDiscoveryFilters({
           placeholder="City (e.g. Dhaka)"
           value={city}
           onChange={(e) => setCity(e.target.value)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200 md:col-span-2"
+          className={cn(INPUT_CLASS, "md:col-span-2")}
         />
 
         <input
@@ -130,30 +177,42 @@ export function TurfDiscoveryFilters({
           placeholder="Area (e.g. Dhanmondi)"
           value={area}
           onChange={(e) => setArea(e.target.value)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200 md:col-span-3"
+          className={cn(INPUT_CLASS, "md:col-span-3")}
         />
 
         <div className="flex gap-2 md:col-span-3">
-          <Button type="submit" className="flex-1">
+          <Button type="submit" size="lg" className="flex-1">
             Search
           </Button>
           <Button
             type="button"
             variant="secondary"
+            size="lg"
             onClick={() => setShowAdvanced((v) => !v)}
             aria-expanded={showAdvanced}
+            className={
+              showAdvanced
+                ? "border-accent bg-violet-tint text-accent hover:bg-violet-tint-hover"
+                : undefined
+            }
           >
-            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+            <SlidersHorizontal
+              className="h-4 w-4 text-accent"
+              aria-hidden="true"
+            />
             Filters
           </Button>
         </div>
       </div>
 
       {showAdvanced ? (
-        <div className="space-y-4 border-t border-slate-200 pt-4">
+        <div className="space-y-4 border-t border-line pt-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700" htmlFor="minPrice">
+            <div className="space-y-1.5">
+              <label
+                className="text-xs font-bold uppercase tracking-wider text-muted"
+                htmlFor="minPrice"
+              >
                 Min price (BDT ৳)
               </label>
               <input
@@ -164,12 +223,15 @@ export function TurfDiscoveryFilters({
                 placeholder="e.g. 1500"
                 value={minPrice}
                 onChange={(e) => setMinPrice(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                className={INPUT_CLASS}
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700" htmlFor="maxPrice">
+            <div className="space-y-1.5">
+              <label
+                className="text-xs font-bold uppercase tracking-wider text-muted"
+                htmlFor="maxPrice"
+              >
                 Max price (BDT ৳)
               </label>
               <input
@@ -180,39 +242,59 @@ export function TurfDiscoveryFilters({
                 placeholder="e.g. 5000"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                className={INPUT_CLASS}
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700" htmlFor="filterDate">
+            <div className="space-y-1.5">
+              <label
+                className="text-xs font-bold uppercase tracking-wider text-muted"
+                htmlFor="filterDate"
+              >
                 Preferred date
               </label>
-              <input
-                id="filterDate"
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200"
-              />
+              <div className="relative">
+                <Calendar
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-3.5 left-3.5 h-4 w-4 text-accent"
+                />
+                <input
+                  id="filterDate"
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className={cn(INPUT_CLASS, "pl-10")}
+                />
+              </div>
             </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-medium text-slate-700" htmlFor="filterTime">
+            <div className="space-y-1.5">
+              <label
+                className="text-xs font-bold uppercase tracking-wider text-muted"
+                htmlFor="filterTime"
+              >
                 Preferred time
               </label>
-              <input
-                id="filterTime"
-                type="time"
-                value={time}
-                onChange={(e) => setTime(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200"
-              />
+              <div className="relative">
+                <Clock
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-3.5 left-3.5 h-4 w-4 text-accent"
+                />
+                <input
+                  id="filterTime"
+                  type="time"
+                  value={time}
+                  onChange={(e) => setTime(e.target.value)}
+                  className={cn(INPUT_CLASS, "pl-10")}
+                />
+              </div>
             </div>
           </div>
 
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-slate-700">Facilities</p>
+          <div className="space-y-2.5">
+            <p className="text-xs font-bold uppercase tracking-wider text-muted">
+              Facilities
+            </p>
             <div className="flex flex-wrap gap-2">
               {TURF_FACILITY_OPTIONS.map((option) => {
                 const active = facilities.includes(option.key);
@@ -223,10 +305,10 @@ export function TurfDiscoveryFilters({
                     onClick={() => toggleFacility(option.key)}
                     aria-pressed={active}
                     className={cn(
-                      "rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer",
+                      "min-h-9 rounded-full border px-3.5 text-xs font-bold transition-colors cursor-pointer",
                       active
-                        ? "border-emerald-700 bg-emerald-700 text-white"
-                        : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50",
+                        ? "border-lime bg-lime text-paper"
+                        : "border-control bg-paper text-ink hover:border-accent hover:text-accent",
                     )}
                   >
                     {option.label}
@@ -238,47 +320,89 @@ export function TurfDiscoveryFilters({
         </div>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
-        <div className="flex items-center gap-2">
-          <label htmlFor="sort-turfs" className="text-xs font-medium text-slate-600">
-            Sort by:
-          </label>
-          <select
-            id="sort-turfs"
-            value={sort}
-            onChange={(e) => {
-              const nextSort = e.target.value as TurfSortOption;
-              setSort(nextSort);
-              pushSearch({ sort: nextSort });
-            }}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-emerald-600 focus:outline-none"
-          >
-            <option value="popular">Most Popular</option>
-            <option value="rating_desc">Highest Rated</option>
-            <option value="price_asc">Price: Low to High</option>
-            <option value="price_desc">Price: High to Low</option>
-            <option value="newest">Recently Added</option>
-          </select>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="text-xs font-bold text-muted">Sort by:</span>
+
+          {/* Custom Dark Sort Dropdown — Zero vertical misalignment */}
+          <div ref={sortRef} className="relative">
+            <button
+              type="button"
+              aria-label="Sort venues"
+              aria-haspopup="listbox"
+              aria-expanded={sortOpen}
+              onClick={() => setSortOpen((open) => !open)}
+              className="inline-flex h-9 min-w-[160px] cursor-pointer items-center justify-between gap-2 rounded-lg border border-control bg-paper px-3 text-xs font-bold text-ink transition-colors hover:border-accent focus:outline-none"
+            >
+              <span>{activeSortLabel}</span>
+              <ChevronDown
+                aria-hidden="true"
+                className={cn(
+                  "h-3.5 w-3.5 text-muted transition-transform duration-150",
+                  sortOpen ? "rotate-180 text-accent" : "",
+                )}
+              />
+            </button>
+
+            {sortOpen ? (
+              <ul
+                role="listbox"
+                aria-label="Sort options"
+                className="absolute left-0 z-40 mt-1.5 w-48 rounded-xl border border-line bg-surface p-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.65)]"
+              >
+                {SORT_OPTIONS.map((option) => {
+                  const active = option.value === sort;
+                  return (
+                    <li
+                      key={option.value}
+                      role="option"
+                      aria-selected={active}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSort(option.value);
+                          setSortOpen(false);
+                          pushSearch({ sort: option.value });
+                        }}
+                        className={cn(
+                          "flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-bold transition-colors",
+                          active
+                            ? "bg-violet-tint text-lime"
+                            : "text-ink hover:bg-raised",
+                        )}
+                      >
+                        <span>{option.label}</span>
+                        {active ? (
+                          <Check className="h-3.5 w-3.5 text-lime" aria-hidden="true" />
+                        ) : null}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+          </div>
 
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer"
+            className="inline-flex h-9 items-center gap-1 rounded-lg px-2.5 text-xs font-bold text-muted transition-colors hover:bg-raised hover:text-ink cursor-pointer"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
             Reset
           </button>
         </div>
 
-        <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+        <div className="inline-flex rounded-lg border border-line bg-paper p-0.5">
           <button
             type="button"
             onClick={() => pushSearch({ view: "list" })}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold cursor-pointer",
+              "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer",
               initialValues.view === "list"
-                ? "bg-white text-slate-900 shadow-xs"
-                : "text-slate-600 hover:text-slate-900",
+                ? "bg-violet text-white"
+                : "text-muted hover:text-ink",
             )}
           >
             <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
@@ -288,10 +412,10 @@ export function TurfDiscoveryFilters({
             type="button"
             onClick={() => pushSearch({ view: "map" })}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold cursor-pointer",
+              "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold transition-colors cursor-pointer",
               initialValues.view === "map"
-                ? "bg-white text-slate-900 shadow-xs"
-                : "text-slate-600 hover:text-slate-900",
+                ? "bg-violet text-white"
+                : "text-muted hover:text-ink",
             )}
           >
             <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
