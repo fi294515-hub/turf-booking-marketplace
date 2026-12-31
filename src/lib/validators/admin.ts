@@ -32,6 +32,7 @@ export const updateOwnerProfileSchema = z.object({
   nidNumber: z.string().trim().max(60).optional().nullable(),
   payoutBkashNumber: bdMobilePhoneSchema.optional().nullable().or(z.literal("")),
   payoutNagadNumber: bdMobilePhoneSchema.optional().nullable().or(z.literal("")),
+  payoutBankDetails: z.string().trim().max(300).optional().nullable().or(z.literal("")),
   customCommissionRate: z
     .union([z.number(), z.string(), z.null()])
     .optional()

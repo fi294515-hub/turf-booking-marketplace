@@ -49,6 +49,7 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
   const [editNid, setEditNid] = useState("");
   const [editBkash, setEditBkash] = useState("");
   const [editNagad, setEditNagad] = useState("");
+  const [editBankDetails, setEditBankDetails] = useState("");
   const [editCommission, setEditCommission] = useState("");
   const [editEffDate, setEditEffDate] = useState("");
 
@@ -61,6 +62,7 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
     setEditNid(owner.nidNumber ?? "");
     setEditBkash(owner.payoutBkashNumber ?? "");
     setEditNagad(owner.payoutNagadNumber ?? "");
+    setEditBankDetails(owner.payoutBankDetails ?? "");
     setEditCommission(
       owner.customCommissionRate !== null
         ? String(owner.customCommissionRate)
@@ -204,6 +206,7 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
           nidNumber: editNid || null,
           payoutBkashNumber: editBkash || "",
           payoutNagadNumber: editNagad || "",
+          payoutBankDetails: editBankDetails || "",
           customCommissionRate: editCommission === "" ? null : editCommission,
           customCommissionEffectiveFrom: editEffDate || "",
         }),
@@ -377,6 +380,13 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
               placeholder="01XXXXXXXXX"
               value={editNagad}
               onChange={(e) => setEditNagad(e.target.value)}
+            />
+            <Input
+              name="editBankDetails"
+              label="Bank transfer details"
+              placeholder="e.g. BRAC Bank · A/C 150120... · Account Name"
+              value={editBankDetails}
+              onChange={(e) => setEditBankDetails(e.target.value)}
             />
             <Input
               name="editCommission"

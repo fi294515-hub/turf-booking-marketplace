@@ -50,6 +50,7 @@ export interface BookingListItem {
   ownerPhone: string | null;
   ownerBkash: string | null;
   ownerNagad: string | null;
+  ownerBankDetails: string | null;
   sessionDate: string;
   slotStart: string;
   slotEnd: string;
@@ -238,11 +239,13 @@ interface RawBookingRow {
       | {
           payout_bkash_number: string | null;
           payout_nagad_number: string | null;
+          payout_bank_details: unknown;
           business_phone: string;
         }
       | {
           payout_bkash_number: string | null;
           payout_nagad_number: string | null;
+          payout_bank_details: unknown;
           business_phone: string;
         }[]
       | null;
@@ -260,6 +263,25 @@ interface RawBookingRow {
     reason: string | null;
     created_at: string;
   }[];
+}
+
+function formatOwnerBankDetails(raw: unknown): string | null {
+  if (!raw) return null;
+  if (typeof raw === "string") return raw.trim() || null;
+  if (typeof raw === "object") {
+    const obj = raw as Record<string, unknown>;
+    if (typeof obj.instructions === "string" && obj.instructions.trim()) {
+      return obj.instructions.trim();
+    }
+    const parts = [
+      obj.bankName,
+      obj.branch,
+      obj.accountName,
+      obj.accountNumber ? `A/C ${obj.accountNumber}` : null,
+    ].filter((v): v is string => typeof v === "string" && v.trim().length > 0);
+    return parts.length > 0 ? parts.join(" · ") : null;
+  }
+  return null;
 }
 
 function mapBookingRow(row: RawBookingRow): BookingListItem {
@@ -287,6 +309,7 @@ function mapBookingRow(row: RawBookingRow): BookingListItem {
     ownerPhone: ownerProfile?.business_phone ?? row.owner?.phone ?? null,
     ownerBkash: ownerProfile?.payout_bkash_number ?? null,
     ownerNagad: ownerProfile?.payout_nagad_number ?? null,
+    ownerBankDetails: formatOwnerBankDetails(ownerProfile?.payout_bank_details),
     sessionDate: row.session_date,
     slotStart: row.slot_start,
     slotEnd: row.slot_end,
@@ -352,6 +375,7 @@ const BOOKING_DETAIL_SELECT = `
     owner_profiles!owner_profiles_user_id_fkey (
       payout_bkash_number,
       payout_nagad_number,
+      payout_bank_details,
       business_phone
     )
   ),

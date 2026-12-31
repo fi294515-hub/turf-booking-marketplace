@@ -132,7 +132,7 @@ export function SubmitPaymentForm({
                 onChange={(e) =>
                   setPaymentMethod(e.target.value as PaymentMethod)
                 }
-                className="block w-full rounded-lg border border-control bg-paper px-3 py-2.5 text-sm text-ink"
+                className="block h-11 w-full rounded-lg border border-control bg-paper px-3 text-sm text-ink focus:border-accent focus:outline-none"
               >
                 {availableMethods.map((m) => (
                   <option key={m} value={m}>
