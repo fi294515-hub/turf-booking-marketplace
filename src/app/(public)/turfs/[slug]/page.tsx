@@ -14,10 +14,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import {
-  TurfMap,
-  buildDirectionsUrl,
-} from "@/components/features/maps/turf-map";
+import { TurfMap } from "@/components/features/maps/turf-map";
 import { ReportReviewButton } from "@/components/features/reviews/report-review-button";
 import { FavoriteToggleButton } from "@/components/features/turfs/favorite-toggle-button";
 import { TurfAvailabilityPreview } from "@/components/features/turfs/turf-availability-preview";
@@ -31,6 +28,7 @@ import {
   parseNumericStringToPaisa,
 } from "@/lib/utils/currency";
 import { formatDhakaDateTime, getDhakaDateKey } from "@/lib/utils/datetime";
+import { buildDirectionsUrl } from "@/lib/utils/maps";
 import { getCurrentUserContext } from "@/services/auth-context.service";
 import { getCurrentCustomerFavoriteIds } from "@/services/favorites.service";
 import {
