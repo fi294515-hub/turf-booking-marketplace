@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      announcements: {
+        Row: {
+          body: string
+          created_at: string
+          created_by: string | null
+          ends_at: string | null
+          id: string
+          is_active: boolean
+          starts_at: string
+          target_role: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          id?: string
+          is_active?: boolean
+          starts_at?: string
+          target_role?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          ends_at?: string | null
+          id?: string
+          is_active?: boolean
+          starts_at?: string
+          target_role?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcements_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_logs: {
         Row: {
           action: string
@@ -1067,6 +1115,66 @@ export type Database = {
           },
         ]
       }
+      promotions: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          discount_percent: number
+          id: string
+          is_active: boolean
+          max_discount_bdt: number | null
+          title: string
+          updated_at: string
+          usage_count: number
+          usage_limit: number | null
+          valid_from: string
+          valid_until: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          discount_percent: number
+          id?: string
+          is_active?: boolean
+          max_discount_bdt?: number | null
+          title: string
+          updated_at?: string
+          usage_count?: number
+          usage_limit?: number | null
+          valid_from?: string
+          valid_until?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          discount_percent?: number
+          id?: string
+          is_active?: boolean
+          max_discount_bdt?: number | null
+          title?: string
+          updated_at?: string
+          usage_count?: number
+          usage_limit?: number | null
+          valid_from?: string
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "promotions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       refund_requests: {
         Row: {
           amount_bdt: number
@@ -1673,6 +1781,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      engine_admin_analytics_summary: {
+        Args: {
+          p_basis: string
+          p_end_exclusive_utc: string
+          p_from_date: string
+          p_start_utc: string
+          p_to_date: string
+          p_today_dhaka_date: string
+          p_today_end_exclusive_utc: string
+          p_today_start_utc: string
+        }
+        Returns: Json
+      }
       engine_admin_confirm_commission_payment: {
         Args: {
           p_admin_id: string
@@ -1721,6 +1842,22 @@ export type Database = {
           dispute_id: string
           status: string
         }[]
+      }
+      engine_check_rate_limit: {
+        Args: {
+          p_bucket_key: string
+          p_limit: number
+          p_window_seconds: number
+        }
+        Returns: {
+          allowed: boolean
+          remaining: number
+          retry_after_seconds: number
+        }[]
+      }
+      engine_commission_dashboard_summary: {
+        Args: { p_owner_id?: string }
+        Returns: Json
       }
       engine_create_booking_request: {
         Args: {
@@ -1788,6 +1925,20 @@ export type Database = {
         }
         Returns: {
           booking_id: string
+          status: Database["public"]["Enums"]["booking_status"]
+        }[]
+      }
+      engine_mark_booking_no_show: {
+        Args: {
+          p_actor_id: string
+          p_actor_role: Database["public"]["Enums"]["user_role"]
+          p_booking_id: string
+          p_reason?: string
+        }
+        Returns: {
+          booking_id: string
+          booking_reference: string
+          customer_id: string
           status: Database["public"]["Enums"]["booking_status"]
         }[]
       }

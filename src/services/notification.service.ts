@@ -84,6 +84,50 @@ export async function markUserNotificationsRead(notificationId?: string) {
 }
 
 /**
+ * Non-blocking transactional external dispatch (Email/SMS) for any marketplace event.
+ * Respects `platform_settings.notification_preferences` and configured provider env vars.
+ * Never throws so core database transactions remain rock-solid.
+ */
+export async function notifyUserExternally(params: {
+  userId: string;
+  subject: string;
+  body: string;
+}): Promise<void> {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return;
+  try {
+    const adminClient = createSupabaseAdminClient();
+    const [prefsRes, userRes] = await Promise.all([
+      adminClient
+        .from("platform_settings")
+        .select("value")
+        .eq("key", "notification_preferences")
+        .maybeSingle(),
+      adminClient
+        .from("users")
+        .select("email, phone")
+        .eq("id", params.userId)
+        .maybeSingle(),
+    ]);
+
+    const prefs = (prefsRes.data?.value ?? {}) as {
+      emailEnabled?: boolean;
+      smsEnabled?: boolean;
+    };
+    const user = userRes.data;
+    if (!user) return;
+
+    await dispatchExternalNotification({
+      email: prefs.emailEnabled ? user.email : null,
+      phone: prefs.smsEnabled ? user.phone : null,
+      subject: params.subject,
+      body: params.body,
+    });
+  } catch {
+    // External notification failures must never interrupt primary booking/payment operations
+  }
+}
+
+/**
  * Runs the idempotent upcoming-booking reminder sweep via PostgreSQL RPC and
  * fans out optional external Email/SMS notifications through the provider abstraction.
  */

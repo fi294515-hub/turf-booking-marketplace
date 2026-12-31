@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { compressImageForUpload } from "@/lib/utils/image-compress";
 import { PAYMENT_METHOD_LABELS } from "@/lib/validators/payment";
 import type { PaymentMethod } from "@/types/domain";
 
@@ -53,7 +54,8 @@ export function SubmitPaymentForm({
         fd.set("transactionReference", transactionReference.trim());
       }
       if (evidenceFile) {
-        fd.set("evidence", evidenceFile);
+        const compressed = await compressImageForUpload(evidenceFile);
+        fd.set("evidence", compressed);
       }
 
       const res = await fetch("/api/payments/submit", {

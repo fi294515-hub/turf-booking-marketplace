@@ -3,6 +3,7 @@ import "server-only";
 import type { NextRequest } from "next/server";
 
 import { RateLimitError } from "@/lib/errors";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 interface RateLimitBucket {
   timestamps: number[];
@@ -59,8 +60,7 @@ export interface RateLimitPolicy {
 }
 
 /**
- * Enforces a server-side sliding-window rate limit keyed by endpoint + client IP.
- * Throws `RateLimitError` (HTTP 429 + Retry-After) when exceeded.
+ * In-memory fast rate limit fallback (used when SUPABASE_SERVICE_ROLE_KEY is absent).
  */
 export function enforceRateLimit(
   request: NextRequest,
@@ -97,4 +97,54 @@ export function enforceRateLimit(
     remaining: Math.max(0, policy.limit - bucket.timestamps.length),
     limit: policy.limit,
   };
+}
+
+/**
+ * Distributed PostgreSQL-backed rate limiter shared across all Vercel serverless
+ * instances and cold starts (`public.engine_check_rate_limit`). Falls back to
+ * in-memory enforcement if the service-role client is not configured or unavailable.
+ */
+export async function enforceDistributedRateLimit(
+  request: NextRequest,
+  policy: RateLimitPolicy,
+): Promise<{ remaining: number; limit: number }> {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return enforceRateLimit(request, policy);
+  }
+
+  const clientIp = extractClientKey(request);
+  const bucketKey = `${policy.namespace}:${clientIp}`;
+  const windowSeconds = Math.max(1, Math.ceil(policy.windowMs / 1000));
+
+  try {
+    const adminClient = createSupabaseAdminClient();
+    const { data, error } = await adminClient.rpc("engine_check_rate_limit", {
+      p_bucket_key: bucketKey,
+      p_limit: policy.limit,
+      p_window_seconds: windowSeconds,
+    });
+
+    if (error) {
+      return enforceRateLimit(request, policy);
+    }
+
+    const row = Array.isArray(data) ? data[0] : data;
+    if (!row) {
+      return enforceRateLimit(request, policy);
+    }
+
+    if (!row.allowed) {
+      throw new RateLimitError(Math.max(1, Number(row.retry_after_seconds ?? 1)));
+    }
+
+    return {
+      remaining: Math.max(0, Number(row.remaining ?? 0)),
+      limit: policy.limit,
+    };
+  } catch (err) {
+    if (err instanceof RateLimitError) {
+      throw err;
+    }
+    return enforceRateLimit(request, policy);
+  }
 }

@@ -26,6 +26,7 @@ import {
   DAY_OF_WEEK_LABELS,
   TURF_FACILITY_OPTIONS,
 } from "@/lib/config/facilities";
+import { compressImageForUpload } from "@/lib/utils/image-compress";
 import { cn } from "@/lib/utils/cn";
 import {
   formatBdtFromPaisa,
@@ -154,7 +155,12 @@ function TurfEditorPanel({
         });
         return;
       }
-      setFeedback({ type: "success", text: "Turf details saved successfully." });
+      setFeedback({
+        type: "success",
+        text: payload?.data?.reapprovalRequired
+          ? "Turf details saved. Because sensitive listing fields were modified, your listing has been queued for administrator re-approval."
+          : "Turf details saved successfully.",
+      });
       router.refresh();
     } finally {
       setBusy(false);
@@ -170,9 +176,10 @@ function TurfEditorPanel({
     setFeedback(null);
     setBusy(true);
     try {
+      const compressedFile = await compressImageForUpload(imageFile);
       const fd = new FormData();
       fd.set("turfId", turf.id);
-      fd.set("file", imageFile);
+      fd.set("file", compressedFile);
       if (imageAlt.trim()) fd.set("altText", imageAlt.trim());
 
       const res = await fetch("/api/owner/turfs/images", {

@@ -9,6 +9,7 @@ import {
   ValidationError,
   mapPostgresError,
 } from "@/lib/errors";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   ALLOWED_TURF_IMAGE_MIME_TYPES,
@@ -222,6 +223,29 @@ export async function updateOwnerTurf(input: OwnerUpdateTurfInput) {
   const owner = await requireRole(["owner"]);
   const supabase = await assertOwnerOwnsTurf(input.turfId, owner.id);
 
+  // Inspect current turf state to detect sensitive listing edits (PRD 5.2)
+  const { data: beforeTurf, error: beforeErr } = await supabase
+    .from("turfs")
+    .select(
+      "name, address, area, city, latitude, longitude, base_price_bdt, slot_duration_minutes, approval_status",
+    )
+    .eq("id", input.turfId)
+    .eq("owner_id", owner.id)
+    .single();
+
+  if (beforeErr) throw mapPostgresError(beforeErr);
+
+  const sensitiveChanged =
+    beforeTurf.approval_status === "approved" &&
+    (beforeTurf.name !== input.name ||
+      beforeTurf.address !== input.address ||
+      beforeTurf.area !== input.area ||
+      beforeTurf.city !== input.city ||
+      Number(beforeTurf.latitude) !== Number(input.latitude) ||
+      Number(beforeTurf.longitude) !== Number(input.longitude) ||
+      Number(beforeTurf.base_price_bdt) !== Number(input.basePriceBdt) ||
+      beforeTurf.slot_duration_minutes !== input.slotDurationMinutes);
+
   // Owners update editable facility info only; approval_status/is_active/is_featured
   // are protected by RLS and DB trigger turfs_guard_privileged_columns.
   const { error: updateError } = await supabase
@@ -265,7 +289,38 @@ export async function updateOwnerTurf(input: OwnerUpdateTurfInput) {
     if (insFacErr) throw mapPostgresError(insFacErr);
   }
 
-  return { turfId: input.turfId, updated: true };
+  let reapprovalRequired = false;
+  if (sensitiveChanged && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    const adminClient = createSupabaseAdminClient();
+    const { data: policyRow } = await adminClient
+      .from("platform_settings")
+      .select("value")
+      .eq("key", "listing_approval_policy")
+      .maybeSingle();
+
+    const policy = (policyRow?.value ?? {}) as {
+      requireReapprovalOnSensitiveEdit?: boolean;
+    };
+
+    if (policy.requireReapprovalOnSensitiveEdit) {
+      reapprovalRequired = true;
+      await adminClient
+        .from("turfs")
+        .update({ approval_status: "pending_review", is_active: false })
+        .eq("id", input.turfId);
+
+      await adminClient.from("turf_approval_history").insert({
+        turf_id: input.turfId,
+        from_status: "approved",
+        to_status: "pending_review",
+        acted_by: owner.id,
+        reason:
+          "Owner modified sensitive listing fields (name/address/coordinates/pricing); queued for admin re-approval",
+      });
+    }
+  }
+
+  return { turfId: input.turfId, updated: true, reapprovalRequired };
 }
 
 export async function saveOwnerOperatingHours(input: SaveOperatingHoursInput) {

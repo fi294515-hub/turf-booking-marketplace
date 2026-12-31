@@ -1,14 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { toErrorResponse } from "@/lib/errors";
-import { enforceRateLimit } from "@/lib/security/rate-limit";
+import { enforceDistributedRateLimit } from "@/lib/security/rate-limit";
 import { submitPaymentSchema } from "@/lib/validators/payment";
 import { requireRole } from "@/services/auth-context.service";
 import { submitDirectCustomerPayment } from "@/services/payment.service";
 
 export async function POST(request: NextRequest) {
   try {
-    enforceRateLimit(request, {
+    await enforceDistributedRateLimit(request, {
       namespace: "payments:submit",
       limit: 15,
       windowMs: 60_000,

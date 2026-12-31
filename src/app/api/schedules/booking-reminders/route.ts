@@ -4,20 +4,24 @@ import { NextResponse, type NextRequest } from "next/server";
 import { UnauthorizedError, toErrorResponse } from "@/lib/errors";
 import { runUpcomingBookingReminders } from "@/services/notification.service";
 
-function isAuthorizedScheduleRequest(request: NextRequest): boolean {
-  const expectedSecret =
-    process.env.SCHEDULE_SECRET?.trim() || process.env.CRON_SECRET?.trim();
-  if (!expectedSecret || expectedSecret.length < 16) {
-    return false;
-  }
+function matchesBearerSecret(authHeader: string, secret: string | undefined): boolean {
+  const clean = secret?.trim();
+  if (!clean || clean.length < 16) return false;
 
-  const authHeader = request.headers.get("authorization") ?? "";
-  const expectedHeader = `Bearer ${expectedSecret}`;
-
+  const expectedHeader = `Bearer ${clean}`;
   const a = Buffer.from(authHeader);
   const b = Buffer.from(expectedHeader);
   if (a.length !== b.length) return false;
   return timingSafeEqual(a, b);
+}
+
+function isAuthorizedScheduleRequest(request: NextRequest): boolean {
+  const authHeader = request.headers.get("authorization") ?? "";
+  if (!authHeader) return false;
+  return (
+    matchesBearerSecret(authHeader, process.env.CRON_SECRET) ||
+    matchesBearerSecret(authHeader, process.env.SCHEDULE_SECRET)
+  );
 }
 
 export async function POST(request: NextRequest) {

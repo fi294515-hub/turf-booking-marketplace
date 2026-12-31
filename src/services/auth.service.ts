@@ -20,6 +20,7 @@ import type {
 } from "@/lib/validators/auth";
 import { recordAuditLog } from "@/services/audit.service";
 import { requireRole } from "@/services/auth-context.service";
+import { notifyUserExternally } from "@/services/notification.service";
 import type { UserRole } from "@/types/domain";
 
 export async function registerCustomer(input: CustomerRegisterInput) {
@@ -52,6 +53,14 @@ export async function registerCustomer(input: CustomerRegisterInput) {
     throw new ConflictError(
       "An account with this email already exists. Please sign in or reset your password.",
     );
+  }
+
+  if (data.user?.id) {
+    void notifyUserExternally({
+      userId: data.user.id,
+      subject: "Welcome to TurfBD Marketplace",
+      body: `Hi ${input.fullName}, your TurfBD Marketplace account is ready. Browse verified football arenas across Bangladesh and book your next match!`,
+    });
   }
 
   return {

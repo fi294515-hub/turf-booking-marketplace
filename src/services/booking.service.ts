@@ -16,6 +16,7 @@ import type {
 } from "@/lib/validators/booking";
 import { recordAuditLog } from "@/services/audit.service";
 import { requireRole } from "@/services/auth-context.service";
+import { notifyUserExternally } from "@/services/notification.service";
 import type { BookingStatus, PaymentStatus } from "@/types/domain";
 
 export interface BookingHistoryEntry {
@@ -209,6 +210,49 @@ export async function markBookingCompleted(input: CompleteBookingInput) {
 
   return {
     bookingId: row.booking_id,
+    status: row.status as BookingStatus,
+  };
+}
+
+export async function markBookingNoShow(input: {
+  bookingId: string;
+  reason?: string;
+}) {
+  const actor = await requireRole(["owner", "admin"]);
+  const adminClient = createSupabaseAdminClient();
+
+  const { data, error } = await adminClient.rpc("engine_mark_booking_no_show", {
+    p_actor_id: actor.id,
+    p_actor_role: actor.role,
+    p_booking_id: input.bookingId,
+    p_reason: input.reason ?? undefined,
+  });
+
+  if (error) throw mapPostgresError(error);
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) throw new NotFoundError("Booking not found.");
+
+  if (actor.role === "admin") {
+    await recordAuditLog({
+      actorId: actor.id,
+      actorRole: actor.role,
+      action: "booking.no_show",
+      entityType: "bookings",
+      entityId: input.bookingId,
+      afterState: { status: row.status },
+      reason: input.reason ?? "Admin marked confirmed booking as no-show",
+    });
+  }
+
+  void notifyUserExternally({
+    userId: row.customer_id,
+    subject: `Booking ${row.booking_reference} Marked No-Show`,
+    body: `Your booking ${row.booking_reference} was marked as no-show. Contact TurfBD support if you believe this was recorded in error.`,
+  });
+
+  return {
+    bookingId: row.booking_id,
+    bookingReference: row.booking_reference,
     status: row.status as BookingStatus,
   };
 }
@@ -479,20 +523,37 @@ export async function listOwnerBookings(): Promise<BookingListItem[]> {
   return ((data ?? []) as unknown as RawBookingRow[]).map(mapBookingRow);
 }
 
+export interface AdminBookingsPageResult {
+  items: BookingListItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
 export async function listAllBookingsForAdmin(filters?: {
   status?: string;
   paymentStatus?: string;
   search?: string;
-}): Promise<BookingListItem[]> {
+  createdFrom?: string;
+  createdTo?: string;
+  sessionFrom?: string;
+  sessionTo?: string;
+  area?: string;
+  page?: number;
+  pageSize?: number;
+}): Promise<AdminBookingsPageResult> {
   await requireRole(["admin"]);
   await runBookingExpirationSweep().catch(() => {});
+
+  const page = Math.max(1, Number(filters?.page ?? 1) || 1);
+  const pageSize = Math.min(100, Math.max(10, Number(filters?.pageSize ?? 25) || 25));
 
   const adminClient = createSupabaseAdminClient();
   let query = adminClient
     .from("bookings")
-    .select(BOOKING_DETAIL_SELECT)
-    .order("created_at", { ascending: false })
-    .limit(200);
+    .select(BOOKING_DETAIL_SELECT, { count: "exact" })
+    .order("created_at", { ascending: false });
 
   if (
     filters?.status &&
@@ -508,20 +569,64 @@ export async function listAllBookingsForAdmin(filters?: {
   ) {
     query = query.eq("payment_status", filters.paymentStatus as PaymentStatus);
   }
+  if (filters?.createdFrom && /^\d{4}-\d{2}-\d{2}$/.test(filters.createdFrom)) {
+    query = query.gte("created_at", `${filters.createdFrom}T00:00:00+06:00`);
+  }
+  if (filters?.createdTo && /^\d{4}-\d{2}-\d{2}$/.test(filters.createdTo)) {
+    query = query.lte("created_at", `${filters.createdTo}T23:59:59+06:00`);
+  }
+  if (filters?.sessionFrom && /^\d{4}-\d{2}-\d{2}$/.test(filters.sessionFrom)) {
+    query = query.gte("session_date", filters.sessionFrom);
+  }
+  if (filters?.sessionTo && /^\d{4}-\d{2}-\d{2}$/.test(filters.sessionTo)) {
+    query = query.lte("session_date", filters.sessionTo);
+  }
 
-  const { data, error } = await query;
+  const q = filters?.search?.trim().toLowerCase() ?? "";
+  const areaFilter = filters?.area?.trim().toLowerCase() ?? "";
+
+  if (!q && !areaFilter) {
+    const from = (page - 1) * pageSize;
+    const to = from + pageSize - 1;
+    const { data, count, error } = await query.range(from, to);
+    if (error) throw mapPostgresError(error);
+    const total = count ?? 0;
+    return {
+      items: ((data ?? []) as unknown as RawBookingRow[]).map(mapBookingRow),
+      total,
+      page,
+      pageSize,
+      totalPages: Math.max(1, Math.ceil(total / pageSize)),
+    };
+  }
+
+  const { data, error } = await query.limit(500);
   if (error) throw mapPostgresError(error);
 
-  const mapped = ((data ?? []) as unknown as RawBookingRow[]).map(mapBookingRow);
-  const q = filters?.search?.trim().toLowerCase() ?? "";
-  if (!q) return mapped;
+  const filtered = ((data ?? []) as unknown as RawBookingRow[])
+    .map(mapBookingRow)
+    .filter((b) => {
+      const matchesQ =
+        !q ||
+        b.bookingReference.toLowerCase().includes(q) ||
+        b.turfName.toLowerCase().includes(q) ||
+        b.customerName.toLowerCase().includes(q) ||
+        b.ownerName.toLowerCase().includes(q) ||
+        b.turfArea.toLowerCase().includes(q);
+      const matchesArea =
+        !areaFilter ||
+        b.turfArea.toLowerCase().includes(areaFilter) ||
+        b.turfCity.toLowerCase().includes(areaFilter);
+      return matchesQ && matchesArea;
+    });
 
-  return mapped.filter(
-    (b) =>
-      b.bookingReference.toLowerCase().includes(q) ||
-      b.turfName.toLowerCase().includes(q) ||
-      b.customerName.toLowerCase().includes(q) ||
-      b.ownerName.toLowerCase().includes(q) ||
-      b.turfArea.toLowerCase().includes(q),
-  );
+  const total = filtered.length;
+  const from = (page - 1) * pageSize;
+  return {
+    items: filtered.slice(from, from + pageSize),
+    total,
+    page,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+  };
 }

@@ -15,6 +15,7 @@ import type {
 } from "@/lib/validators/commission";
 import { recordAuditLog } from "@/services/audit.service";
 import { requireRole } from "@/services/auth-context.service";
+import { notifyUserExternally } from "@/services/notification.service";
 import type { CommissionEntryType, PaymentMethod } from "@/types/domain";
 
 export interface CommissionLedgerItem {
@@ -78,6 +79,28 @@ function toPaisa(val: number): number {
   return parseNumericStringToPaisa(Number(val).toFixed(2));
 }
 
+interface SqlCommissionSummaryPayload {
+  totals: {
+    totalGeneratedPaisa: number;
+    generatedThisMonthPaisa: number;
+    totalAdjustmentsPaisa: number;
+    totalSettledPaisa: number;
+    netOutstandingPaisa: number;
+  };
+  ownerSummaries: {
+    ownerId: string;
+    ownerName: string;
+    businessName: string;
+    customCommissionRate: number | null;
+    customCommissionEffectiveFrom: string | null;
+    eligibleBookingsPaisa: number;
+    generatedPaisa: number;
+    adjustmentsPaisa: number;
+    settledPaisa: number;
+    outstandingPaisa: number;
+  }[];
+}
+
 export async function getOwnerCommissionDashboard(): Promise<{
   outstandingPaisa: number;
   generatedThisMonthPaisa: number;
@@ -92,7 +115,7 @@ export async function getOwnerCommissionDashboard(): Promise<{
 
   const currentMonthPrefix = getDhakaDateKey().slice(0, 7); // YYYY-MM
 
-  const [ledgerRes, stmtRes, payRes] = await Promise.all([
+  const [ledgerRes, stmtRes, payRes, rpcSummary] = await Promise.all([
     supabase
       .from("commission_ledger")
       .select(
@@ -104,7 +127,7 @@ export async function getOwnerCommissionDashboard(): Promise<{
       )
       .eq("owner_id", owner.id)
       .order("created_at", { ascending: false })
-      .limit(5000),
+      .limit(150),
     supabase
       .from("commission_statements")
       .select(
@@ -121,11 +144,17 @@ export async function getOwnerCommissionDashboard(): Promise<{
       .eq("owner_id", owner.id)
       .order("created_at", { ascending: false })
       .limit(50),
+    process.env.SUPABASE_SERVICE_ROLE_KEY
+      ? createSupabaseAdminClient().rpc("engine_commission_dashboard_summary", {
+          p_owner_id: owner.id,
+        })
+      : Promise.resolve({ data: null, error: null }),
   ]);
 
   if (ledgerRes.error) throw mapPostgresError(ledgerRes.error);
   if (stmtRes.error) throw mapPostgresError(stmtRes.error);
   if (payRes.error) throw mapPostgresError(payRes.error);
+  if (rpcSummary.error) throw mapPostgresError(rpcSummary.error);
 
   let totalGeneratedPaisa = 0;
   let generatedThisMonthPaisa = 0;
@@ -162,6 +191,16 @@ export async function getOwnerCommissionDashboard(): Promise<{
       createdAt: row.created_at,
     };
   });
+
+  // Prefer SQL-native totals from engine_commission_dashboard_summary (immune to 1,000-row cap)
+  const sqlTotals = (rpcSummary.data as unknown as SqlCommissionSummaryPayload | null)
+    ?.totals;
+  if (sqlTotals) {
+    totalGeneratedPaisa = Number(sqlTotals.totalGeneratedPaisa ?? 0);
+    generatedThisMonthPaisa = Number(sqlTotals.generatedThisMonthPaisa ?? 0);
+    totalSettledPaisa = Number(sqlTotals.totalSettledPaisa ?? 0);
+    netPaisa = Number(sqlTotals.netOutstandingPaisa ?? 0);
+  }
 
   const statements: CommissionStatementItem[] = (stmtRes.data ?? []).map((s) => ({
     id: s.id,
@@ -218,15 +257,8 @@ export async function getAdminCommissionDashboard(): Promise<{
   await requireRole(["admin"]);
   const adminClient = createSupabaseAdminClient();
 
-  const [ownersRes, ledgerRes, stmtRes, payRes] = await Promise.all([
-    adminClient
-      .from("owner_profiles")
-      .select(
-        `
-        user_id, business_name, custom_commission_rate, custom_commission_effective_from,
-        user:users!owner_profiles_user_id_fkey ( full_name )
-      `,
-      ),
+  const [rpcRes, ledgerRes, stmtRes, payRes] = await Promise.all([
+    adminClient.rpc("engine_commission_dashboard_summary", {}),
     adminClient
       .from("commission_ledger")
       .select(
@@ -237,7 +269,7 @@ export async function getAdminCommissionDashboard(): Promise<{
       `,
       )
       .order("created_at", { ascending: false })
-      .limit(5000),
+      .limit(300),
     adminClient
       .from("commission_statements")
       .select(
@@ -254,58 +286,44 @@ export async function getAdminCommissionDashboard(): Promise<{
       .limit(100),
   ]);
 
-  if (ownersRes.error) throw mapPostgresError(ownersRes.error);
+  if (rpcRes.error) throw mapPostgresError(rpcRes.error);
   if (ledgerRes.error) throw mapPostgresError(ledgerRes.error);
   if (stmtRes.error) throw mapPostgresError(stmtRes.error);
   if (payRes.error) throw mapPostgresError(payRes.error);
 
-  const summaryMap = new Map<string, OwnerCommissionSummaryRow>();
-  for (const op of ownersRes.data ?? []) {
-    const u = op.user as unknown as { full_name: string } | null;
-    summaryMap.set(op.user_id, {
-      ownerId: op.user_id,
-      ownerName: u?.full_name ?? op.business_name,
-      businessName: op.business_name,
-      customCommissionRate:
-        op.custom_commission_rate !== null
-          ? Number(op.custom_commission_rate)
-          : null,
-      customCommissionEffectiveFrom: op.custom_commission_effective_from,
-      eligibleBookingsPaisa: 0,
-      generatedPaisa: 0,
-      adjustmentsPaisa: 0,
-      settledPaisa: 0,
-      outstandingPaisa: 0,
-    });
-  }
+  const sqlPayload = rpcRes.data as unknown as SqlCommissionSummaryPayload;
+  const ownerSummaries: OwnerCommissionSummaryRow[] = (
+    sqlPayload?.ownerSummaries ?? []
+  ).map((o) => ({
+    ownerId: o.ownerId,
+    ownerName: o.ownerName,
+    businessName: o.businessName,
+    customCommissionRate:
+      o.customCommissionRate !== null ? Number(o.customCommissionRate) : null,
+    customCommissionEffectiveFrom: o.customCommissionEffectiveFrom,
+    eligibleBookingsPaisa: Number(o.eligibleBookingsPaisa ?? 0),
+    generatedPaisa: Number(o.generatedPaisa ?? 0),
+    adjustmentsPaisa: Number(o.adjustmentsPaisa ?? 0),
+    settledPaisa: Number(o.settledPaisa ?? 0),
+    outstandingPaisa: Number(o.outstandingPaisa ?? 0),
+  }));
 
-  let totalGeneratedPaisa = 0;
-  let totalAdjustmentsPaisa = 0;
-  let totalSettledPaisa = 0;
+  const summaryMap = new Map<string, OwnerCommissionSummaryRow>(
+    ownerSummaries.map((s) => [s.ownerId, s]),
+  );
+
+  const totalGeneratedPaisa = Number(sqlPayload?.totals?.totalGeneratedPaisa ?? 0);
+  const totalAdjustmentsPaisa = Number(
+    sqlPayload?.totals?.totalAdjustmentsPaisa ?? 0,
+  );
+  const totalSettledPaisa = Number(sqlPayload?.totals?.totalSettledPaisa ?? 0);
+  const totalOutstandingPaisa = ownerSummaries.reduce(
+    (sum, s) => sum + s.outstandingPaisa,
+    0,
+  );
 
   const ledger: CommissionLedgerItem[] = (ledgerRes.data ?? []).map((row) => {
-    const amtPaisa = toPaisa(Number(row.commission_amount_bdt));
-    const eligiblePaisa = toPaisa(Number(row.eligible_booking_amount_bdt));
     const summary = summaryMap.get(row.owner_id);
-
-    if (row.entry_type === "accrual") {
-      totalGeneratedPaisa += amtPaisa;
-      if (summary) {
-        summary.eligibleBookingsPaisa += eligiblePaisa;
-        summary.generatedPaisa += amtPaisa;
-      }
-    } else if (row.entry_type === "adjustment" || row.entry_type === "reversal") {
-      totalAdjustmentsPaisa += amtPaisa;
-      if (summary) {
-        summary.adjustmentsPaisa += amtPaisa;
-      }
-    } else if (row.entry_type === "settlement") {
-      totalSettledPaisa += Math.abs(amtPaisa);
-      if (summary) {
-        summary.settledPaisa += Math.abs(amtPaisa);
-      }
-    }
-
     const bk = row.booking as unknown as { booking_reference: string } | null;
 
     return {
@@ -322,16 +340,6 @@ export async function getAdminCommissionDashboard(): Promise<{
       settlementReference: row.settlement_reference,
       createdAt: row.created_at,
     };
-  });
-
-  let totalOutstandingPaisa = 0;
-  const ownerSummaries = Array.from(summaryMap.values()).map((s) => {
-    const out = Math.max(
-      0,
-      s.generatedPaisa + s.adjustmentsPaisa - s.settledPaisa,
-    );
-    totalOutstandingPaisa += out;
-    return { ...s, outstandingPaisa: out };
   });
 
   const statements: CommissionStatementItem[] = (stmtRes.data ?? []).map((s) => ({
@@ -450,6 +458,16 @@ export async function generateMonthlyStatementsByAdmin(
 
   if (error) throw mapPostgresError(error);
   const rows = Array.isArray(data) ? data : [];
+
+  for (const row of rows) {
+    if (row.owner_id) {
+      void notifyUserExternally({
+        userId: row.owner_id,
+        subject: `Monthly Commission Statement (${input.statementMonth})`,
+        body: `Your TurfBD Marketplace monthly commission statement for ${input.statementMonth} is now available in your Owner Commission dashboard.`,
+      });
+    }
+  }
 
   await recordAuditLog({
     actorId: admin.id,
