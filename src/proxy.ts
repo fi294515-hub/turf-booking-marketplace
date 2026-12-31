@@ -1,0 +1,140 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+
+import { ROLE_DASHBOARD_ROUTES } from "@/lib/config/constants";
+import type { Database } from "@/types/database";
+import type { AccountStatus, UserRole } from "@/types/domain";
+
+const AUTH_ENTRY_PATHS = new Set([
+  "/login",
+  "/register",
+  "/owner-login",
+  "/admin-login",
+]);
+
+function isProtectedPath(pathname: string): "customer" | "owner" | "admin" | null {
+  if (pathname === "/account" || pathname.startsWith("/account/")) return "customer";
+  if (pathname === "/owner" || pathname.startsWith("/owner/")) return "owner";
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return "admin";
+  return null;
+}
+
+function loginPathForPortal(portal: "customer" | "owner" | "admin"): string {
+  switch (portal) {
+    case "owner":
+      return "/owner-login";
+    case "admin":
+      return "/admin-login";
+    default:
+      return "/login";
+  }
+}
+
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const requiredPortal = isProtectedPath(pathname);
+  const isAuthEntry = AUTH_ENTRY_PATHS.has(pathname);
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!supabaseUrl || !supabaseKey) {
+    if (requiredPortal) {
+      const loginUrl = new URL(loginPathForPortal(requiredPortal), request.url);
+      return NextResponse.redirect(loginUrl);
+    }
+    return NextResponse.next();
+  }
+
+  let response = NextResponse.next({ request });
+
+  const supabase = createServerClient<Database>(supabaseUrl, supabaseKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        for (const { name, value } of cookiesToSet) {
+          request.cookies.set(name, value);
+        }
+        response = NextResponse.next({ request });
+        for (const { name, value, options } of cookiesToSet) {
+          response.cookies.set(name, value, options);
+        }
+      },
+    },
+  });
+
+  // Always verify user via Supabase Auth server (never trust cookie payload alone)
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    if (requiredPortal) {
+      const loginUrl = new URL(loginPathForPortal(requiredPortal), request.url);
+      loginUrl.searchParams.set("next", pathname);
+      return NextResponse.redirect(loginUrl);
+    }
+    return response;
+  }
+
+  // Only query public.users when entering protected portals or auth entry pages
+  if (!requiredPortal && !isAuthEntry && pathname !== "/suspended") {
+    return response;
+  }
+
+  const { data: profile } = await supabase
+    .from("users")
+    .select("role, status")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  const role = (profile?.role ?? "customer") as UserRole;
+  const status = (profile?.status ?? "active") as AccountStatus;
+
+  if (status === "suspended") {
+    if (pathname !== "/suspended") {
+      return NextResponse.redirect(new URL("/suspended", request.url));
+    }
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  }
+
+  if (pathname === "/suspended") {
+    return NextResponse.redirect(
+      new URL(ROLE_DASHBOARD_ROUTES[role], request.url),
+    );
+  }
+
+  if (isAuthEntry) {
+    return NextResponse.redirect(
+      new URL(ROLE_DASHBOARD_ROUTES[role], request.url),
+    );
+  }
+
+  if (requiredPortal) {
+    const allowed =
+      (requiredPortal === "customer" && (role === "customer" || role === "admin")) ||
+      (requiredPortal === "owner" && role === "owner") ||
+      (requiredPortal === "admin" && role === "admin");
+
+    if (!allowed) {
+      const redirectUrl = new URL(ROLE_DASHBOARD_ROUTES[role], request.url);
+      redirectUrl.searchParams.set("notice", "unauthorized_area");
+      return NextResponse.redirect(redirectUrl);
+    }
+
+    response.headers.set("Cache-Control", "private, no-store");
+  }
+
+  return response;
+}
+
+export const config = {
+  matcher: [
+    "/((?!_next/static|_next/image|_vercel/|favicon.ico|api/health|api/schedules/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+  ],
+};

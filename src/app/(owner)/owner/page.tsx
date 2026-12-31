@@ -1,0 +1,243 @@
+import {
+  Ban,
+  Building2,
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  CreditCard,
+  ReceiptText,
+} from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+
+import { getOwnerNavItems } from "@/components/features/owner/owner-nav";
+import { PortalShell, PortalSkeleton } from "@/components/layout/portal-shell";
+import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { ROLE_DASHBOARD_ROUTES } from "@/lib/config/constants";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { formatBdtFromPaisa } from "@/lib/utils/currency";
+import { getCurrentUserContext } from "@/services/auth-context.service";
+import { getOwnerOverviewMetrics } from "@/services/owner-dashboard.service";
+
+export const metadata: Metadata = {
+  title: "Turf Owner Overview",
+};
+
+async function OwnerDashboardContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ notice?: string }>;
+}) {
+  const [{ notice }, user] = await Promise.all([
+    searchParams,
+    getCurrentUserContext(),
+  ]);
+
+  if (!user) redirect("/owner-login?next=/owner");
+  if (user.status === "suspended") redirect("/suspended");
+  if (user.role !== "owner") redirect(ROLE_DASHBOARD_ROUTES[user.role]);
+
+  const supabase = await createSupabaseServerClient();
+  const [ownerProfileRes, metrics] = await Promise.all([
+    supabase
+      .from("owner_profiles")
+      .select("business_name, business_phone, city, verification_status")
+      .eq("user_id", user.id)
+      .maybeSingle(),
+    getOwnerOverviewMetrics(),
+  ]);
+
+  const ownerProfile = ownerProfileRes.data;
+
+  const requestMetrics = [
+    {
+      label: "Today's Requests",
+      value: metrics.todayRequestsCount,
+      icon: CalendarDays,
+    },
+    {
+      label: "Pending Owner Approval",
+      value: metrics.pendingRequestsCount,
+      icon: Clock,
+    },
+    {
+      label: "Accepted — Awaiting Payment",
+      value: metrics.acceptedAwaitingPaymentCount,
+      icon: CreditCard,
+    },
+    {
+      label: "Payment Verification Pending",
+      value: metrics.paymentVerificationPendingCount,
+      icon: ReceiptText,
+    },
+    {
+      label: "Cancellation Requests",
+      value: metrics.cancellationRequestsCount,
+      icon: Ban,
+    },
+  ];
+
+  const confirmedMetrics = [
+    {
+      label: "Confirmed Bookings",
+      value: metrics.confirmedBookingsCount,
+      sub: `${metrics.upcomingConfirmedCount} upcoming`,
+    },
+    {
+      label: "Completed Bookings",
+      value: metrics.completedBookingsCount,
+      sub: `${metrics.rejectedBookingsCount} rejected`,
+    },
+    {
+      label: "Confirmed Booking Value",
+      value: formatBdtFromPaisa(metrics.confirmedBookingValuePaisa),
+      sub: "Direct customer payments",
+    },
+    {
+      label: "Outstanding Commission",
+      value: formatBdtFromPaisa(metrics.outstandingCommissionPaisa),
+      sub: "Payable to platform",
+    },
+  ];
+
+  return (
+    <PortalShell
+      portalTitle="Owner Portal"
+      user={user}
+      logoutRedirect="/owner-login"
+      navItems={getOwnerNavItems("/owner", metrics.unreadNotificationsCount)}
+    >
+      <div className="space-y-6">
+        {notice === "unauthorized_area" ? (
+          <Alert variant="warning">
+            You do not have permission to access that portal area. You have been
+            returned to your turf owner dashboard.
+          </Alert>
+        ) : null}
+
+        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl font-bold text-slate-900">
+                  {ownerProfile?.business_name ?? user.fullName}
+                </h1>
+                <Badge
+                  variant={
+                    ownerProfile?.verification_status === "verified"
+                      ? "success"
+                      : "warning"
+                  }
+                >
+                  Verification: {ownerProfile?.verification_status ?? "pending"}
+                </Badge>
+              </div>
+              <p className="text-sm text-slate-600">
+                {metrics.assignedTurfsCount} assigned{" "}
+                {metrics.assignedTurfsCount === 1 ? "turf" : "turfs"} ·{" "}
+                {ownerProfile?.city ?? "Dhaka"}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/owner/turfs"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+              >
+                <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+                Manage Turfs &amp; Slots
+              </Link>
+              <Link
+                href="/owner/calendar"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+              >
+                <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+                Booking Calendar
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Booking Requests & Action Queue (strictly separated from confirmed bookings) */}
+        <section className="space-y-3">
+          <div>
+            <h2 className="text-sm font-bold uppercase tracking-wide text-slate-700">
+              Booking Requests &amp; Pending Actions
+            </h2>
+            <p className="text-xs text-slate-500">
+              Unconfirmed requests and payment verifications requiring owner
+              attention.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {requestMetrics.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.label}
+                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+                >
+                  <div className="flex items-center justify-between text-slate-500">
+                    <span className="text-xs font-medium">{item.label}</span>
+                    <Icon className="h-4 w-4 text-amber-600" aria-hidden="true" />
+                  </div>
+                  <p className="mt-2 text-2xl font-bold text-slate-900">
+                    {item.value}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Confirmed Bookings & Financial Summary */}
+        <section className="space-y-3">
+          <div>
+            <h2 className="flex items-center gap-1.5 text-sm font-bold uppercase tracking-wide text-slate-700">
+              <CheckCircle2
+                className="h-4 w-4 text-emerald-700"
+                aria-hidden="true"
+              />
+              Confirmed Bookings &amp; Financials
+            </h2>
+            <p className="text-xs text-slate-500">
+              Verified bookings only — unverified payment submissions are never
+              counted as confirmed revenue.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {confirmedMetrics.map((item) => (
+              <div
+                key={item.label}
+                className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+              >
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  {item.label}
+                </p>
+                <p className="mt-2 text-2xl font-bold text-slate-900">
+                  {item.value}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">{item.sub}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </PortalShell>
+  );
+}
+
+export default function OwnerDashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ notice?: string }>;
+}) {
+  return (
+    <Suspense fallback={<PortalSkeleton />}>
+      <OwnerDashboardContent searchParams={searchParams} />
+    </Suspense>
+  );
+}

@@ -1,0 +1,56 @@
+import { connection, NextResponse, type NextRequest } from "next/server";
+
+import { toErrorResponse } from "@/lib/errors";
+import { enforceRateLimit } from "@/lib/security/rate-limit";
+import { createBookingSchema } from "@/lib/validators/booking";
+import { requireRole } from "@/services/auth-context.service";
+import {
+  createCustomerBookingRequest,
+  listAllBookingsForAdmin,
+  listCustomerBookings,
+  listOwnerBookings,
+} from "@/services/booking.service";
+
+export async function GET() {
+  await connection();
+  try {
+    const user = await requireRole(["customer", "owner", "admin"]);
+    const items =
+      user.role === "admin"
+        ? await listAllBookingsForAdmin()
+        : user.role === "owner"
+          ? await listOwnerBookings()
+          : await listCustomerBookings();
+
+    return NextResponse.json(
+      { data: { items } },
+      { status: 200, headers: { "Cache-Control": "private, no-store" } },
+    );
+  } catch (error) {
+    return toErrorResponse(error);
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    enforceRateLimit(request, {
+      namespace: "bookings:create",
+      limit: 15,
+      windowMs: 60_000,
+    });
+    await requireRole(["customer"]);
+    const body = await request.json();
+    const parsed = createBookingSchema.parse(body);
+    const result = await createCustomerBookingRequest(parsed);
+
+    return NextResponse.json(
+      { data: result },
+      {
+        status: result.wasIdempotentReplay ? 200 : 201,
+        headers: { "Cache-Control": "private, no-store" },
+      },
+    );
+  } catch (error) {
+    return toErrorResponse(error);
+  }
+}
