@@ -52,6 +52,7 @@ export interface PaymentRecordItem {
   id: string;
   bookingId: string;
   bookingReference: string;
+  bookingStatus: BookingStatus | null;
   turfName: string;
   turfArea: string;
   customerId: string;
@@ -485,6 +486,7 @@ interface RawPaymentRow {
   created_at: string;
   booking: {
     booking_reference: string;
+    status: BookingStatus;
     turf: { name: string; area: string } | null;
   } | null;
   customer: { full_name: string } | null;
@@ -504,6 +506,7 @@ function mapPaymentRow(row: RawPaymentRow): PaymentRecordItem {
     id: row.id,
     bookingId: row.booking_id,
     bookingReference: row.booking?.booking_reference ?? "—",
+    bookingStatus: row.booking?.status ?? null,
     turfName: row.booking?.turf?.name ?? "Turf",
     turfArea: row.booking?.turf?.area ?? "",
     customerId: row.customer_id,
@@ -558,6 +561,7 @@ const PAYMENT_DETAIL_SELECT = `
   created_at,
   booking:bookings!customer_payments_booking_id_fkey (
     booking_reference,
+    status,
     turf:turfs!bookings_turf_id_fkey (
       name,
       area

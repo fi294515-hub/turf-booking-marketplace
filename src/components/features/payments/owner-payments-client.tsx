@@ -122,9 +122,15 @@ export function OwnerPaymentsClient({ payments }: OwnerPaymentsClientProps) {
         return;
       }
 
+      const commissionSuffix =
+        payload.data?.commissionRateSnapshot !== null &&
+        payload.data?.commissionRateSnapshot !== undefined
+          ? ` (commission accrued at ${payload.data.commissionRateSnapshot}%)`
+          : " (commission accrues upon session completion)";
+
       const successText =
         action === "verify"
-          ? `Payment verified for ${payment.bookingReference}. Booking is now confirmed (commission accrued at ${payload.data.commissionRateSnapshot}%).`
+          ? `Payment verified for ${payment.bookingReference}. Booking is now confirmed${commissionSuffix}.`
           : action === "mark_cash_received"
             ? `Cash payment marked received for ${payment.bookingReference}. Booking confirmed.`
             : action === "reject"

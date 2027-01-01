@@ -62,7 +62,7 @@ async function AdminOverviewContent() {
       label: "Total Customers",
       value: metrics.totalCustomers,
       icon: Users,
-      href: "/admin/audit-logs",
+      href: "/admin/customers",
     },
     {
       label: "Total Turf Owners",

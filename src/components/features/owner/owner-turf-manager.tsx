@@ -162,6 +162,11 @@ function TurfEditorPanel({
           : "Turf details saved successfully.",
       });
       router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Network error while saving turf details.",
+      });
     } finally {
       setBusy(false);
     }
@@ -198,6 +203,11 @@ function TurfEditorPanel({
       setImageFile(null);
       setImageAlt("");
       router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Network error while uploading turf photo.",
+      });
     } finally {
       setBusy(false);
     }
@@ -231,6 +241,11 @@ function TurfEditorPanel({
             : "Removed turf photo.",
       });
       router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Network error while updating turf photo.",
+      });
     } finally {
       setBusy(false);
     }
@@ -256,6 +271,11 @@ function TurfEditorPanel({
       }
       setFeedback({ type: "success", text: "Weekly operating hours saved." });
       router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Network error while saving operating hours.",
+      });
     } finally {
       setBusy(false);
     }
@@ -288,6 +308,11 @@ function TurfEditorPanel({
       }
       setFeedback({ type: "success", text: "Pricing rule added." });
       router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Network error while adding pricing rule.",
+      });
     } finally {
       setBusy(false);
     }
@@ -302,10 +327,21 @@ function TurfEditorPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ turfId: turf.id, ruleId }),
       });
-      if (res.ok) {
-        setFeedback({ type: "success", text: "Pricing rule removed." });
-        router.refresh();
+      if (!res.ok) {
+        const payload = await res.json().catch(() => null);
+        setFeedback({
+          type: "error",
+          text: payload?.error?.message ?? "Failed to remove pricing rule.",
+        });
+        return;
       }
+      setFeedback({ type: "success", text: "Pricing rule removed." });
+      router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Network error while removing pricing rule.",
+      });
     } finally {
       setBusy(false);
     }
@@ -344,6 +380,11 @@ function TurfEditorPanel({
       });
       setBlockReason("");
       router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Network error while creating blocked period.",
+      });
     } finally {
       setBusy(false);
     }
@@ -358,10 +399,21 @@ function TurfEditorPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ turfId: turf.id, periodId }),
       });
-      if (res.ok) {
-        setFeedback({ type: "success", text: "Blocked period removed." });
-        router.refresh();
+      if (!res.ok) {
+        const payload = await res.json().catch(() => null);
+        setFeedback({
+          type: "error",
+          text: payload?.error?.message ?? "Failed to remove blocked period.",
+        });
+        return;
       }
+      setFeedback({ type: "success", text: "Blocked period removed." });
+      router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Network error while removing blocked period.",
+      });
     } finally {
       setBusy(false);
     }

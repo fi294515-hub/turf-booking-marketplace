@@ -88,7 +88,11 @@ export const updateGlobalPoliciesSchema = z.object({
   customerPaymentDeadlineMinutes: z.coerce.number().int().min(1).max(1440).optional(),
   cashAtVenueEnabled: z.boolean().optional(),
   commissionAccountingPolicy: commissionAccountingPolicySchema.optional(),
-  reason: z.string().trim().min(5).max(300),
+  reason: z
+    .string()
+    .trim()
+    .min(10, "Provide an audit reason of at least 10 characters")
+    .max(300),
 });
 
 export const updateOwnerCommissionRateSchema = z.object({

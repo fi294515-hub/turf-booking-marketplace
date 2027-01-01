@@ -12,6 +12,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { OwnerAgreementCard } from "@/components/features/owner/owner-agreement-card";
 import { getOwnerNavItems } from "@/components/features/owner/owner-nav";
 import { PortalShell, PortalSkeleton } from "@/components/layout/portal-shell";
 import { Alert } from "@/components/ui/alert";
@@ -48,6 +49,8 @@ async function OwnerDashboardContent({
     business_phone: string | null;
     city: string | null;
     verification_status: string | null;
+    agreement_signed_at: string | null;
+    agreement_version: string | null;
   } | null = null;
   let metrics: Awaited<ReturnType<typeof getOwnerOverviewMetrics>> | null = null;
 
@@ -55,7 +58,9 @@ async function OwnerDashboardContent({
     const [ownerProfileRes, m] = await Promise.all([
       supabase
         .from("owner_profiles")
-        .select("business_name, business_phone, city, verification_status")
+        .select(
+          "business_name, business_phone, city, verification_status, agreement_signed_at, agreement_version",
+        )
         .eq("user_id", user.id)
         .maybeSingle(),
       getOwnerOverviewMetrics(),
@@ -194,6 +199,11 @@ async function OwnerDashboardContent({
             </div>
           </div>
         </section>
+
+        <OwnerAgreementCard
+          agreementSignedAt={ownerProfile?.agreement_signed_at ?? null}
+          agreementVersion={ownerProfile?.agreement_version ?? null}
+        />
 
         {/* Booking Requests & Action Queue */}
         <section className="space-y-3">

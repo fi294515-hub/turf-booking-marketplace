@@ -82,7 +82,9 @@ export function CustomerBookingsClient({
       return (
         b.status === "pending_owner_approval" ||
         b.status === "accepted_awaiting_payment" ||
-        b.status === "payment_verification_pending"
+        b.status === "payment_verification_pending" ||
+        b.status === "cancellation_requested" ||
+        b.status === "disputed"
       );
     if (filter === "confirmed") return b.status === "confirmed";
     if (filter === "completed") return b.status === "completed";
@@ -90,7 +92,8 @@ export function CustomerBookingsClient({
       return (
         b.status === "cancelled" ||
         b.status === "rejected" ||
-        b.status === "expired"
+        b.status === "expired" ||
+        b.status === "no_show"
       );
     return true;
   });
@@ -104,7 +107,14 @@ export function CustomerBookingsClient({
         ? `Enter reason to cancel ${booking.bookingReference} (min 5 chars):`
         : `Enter reason to request cancellation for ${booking.bookingReference} (min 5 chars):`,
     );
-    if (!reason || reason.trim().length < 5) return;
+    if (reason === null) return;
+    if (reason.trim().length < 5) {
+      setFeedback({
+        type: "error",
+        text: "Please enter a cancellation reason of at least 5 characters.",
+      });
+      return;
+    }
 
     setBusyId(booking.id);
     setFeedback(null);

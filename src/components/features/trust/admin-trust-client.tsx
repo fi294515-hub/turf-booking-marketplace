@@ -99,8 +99,17 @@ export function AdminTrustClient({
     disputeId: string,
     status: "under_review" | "resolved" | "closed",
   ) {
-    const resolution = (disputeResolutions[disputeId] ?? "").trim();
-    const internalNotes = (disputeInternalNotes[disputeId] ?? "").trim();
+    const existing = disputes.find((item) => item.id === disputeId);
+    const resolution = (
+      disputeResolutions[disputeId] ??
+      existing?.resolution ??
+      ""
+    ).trim();
+    const internalNotes = (
+      disputeInternalNotes[disputeId] ??
+      existing?.internalNotes ??
+      ""
+    ).trim();
 
     if (status !== "under_review" && resolution.length < 10) {
       setFeedback({

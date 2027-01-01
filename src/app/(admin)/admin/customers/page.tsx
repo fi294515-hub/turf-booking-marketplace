@@ -105,7 +105,48 @@ async function AdminCustomersContent({
             accounts.
           </Alert>
         ) : (
-          <CustomerManagementClient customers={result.items} />
+          <>
+            <CustomerManagementClient customers={result.items} />
+            {result.totalPages > 1 ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-xs text-muted">
+                <span>
+                  Page <strong className="text-ink">{result.page}</strong> of{" "}
+                  <strong className="text-ink">{result.totalPages}</strong> (
+                  {result.total} total customers)
+                </span>
+                <div className="flex items-center gap-2">
+                  {result.page > 1 ? (
+                    <Link
+                      href={`/admin/customers?${new URLSearchParams({
+                        ...(params.q ? { q: params.q } : {}),
+                        ...(params.status && params.status !== "all"
+                          ? { status: params.status }
+                          : {}),
+                        page: String(result.page - 1),
+                      }).toString()}`}
+                      className="inline-flex h-8 items-center rounded-lg border border-control bg-paper px-3 font-bold text-ink hover:border-accent hover:text-accent"
+                    >
+                      ← Previous
+                    </Link>
+                  ) : null}
+                  {result.page < result.totalPages ? (
+                    <Link
+                      href={`/admin/customers?${new URLSearchParams({
+                        ...(params.q ? { q: params.q } : {}),
+                        ...(params.status && params.status !== "all"
+                          ? { status: params.status }
+                          : {}),
+                        page: String(result.page + 1),
+                      }).toString()}`}
+                      className="inline-flex h-8 items-center rounded-lg border border-control bg-paper px-3 font-bold text-ink hover:border-accent hover:text-accent"
+                    >
+                      Next →
+                    </Link>
+                  ) : null}
+                </div>
+              </div>
+            ) : null}
+          </>
         )}
       </div>
     </PortalShell>
