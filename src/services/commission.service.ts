@@ -8,6 +8,8 @@ import { parseNumericStringToPaisa } from "@/lib/utils/currency";
 import { getDhakaDateKey } from "@/lib/utils/datetime";
 import type {
   AdminConfirmSettlementInput,
+  AdminReverseSettlementInput,
+  CommissionAccountingPolicy,
   CommissionAdjustmentInput,
   GenerateStatementsInput,
   OwnerSubmitSettlementInput,
@@ -25,6 +27,9 @@ export interface CommissionLedgerItem {
   id: string;
   bookingId: string | null;
   bookingReference: string | null;
+  commissionPaymentId: string | null;
+  sourceEvent: string | null;
+  idempotencyKey: string | null;
   ownerId: string;
   ownerName: string;
   entryType: CommissionEntryType;
@@ -63,6 +68,8 @@ export interface CommissionSettlementPaymentItem {
   notes: string | null;
   createdAt: string;
   confirmedAt: string | null;
+  reversedAt: string | null;
+  reversalReason: string | null;
 }
 
 export interface OwnerCommissionSummaryRow {
@@ -76,7 +83,25 @@ export interface OwnerCommissionSummaryRow {
   adjustmentsPaisa: number;
   settledPaisa: number;
   outstandingPaisa: number;
+  creditBalancePaisa: number;
+  reconciled: boolean;
 }
+
+export interface CommissionReconciliationStatus {
+  reconciled: boolean;
+  formulaNetPaisa: number;
+  ledgerNetPaisa: number;
+  discrepancyPaisa: number;
+  creditBalancePaisa: number;
+}
+
+const DEFAULT_ACCOUNTING_POLICY: CommissionAccountingPolicy = {
+  accrualTrigger: "payment_verified",
+  reverseOnCancellation: true,
+  reverseOnRefundApproved: true,
+  noShowCommissionRule: "keep_accrual",
+  requireSessionEndForCompletion: true,
+};
 
 function toPaisa(val: number): number {
   return parseNumericStringToPaisa(Number(val).toFixed(2));
@@ -88,7 +113,12 @@ interface SqlCommissionSummaryPayload {
     generatedThisMonthPaisa: number;
     totalAdjustmentsPaisa: number;
     totalSettledPaisa: number;
+    formulaNetPaisa: number;
+    ledgerNetPaisa: number;
+    discrepancyPaisa: number;
+    reconciled: boolean;
     netOutstandingPaisa: number;
+    creditBalancePaisa: number;
   };
   ownerSummaries: {
     ownerId: string;
@@ -101,7 +131,10 @@ interface SqlCommissionSummaryPayload {
     adjustmentsPaisa: number;
     settledPaisa: number;
     outstandingPaisa: number;
+    creditBalancePaisa?: number;
+    reconciled?: boolean;
   }[];
+  accountingPolicy?: Partial<CommissionAccountingPolicy>;
 }
 
 export async function getOwnerCommissionDashboard(): Promise<{
@@ -123,7 +156,8 @@ export async function getOwnerCommissionDashboard(): Promise<{
       .from("commission_ledger")
       .select(
         `
-        id, booking_id, owner_id, entry_type, eligible_booking_amount_bdt,
+        id, booking_id, commission_payment_id, source_event, idempotency_key,
+        owner_id, entry_type, eligible_booking_amount_bdt,
         commission_rate, commission_amount_bdt, reason, settlement_reference, created_at,
         booking:bookings!commission_ledger_booking_id_fkey ( booking_reference )
       `,
@@ -142,7 +176,7 @@ export async function getOwnerCommissionDashboard(): Promise<{
     supabase
       .from("commission_payments")
       .select(
-        "id, owner_id, statement_id, amount_bdt, payment_method, transaction_reference, status, notes, created_at, confirmed_at",
+        "id, owner_id, statement_id, amount_bdt, payment_method, transaction_reference, status, notes, created_at, confirmed_at, reversed_at, reversal_reason",
       )
       .eq("owner_id", owner.id)
       .order("created_at", { ascending: false })
@@ -181,6 +215,9 @@ export async function getOwnerCommissionDashboard(): Promise<{
       id: row.id,
       bookingId: row.booking_id,
       bookingReference: bk?.booking_reference ?? null,
+      commissionPaymentId: row.commission_payment_id,
+      sourceEvent: row.source_event,
+      idempotencyKey: row.idempotency_key,
       ownerId: row.owner_id,
       ownerName: owner.fullName,
       entryType: row.entry_type as CommissionEntryType,
@@ -231,6 +268,8 @@ export async function getOwnerCommissionDashboard(): Promise<{
       notes: p.notes,
       createdAt: p.created_at,
       confirmedAt: p.confirmed_at,
+      reversedAt: p.reversed_at,
+      reversalReason: p.reversal_reason,
     }),
   );
 
@@ -250,6 +289,8 @@ export async function getAdminCommissionDashboard(): Promise<{
   totalAdjustmentsPaisa: number;
   totalSettledPaisa: number;
   totalOutstandingPaisa: number;
+  reconciliation: CommissionReconciliationStatus;
+  accountingPolicy: CommissionAccountingPolicy;
   ownerSummaries: OwnerCommissionSummaryRow[];
   statements: CommissionStatementItem[];
   settlements: CommissionSettlementPaymentItem[];
@@ -264,7 +305,8 @@ export async function getAdminCommissionDashboard(): Promise<{
       .from("commission_ledger")
       .select(
         `
-        id, booking_id, owner_id, entry_type, eligible_booking_amount_bdt,
+        id, booking_id, commission_payment_id, source_event, idempotency_key,
+        owner_id, entry_type, eligible_booking_amount_bdt,
         commission_rate, commission_amount_bdt, reason, settlement_reference, created_at,
         booking:bookings!commission_ledger_booking_id_fkey ( booking_reference )
       `,
@@ -281,7 +323,7 @@ export async function getAdminCommissionDashboard(): Promise<{
     adminClient
       .from("commission_payments")
       .select(
-        "id, owner_id, statement_id, amount_bdt, payment_method, transaction_reference, status, notes, created_at, confirmed_at",
+        "id, owner_id, statement_id, amount_bdt, payment_method, transaction_reference, status, notes, created_at, confirmed_at, reversed_at, reversal_reason",
       )
       .order("created_at", { ascending: false })
       .limit(100),
@@ -307,6 +349,8 @@ export async function getAdminCommissionDashboard(): Promise<{
     adjustmentsPaisa: Number(o.adjustmentsPaisa ?? 0),
     settledPaisa: Number(o.settledPaisa ?? 0),
     outstandingPaisa: Number(o.outstandingPaisa ?? 0),
+    creditBalancePaisa: Number(o.creditBalancePaisa ?? 0),
+    reconciled: o.reconciled !== false,
   }));
 
   const summaryMap = new Map<string, OwnerCommissionSummaryRow>(
@@ -318,10 +362,40 @@ export async function getAdminCommissionDashboard(): Promise<{
     sqlPayload?.totals?.totalAdjustmentsPaisa ?? 0,
   );
   const totalSettledPaisa = Number(sqlPayload?.totals?.totalSettledPaisa ?? 0);
-  const totalOutstandingPaisa = ownerSummaries.reduce(
-    (sum, s) => sum + s.outstandingPaisa,
-    0,
+  // Authoritative server-side SQL ledger balance (never derived from client-side state)
+  const totalOutstandingPaisa = Number(
+    sqlPayload?.totals?.netOutstandingPaisa ?? 0,
   );
+  const reconciliation: CommissionReconciliationStatus = {
+    reconciled:
+      sqlPayload?.totals?.reconciled !== false &&
+      ownerSummaries.every((o) => o.reconciled),
+    formulaNetPaisa: Number(sqlPayload?.totals?.formulaNetPaisa ?? 0),
+    ledgerNetPaisa: Number(sqlPayload?.totals?.ledgerNetPaisa ?? 0),
+    discrepancyPaisa: Number(sqlPayload?.totals?.discrepancyPaisa ?? 0),
+    creditBalancePaisa: Number(sqlPayload?.totals?.creditBalancePaisa ?? 0),
+  };
+
+  const rawPolicy = sqlPayload?.accountingPolicy ?? {};
+  const accountingPolicy: CommissionAccountingPolicy = {
+    accrualTrigger:
+      rawPolicy.accrualTrigger === "booking_completed"
+        ? "booking_completed"
+        : DEFAULT_ACCOUNTING_POLICY.accrualTrigger,
+    reverseOnCancellation:
+      rawPolicy.reverseOnCancellation ??
+      DEFAULT_ACCOUNTING_POLICY.reverseOnCancellation,
+    reverseOnRefundApproved:
+      rawPolicy.reverseOnRefundApproved ??
+      DEFAULT_ACCOUNTING_POLICY.reverseOnRefundApproved,
+    noShowCommissionRule:
+      rawPolicy.noShowCommissionRule === "reverse_accrual"
+        ? "reverse_accrual"
+        : DEFAULT_ACCOUNTING_POLICY.noShowCommissionRule,
+    requireSessionEndForCompletion:
+      rawPolicy.requireSessionEndForCompletion ??
+      DEFAULT_ACCOUNTING_POLICY.requireSessionEndForCompletion,
+  };
 
   const ledger: CommissionLedgerItem[] = (ledgerRes.data ?? []).map((row) => {
     const summary = summaryMap.get(row.owner_id);
@@ -331,6 +405,9 @@ export async function getAdminCommissionDashboard(): Promise<{
       id: row.id,
       bookingId: row.booking_id,
       bookingReference: bk?.booking_reference ?? null,
+      commissionPaymentId: row.commission_payment_id,
+      sourceEvent: row.source_event,
+      idempotencyKey: row.idempotency_key,
       ownerId: row.owner_id,
       ownerName: summary?.businessName ?? "Owner",
       entryType: row.entry_type as CommissionEntryType,
@@ -371,6 +448,8 @@ export async function getAdminCommissionDashboard(): Promise<{
       notes: p.notes,
       createdAt: p.created_at,
       confirmedAt: p.confirmed_at,
+      reversedAt: p.reversed_at,
+      reversalReason: p.reversal_reason,
     }),
   );
 
@@ -379,6 +458,8 @@ export async function getAdminCommissionDashboard(): Promise<{
     totalAdjustmentsPaisa,
     totalSettledPaisa,
     totalOutstandingPaisa,
+    reconciliation,
+    accountingPolicy,
     ownerSummaries,
     statements,
     settlements,
@@ -501,6 +582,7 @@ export async function recordCommissionAdjustmentByAdmin(
       p_reason: input.reason,
       p_booking_id: input.bookingId ?? undefined,
       p_statement_id: input.statementId ?? undefined,
+      p_idempotency_key: input.idempotencyKey ?? undefined,
     },
   );
 
@@ -508,24 +590,28 @@ export async function recordCommissionAdjustmentByAdmin(
   const row = Array.isArray(data) ? data[0] : data;
   if (!row) throw new NotFoundError("Adjustment entry failed.");
 
-  await recordAuditLog({
-    actorId: admin.id,
-    actorRole: admin.role,
-    action: `commission.${input.entryType}`,
-    entityType: "commission_ledger",
-    entityId: row.ledger_id,
-    afterState: {
-      ownerId: input.ownerId,
-      amountBdt: input.amountBdt,
-      entryType: input.entryType,
-    },
-    reason: input.reason,
-  });
+  if (!row.was_idempotent_replay) {
+    await recordAuditLog({
+      actorId: admin.id,
+      actorRole: admin.role,
+      action: `commission.${input.entryType}`,
+      entityType: "commission_ledger",
+      entityId: row.ledger_id,
+      afterState: {
+        ownerId: input.ownerId,
+        amountBdt: input.amountBdt,
+        entryType: input.entryType,
+        idempotencyKey: input.idempotencyKey ?? null,
+      },
+      reason: input.reason,
+    });
+  }
 
   return {
     ledgerId: row.ledger_id,
     entryType: row.entry_type,
     commissionAmountBdt: Number(row.commission_amount_bdt),
+    wasIdempotentReplay: Boolean(row.was_idempotent_replay),
   };
 }
 
@@ -544,6 +630,7 @@ export async function submitOwnerCommissionSettlement(
       p_transaction_reference: input.transactionReference,
       p_statement_id: input.statementId ?? undefined,
       p_notes: input.notes ?? undefined,
+      p_idempotency_key: input.idempotencyKey ?? undefined,
     },
   );
 
@@ -554,6 +641,43 @@ export async function submitOwnerCommissionSettlement(
   return {
     commissionPaymentId: row.commission_payment_id,
     status: row.status,
+    wasIdempotentReplay: Boolean(row.was_idempotent_replay),
+  };
+}
+
+export async function reverseCommissionSettlementByAdmin(
+  input: AdminReverseSettlementInput,
+) {
+  const admin = await requireRecentAdminAuth();
+  const adminClient = createSupabaseAdminClient();
+
+  const { data, error } = await adminClient.rpc(
+    "engine_admin_reverse_commission_payment",
+    {
+      p_admin_id: admin.id,
+      p_commission_payment_id: input.commissionPaymentId,
+      p_reason: input.reason,
+    },
+  );
+
+  if (error) throw mapPostgresError(error);
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) throw new NotFoundError("Settlement reversal failed.");
+
+  await recordAuditLog({
+    actorId: admin.id,
+    actorRole: admin.role,
+    action: "commission.settlement_reversed",
+    entityType: "commission_payments",
+    entityId: input.commissionPaymentId,
+    afterState: { status: row.status, ledgerId: row.ledger_id },
+    reason: input.reason,
+  });
+
+  return {
+    commissionPaymentId: row.commission_payment_id,
+    status: row.status,
+    ledgerId: row.ledger_id,
   };
 }
 

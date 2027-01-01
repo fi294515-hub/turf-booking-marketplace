@@ -97,6 +97,11 @@ export function OwnerCommissionsClient({
   );
   const [transactionReference, setTransactionReference] = useState("");
   const [notes, setNotes] = useState("");
+  const [settlementIdempotencyKey, setSettlementIdempotencyKey] = useState<string>(() =>
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? `settle-${crypto.randomUUID()}`
+      : `settle-${Date.now()}`,
+  );
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -125,6 +130,7 @@ export function OwnerCommissionsClient({
           transactionReference,
           statementId: statementId || null,
           notes: notes.trim() || null,
+          idempotencyKey: settlementIdempotencyKey,
         }),
       });
 
@@ -144,6 +150,11 @@ export function OwnerCommissionsClient({
       );
       setTransactionReference("");
       setNotes("");
+      setSettlementIdempotencyKey(
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? `settle-${crypto.randomUUID()}`
+          : `settle-${Date.now()}`,
+      );
       setActiveTab("settlements");
       router.refresh();
     } catch {

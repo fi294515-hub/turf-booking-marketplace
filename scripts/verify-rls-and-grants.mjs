@@ -93,6 +93,9 @@ async function run() {
     "admin_approval_requests",
     "platform_settings",
     "blocked_periods",
+    "owner_verification_documents",
+    "collusion_signals",
+    "dr_verification_logs",
   ];
 
   for (const tbl of privateDenyTables) {
@@ -136,6 +139,8 @@ async function run() {
     "engine_admin_recover_late_payment",
     "engine_admin_reconcile_payment",
     "engine_record_commission_adjustment",
+    "engine_admin_reverse_commission_payment",
+    "engine_admin_owner_integrity_report",
     "engine_check_rate_limit",
   ];
 
@@ -153,36 +158,48 @@ async function run() {
     });
   }
 
-  // 5. DENY: payment-evidence bucket MUST NOT be publicly accessible
-  await test("DENY public storage access to payment-evidence bucket", async () => {
-    const res = await fetch(
-      `${supabaseUrl}/storage/v1/object/public/payment-evidence/test.jpg`,
-    );
-    if (res.status === 200) {
-      throw new Error("payment-evidence bucket returned 200 on public storage URL!");
-    }
-    return res.status;
-  });
+  // 5. DENY: private storage buckets MUST NOT be publicly accessible
+  for (const bucket of [
+    "payment-evidence",
+    "owner-verification-docs",
+    "financial-archives",
+  ]) {
+    await test(`DENY public storage access to ${bucket} bucket`, async () => {
+      const res = await fetch(
+        `${supabaseUrl}/storage/v1/object/public/${bucket}/test.jpg`,
+      );
+      if (res.status === 200) {
+        throw new Error(`${bucket} bucket returned 200 on public storage URL!`);
+      }
+      return res.status;
+    });
+  }
 
-  // 6. DENY: anon direct upload to payment-evidence storage bucket
-  await test("DENY anon upload to payment-evidence bucket", async () => {
-    const res = await fetch(
-      `${supabaseUrl}/storage/v1/object/payment-evidence/00000000-0000-0000-0000-000000000000/test.jpg`,
-      {
-        method: "POST",
-        headers: {
-          apikey: anonKey,
-          Authorization: `Bearer ${anonKey}`,
-          "Content-Type": "image/jpeg",
+  // 6. DENY: anon direct upload to private storage buckets
+  for (const bucket of [
+    "payment-evidence",
+    "owner-verification-docs",
+    "financial-archives",
+  ]) {
+    await test(`DENY anon upload to ${bucket} bucket`, async () => {
+      const res = await fetch(
+        `${supabaseUrl}/storage/v1/object/${bucket}/00000000-0000-0000-0000-000000000000/test.jpg`,
+        {
+          method: "POST",
+          headers: {
+            apikey: anonKey,
+            Authorization: `Bearer ${anonKey}`,
+            "Content-Type": "image/jpeg",
+          },
+          body: Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
         },
-        body: Buffer.from([0xff, 0xd8, 0xff, 0xd9]),
-      },
-    );
-    if (res.status !== 400 && res.status !== 401 && res.status !== 403) {
-      throw new Error(`Expected 400/401/403, got ${res.status}`);
-    }
-    return res.status;
-  });
+      );
+      if (res.status !== 400 && res.status !== 401 && res.status !== 403) {
+        throw new Error(`Expected 400/401/403, got ${res.status}`);
+      }
+      return res.status;
+    });
+  }
 
   console.log(
     JSON.stringify(

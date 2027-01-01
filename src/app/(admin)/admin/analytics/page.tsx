@@ -3,11 +3,16 @@ import { Suspense } from "react";
 
 import { AdminAnalyticsClient } from "@/components/features/admin/admin-analytics-client";
 import { getAdminNavItems } from "@/components/features/admin/admin-nav";
+import { OwnerIntegrityPanel } from "@/components/features/admin/owner-integrity-panel";
 import { PortalShell, PortalSkeleton } from "@/components/layout/portal-shell";
 import { Alert } from "@/components/ui/alert";
 import { ConfigurationError } from "@/lib/errors";
 import { getAdminAnalyticsReport } from "@/services/admin-analytics.service";
 import { requireAdminPageSession } from "@/services/auth-context.service";
+import {
+  getAdminOwnerIntegrityReport,
+  type OwnerIntegrityReport,
+} from "@/services/integrity.service";
 
 export const metadata: Metadata = {
   title: "Admin — Live Analytics & Daily Booking Monitoring",
@@ -19,12 +24,16 @@ async function AdminAnalyticsContent() {
   let configMissing = false;
   let initialReport: Awaited<ReturnType<typeof getAdminAnalyticsReport>> | null =
     null;
+  let integrityReport: OwnerIntegrityReport | null = null;
 
   try {
-    initialReport = await getAdminAnalyticsReport({
-      preset: "today",
-      basis: "created_at",
-    });
+    [initialReport, integrityReport] = await Promise.all([
+      getAdminAnalyticsReport({
+        preset: "today",
+        basis: "created_at",
+      }),
+      getAdminOwnerIntegrityReport(30),
+    ]);
   } catch (error) {
     if (error instanceof ConfigurationError) {
       configMissing = true;
@@ -59,7 +68,12 @@ async function AdminAnalyticsContent() {
             exports.
           </Alert>
         ) : (
-          <AdminAnalyticsClient initialReport={initialReport} />
+          <>
+            <AdminAnalyticsClient initialReport={initialReport} />
+            {integrityReport ? (
+              <OwnerIntegrityPanel report={integrityReport} />
+            ) : null}
+          </>
         )}
       </div>
     </PortalShell>

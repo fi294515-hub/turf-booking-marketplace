@@ -72,6 +72,15 @@ export async function PATCH(request: NextRequest) {
         }),
       );
     }
+    if (parsed.commissionAccountingPolicy !== undefined) {
+      updates.push(
+        updatePlatformSetting({
+          key: "commission_accounting_policy",
+          value: parsed.commissionAccountingPolicy,
+          reason: parsed.reason,
+        }),
+      );
+    }
 
     if (updates.length === 0 && !pendingCommissionApprovalId) {
       throw new ValidationError("Specify at least one policy setting to update.");

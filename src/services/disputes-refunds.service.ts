@@ -33,6 +33,7 @@ export interface DisputeItem {
   bookingReference: string;
   turfName: string;
   customerName: string;
+  category: string;
   subject: string;
   description: string;
   ownerResponse: string | null;
@@ -101,7 +102,7 @@ export async function listScopedDisputes(): Promise<DisputeItem[]> {
     .from("disputes")
     .select(
       `
-      id, booking_id, subject, description, owner_response, status, resolution,
+      id, booking_id, category, subject, description, owner_response, status, resolution,
       internal_notes, resolved_at, created_at,
       booking:bookings!disputes_booking_id_fkey (
         booking_reference,
@@ -128,6 +129,7 @@ export async function listScopedDisputes(): Promise<DisputeItem[]> {
       bookingReference: bk?.booking_reference ?? "Booking",
       turfName: bk?.turf?.name ?? "Turf",
       customerName: raiser?.full_name ?? "Customer",
+      category: row.category ?? "general",
       subject: row.subject,
       description: row.description,
       ownerResponse: row.owner_response,
@@ -212,6 +214,7 @@ export async function openDisputeAsCustomer(input: OpenDisputeInput) {
     p_booking_id: input.bookingId,
     p_subject: input.subject,
     p_description: input.description,
+    p_category: input.category ?? "general",
   });
 
   if (error) throw mapPostgresError(error);

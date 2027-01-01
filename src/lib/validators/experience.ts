@@ -67,8 +67,30 @@ export const adminDecideRefundSchema = z.object({
     .max(1000),
 });
 
+export const DISPUTE_CATEGORY_LABELS = {
+  general: "General Booking Issue",
+  payment_issue: "Direct Payment Disagreement",
+  facility_issue: "Turf Condition / Facility Issue",
+  no_show_dispute: "No-Show Disagreement",
+  off_platform_solicitation:
+    "Off-Platform Bypass / Owner Asked to Cancel & Pay Outside TurfBD",
+  cancellation_refund: "Cancellation / Refund Policy Issue",
+} as const;
+
+export type DisputeCategory = keyof typeof DISPUTE_CATEGORY_LABELS;
+
 export const openDisputeSchema = z.object({
   bookingId: uuidSchema,
+  category: z
+    .enum([
+      "general",
+      "payment_issue",
+      "facility_issue",
+      "no_show_dispute",
+      "off_platform_solicitation",
+      "cancellation_refund",
+    ])
+    .default("general"),
   subject: z.string().trim().min(5, "Enter a clear subject").max(160),
   description: z
     .string()

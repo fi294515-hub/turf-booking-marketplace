@@ -13,6 +13,10 @@ import {
   parseNumericStringToPaisa,
 } from "@/lib/utils/currency";
 import { formatDhakaDateTime } from "@/lib/utils/datetime";
+import {
+  DISPUTE_CATEGORY_LABELS,
+  type DisputeCategory,
+} from "@/lib/validators/experience";
 import type { BookingListItem } from "@/services/booking.service";
 import type {
   DisputeItem,
@@ -66,6 +70,8 @@ export function CustomerSupportClient({
       bookings[0]?.id ??
       "",
   );
+  const [disputeCategory, setDisputeCategory] =
+    useState<DisputeCategory>("general");
   const [disputeSubject, setDisputeSubject] = useState("");
   const [disputeDescription, setDisputeDescription] = useState("");
   const [submittingDispute, setSubmittingDispute] = useState(false);
@@ -126,6 +132,7 @@ export function CustomerSupportClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           bookingId: disputeBookingId,
+          category: disputeCategory,
           subject: disputeSubject,
           description: disputeDescription,
         }),
@@ -285,6 +292,34 @@ export function CustomerSupportClient({
                     </option>
                   ))
                 )}
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="dispute-category"
+                className="mb-1.5 block text-xs font-medium text-muted"
+              >
+                Issue Category
+              </label>
+              <select
+                id="dispute-category"
+                value={disputeCategory}
+                onChange={(e) =>
+                  setDisputeCategory(e.target.value as DisputeCategory)
+                }
+                className="w-full rounded-lg border border-control bg-paper px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+              >
+                {(
+                  Object.entries(DISPUTE_CATEGORY_LABELS) as [
+                    DisputeCategory,
+                    string,
+                  ][]
+                ).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
               </select>
             </div>
 

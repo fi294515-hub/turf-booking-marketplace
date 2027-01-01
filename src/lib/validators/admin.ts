@@ -7,11 +7,34 @@ import {
   uuidSchema,
 } from "@/lib/validators/common";
 
+export const OWNER_VERIFICATION_DOC_TYPES = [
+  "nid_front",
+  "nid_back",
+  "trade_license",
+  "venue_ownership_or_lease",
+  "payout_account_proof",
+  "signed_agreement",
+] as const;
+
+export type OwnerVerificationDocType =
+  (typeof OWNER_VERIFICATION_DOC_TYPES)[number];
+
 export const verifyOwnerSchema = z
   .object({
     ownerId: uuidSchema,
     decision: z.enum(["verified", "rejected"]),
     notes: z.string().trim().max(500).optional(),
+    nidVerified: z.boolean().optional(),
+    phoneVerified: z.boolean().optional(),
+    businessDocVerified: z.boolean().optional(),
+    venuePhysicallyVerified: z.boolean().optional(),
+    venueVerificationMethod: z
+      .enum(["site_visit", "live_video", "geo_tagged_docs"])
+      .optional()
+      .nullable(),
+    payoutAccountVerified: z.boolean().optional(),
+    agreementSigned: z.boolean().optional(),
+    agreementVersion: z.string().trim().max(40).optional(),
   })
   .refine(
     (d) => d.decision === "verified" || (d.notes !== undefined && d.notes.length >= 5),
@@ -19,7 +42,36 @@ export const verifyOwnerSchema = z
       message: "Provide a rejection note of at least 5 characters",
       path: ["notes"],
     },
+  )
+  .refine(
+    (d) =>
+      d.decision !== "verified" ||
+      (d.nidVerified === true &&
+        d.phoneVerified === true &&
+        d.businessDocVerified === true &&
+        d.venuePhysicallyVerified === true &&
+        d.payoutAccountVerified === true &&
+        d.agreementSigned === true),
+    {
+      message:
+        "All 6 KYC/KYB checks (NID, phone, business/ownership doc, physical venue, payout account, and signed owner-platform agreement) must be completed before verifying an owner.",
+      path: ["decision"],
+    },
   );
+
+export const ownerSignAgreementSchema = z.object({
+  agreementVersion: z.string().trim().min(3).max(40).default("2026-v1"),
+  acceptedCommissionTerms: z.literal(true, {
+    message:
+      "You must explicitly accept the TurfBD Owner Platform & Commission Terms.",
+  }),
+});
+
+export const reviewCollusionSignalSchema = z.object({
+  signalId: uuidSchema,
+  status: z.enum(["reviewing", "dismissed", "actioned"]),
+  notes: z.string().trim().min(5, "Provide review notes (min 5 chars)").max(500),
+});
 
 export const updateOwnerProfileSchema = z.object({
   ownerId: uuidSchema,
