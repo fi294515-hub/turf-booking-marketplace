@@ -16,7 +16,7 @@ import {
   type AnalyticsQueryInput,
 } from "@/lib/validators/analytics";
 import { requireRole } from "@/services/auth-context.service";
-import { runBookingExpirationSweep } from "@/services/booking.service";
+import { runBookingExpirationSweepIfStale } from "@/services/booking.service";
 
 export interface AnalyticsRangeMeta {
   preset: AnalyticsPreset;
@@ -220,7 +220,7 @@ export async function getAdminAnalyticsReport(
   query: AnalyticsQueryInput,
 ): Promise<AdminAnalyticsReport> {
   await requireRole(["admin"]);
-  await runBookingExpirationSweep().catch(() => {});
+  await runBookingExpirationSweepIfStale();
 
   const adminClient = createSupabaseAdminClient();
   const range = resolveDhakaAnalyticsRange(query);

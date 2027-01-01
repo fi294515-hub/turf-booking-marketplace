@@ -66,13 +66,42 @@ export interface BookingListItem {
   statusHistory: BookingHistoryEntry[];
 }
 
+let lastReadSweepAtMs = 0;
+let inFlightReadSweep: Promise<void> | null = null;
+
 export async function runBookingExpirationSweep(): Promise<{
   expiredCount: number;
 }> {
   const adminClient = createSupabaseAdminClient();
   const { data, error } = await adminClient.rpc("engine_expire_overdue_bookings");
   if (error) throw mapPostgresError(error);
+  lastReadSweepAtMs = Date.now();
   return { expiredCount: Number(data ?? 0) };
+}
+
+/**
+ * Coalesced, debounced sweep for read-only dashboard loaders so 50+ concurrent
+ * owner/admin/customer refreshes never stampede PostgreSQL with simultaneous
+ * `engine_expire_overdue_bookings` write scans. Write paths and availability
+ * checks continue to enforce zero-delay expiration on demand.
+ */
+export async function runBookingExpirationSweepIfStale(
+  minIntervalMs = 30_000,
+): Promise<void> {
+  if (Date.now() - lastReadSweepAtMs < minIntervalMs) {
+    return;
+  }
+  if (inFlightReadSweep) {
+    await inFlightReadSweep;
+    return;
+  }
+  inFlightReadSweep = runBookingExpirationSweep()
+    .then(() => undefined)
+    .catch(() => undefined)
+    .finally(() => {
+      inFlightReadSweep = null;
+    });
+  await inFlightReadSweep;
 }
 
 export async function createCustomerBookingRequest(input: CreateBookingInput) {
@@ -442,7 +471,7 @@ export async function listCustomerBookings(): Promise<BookingListItem[]> {
   // Fail closed if SUPABASE_SERVICE_ROLE_KEY is missing — never fall back to a partial client
   // that drops owner payout instructions or skips expiration sweeps.
   const adminClient = createSupabaseAdminClient();
-  await runBookingExpirationSweep().catch(() => {});
+  await runBookingExpirationSweepIfStale();
 
   // Strictly filtered by customer_id so the customer sees owner payout details cleanly
   // (owner_profiles is RLS-restricted from direct customer SELECT)
@@ -462,7 +491,7 @@ export async function listOwnerBookings(): Promise<BookingListItem[]> {
   // Fail closed if SUPABASE_SERVICE_ROLE_KEY is missing — never fall back to a partial client
   // that hides customer fulfillment details or skips expiration sweeps.
   const adminClient = createSupabaseAdminClient();
-  await runBookingExpirationSweep().catch(() => {});
+  await runBookingExpirationSweepIfStale();
 
   // Strictly scoped to owner.id while providing customer name/phone needed for fulfillment (PRD 5.4)
   const { data, error } = await adminClient
@@ -497,7 +526,7 @@ export async function listAllBookingsForAdmin(filters?: {
   pageSize?: number;
 }): Promise<AdminBookingsPageResult> {
   await requireRole(["admin"]);
-  await runBookingExpirationSweep().catch(() => {});
+  await runBookingExpirationSweepIfStale();
 
   const page = Math.max(1, Number(filters?.page ?? 1) || 1);
   const pageSize = Math.min(100, Math.max(10, Number(filters?.pageSize ?? 25) || 25));
