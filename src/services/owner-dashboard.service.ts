@@ -6,7 +6,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { parseNumericStringToPaisa } from "@/lib/utils/currency";
 import { getDhakaDateKey, getDhakaDayUtcBounds } from "@/lib/utils/datetime";
 import { requireRole } from "@/services/auth-context.service";
-import { runBookingExpirationSweep } from "@/services/booking.service";
+import { runBookingExpirationSweepIfStale } from "@/services/booking.service";
 import type { BookingStatus, PaymentStatus } from "@/types/domain";
 
 export interface OwnerOverviewMetrics {
@@ -65,7 +65,7 @@ export interface OwnerNotificationItem {
 export async function getOwnerOverviewMetrics(): Promise<OwnerOverviewMetrics> {
   const owner = await requireRole(["owner"]);
   assertSupabaseAdminConfigured();
-  await runBookingExpirationSweep().catch(() => {});
+  await runBookingExpirationSweepIfStale();
   const supabase = await createSupabaseServerClient();
 
   const todayDhaka = getDhakaDateKey();
