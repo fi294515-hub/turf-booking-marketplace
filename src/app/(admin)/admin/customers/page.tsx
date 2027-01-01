@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { getAdminNavItems } from "@/components/features/admin/admin-nav";
 import { CustomerManagementClient } from "@/components/features/admin/customer-management-client";
 import { PortalShell, PortalSkeleton } from "@/components/layout/portal-shell";
 import { Alert } from "@/components/ui/alert";
-import { ROLE_DASHBOARD_ROUTES } from "@/lib/config/constants";
 import { ConfigurationError } from "@/lib/errors";
 import { listCustomersForAdmin } from "@/services/admin-customers.service";
-import { getCurrentUserContext } from "@/services/auth-context.service";
+import { requireAdminPageSession } from "@/services/auth-context.service";
 
 export const metadata: Metadata = {
   title: "Admin — Customer Management",
@@ -21,14 +19,10 @@ async function AdminCustomersContent({
 }: {
   searchParams: Promise<{ q?: string; status?: string; page?: string }>;
 }) {
-  const [params, user] = await Promise.all([
+  const [params, { user }] = await Promise.all([
     searchParams,
-    getCurrentUserContext(),
+    requireAdminPageSession("/admin/customers"),
   ]);
-
-  if (!user) redirect("/admin-login?next=/admin/customers");
-  if (user.status === "suspended") redirect("/suspended");
-  if (user.role !== "admin") redirect(ROLE_DASHBOARD_ROUTES[user.role]);
 
   let configMissing = false;
   let result = {

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { getAdminNavItems } from "@/components/features/admin/admin-nav";
@@ -10,7 +9,6 @@ import { Badge } from "@/components/ui/badge";
 import {
   BOOKING_STATUS_LABELS,
   PAYMENT_STATUS_LABELS,
-  ROLE_DASHBOARD_ROUTES,
 } from "@/lib/config/constants";
 import { ConfigurationError } from "@/lib/errors";
 import {
@@ -18,7 +16,7 @@ import {
   parseNumericStringToPaisa,
 } from "@/lib/utils/currency";
 import { formatDhakaDateTime } from "@/lib/utils/datetime";
-import { getCurrentUserContext } from "@/services/auth-context.service";
+import { requireAdminPageSession } from "@/services/auth-context.service";
 import {
   listAllBookingsForAdmin,
   type AdminBookingsPageResult,
@@ -45,14 +43,10 @@ async function AdminBookingsContent({
 }: {
   searchParams: Promise<AdminBookingsSearchParams>;
 }) {
-  const [params, user] = await Promise.all([
+  const [params, { user }] = await Promise.all([
     searchParams,
-    getCurrentUserContext(),
+    requireAdminPageSession("/admin/bookings"),
   ]);
-
-  if (!user) redirect("/admin-login?next=/admin/bookings");
-  if (user.status === "suspended") redirect("/suspended");
-  if (user.role !== "admin") redirect(ROLE_DASHBOARD_ROUTES[user.role]);
 
   let configMissing = false;
   let result: AdminBookingsPageResult = {

@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { getAdminNavItems } from "@/components/features/admin/admin-nav";
 import { TurfManagementClient } from "@/components/features/admin/turf-management-client";
 import { PortalShell, PortalSkeleton } from "@/components/layout/portal-shell";
 import { Alert } from "@/components/ui/alert";
-import { ROLE_DASHBOARD_ROUTES } from "@/lib/config/constants";
 import { ConfigurationError } from "@/lib/errors";
 import {
   listOwnersForAdmin,
@@ -16,18 +14,14 @@ import {
   listTurfsForAdmin,
   type AdminTurfListItem,
 } from "@/services/admin-turfs.service";
-import { getCurrentUserContext } from "@/services/auth-context.service";
+import { requireAdminPageSession } from "@/services/auth-context.service";
 
 export const metadata: Metadata = {
   title: "Admin — Turfs & Approvals",
 };
 
 async function AdminTurfsContent() {
-  const user = await getCurrentUserContext();
-
-  if (!user) redirect("/admin-login?next=/admin/turfs");
-  if (user.status === "suspended") redirect("/suspended");
-  if (user.role !== "admin") redirect(ROLE_DASHBOARD_ROUTES[user.role]);
+  const { user } = await requireAdminPageSession("/admin/turfs");
 
   let turfs: AdminTurfListItem[] = [];
   let owners: AdminOwnerListItem[] = [];

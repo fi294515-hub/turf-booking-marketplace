@@ -9,38 +9,26 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { getAdminNavItems } from "@/components/features/admin/admin-nav";
 import { PortalShell, PortalSkeleton } from "@/components/layout/portal-shell";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { ROLE_DASHBOARD_ROUTES } from "@/lib/config/constants";
 import { ConfigurationError } from "@/lib/errors";
 import { formatDhakaDateTime } from "@/lib/utils/datetime";
 import {
   getAdminOverviewMetrics,
   listAuditLogsForAdmin,
 } from "@/services/admin-overview.service";
-import { getCurrentUserContext } from "@/services/auth-context.service";
+import { requireAdminPageSession } from "@/services/auth-context.service";
 
 export const metadata: Metadata = {
   title: "Administrator Overview",
 };
 
 async function AdminOverviewContent() {
-  const user = await getCurrentUserContext();
-
-  if (!user) {
-    redirect("/admin-login?next=/admin");
-  }
-  if (user.status === "suspended") {
-    redirect("/suspended");
-  }
-  if (user.role !== "admin") {
-    redirect(ROLE_DASHBOARD_ROUTES[user.role]);
-  }
+  const { user } = await requireAdminPageSession("/admin");
 
   let configMissing = false;
   let metrics = {

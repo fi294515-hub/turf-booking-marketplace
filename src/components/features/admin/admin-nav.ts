@@ -47,6 +47,11 @@ export function getAdminNavItems(activeHref: string) {
       active: activeHref === "/admin/communications",
     },
     {
+      label: "Security & MFA",
+      href: "/admin/security",
+      active: activeHref === "/admin/security" || activeHref === "/admin/mfa",
+    },
+    {
       label: "Audit Logs",
       href: "/admin/audit-logs",
       active: activeHref === "/admin/audit-logs",

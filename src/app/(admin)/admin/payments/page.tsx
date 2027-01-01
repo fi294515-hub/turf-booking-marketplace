@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { getAdminNavItems } from "@/components/features/admin/admin-nav";
@@ -7,10 +6,7 @@ import { EvidenceLinkButton } from "@/components/features/payments/evidence-link
 import { PortalShell, PortalSkeleton } from "@/components/layout/portal-shell";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import {
-  PAYMENT_STATUS_LABELS,
-  ROLE_DASHBOARD_ROUTES,
-} from "@/lib/config/constants";
+import { PAYMENT_STATUS_LABELS } from "@/lib/config/constants";
 import { ConfigurationError } from "@/lib/errors";
 import {
   formatBdtFromPaisa,
@@ -18,7 +14,7 @@ import {
 } from "@/lib/utils/currency";
 import { formatDhakaDateTime } from "@/lib/utils/datetime";
 import { PAYMENT_METHOD_LABELS } from "@/lib/validators/payment";
-import { getCurrentUserContext } from "@/services/auth-context.service";
+import { requireAdminPageSession } from "@/services/auth-context.service";
 import {
   listScopedPayments,
   type PaymentRecordItem,
@@ -29,11 +25,7 @@ export const metadata: Metadata = {
 };
 
 async function AdminPaymentsContent() {
-  const user = await getCurrentUserContext();
-
-  if (!user) redirect("/admin-login?next=/admin/payments");
-  if (user.status === "suspended") redirect("/suspended");
-  if (user.role !== "admin") redirect(ROLE_DASHBOARD_ROUTES[user.role]);
+  const { user } = await requireAdminPageSession("/admin/payments");
 
   let configMissing = false;
   let payments: PaymentRecordItem[] = [];

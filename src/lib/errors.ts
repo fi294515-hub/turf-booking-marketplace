@@ -46,8 +46,11 @@ export class UnauthorizedError extends AppError {
 }
 
 export class ForbiddenError extends AppError {
-  constructor(message = "You do not have permission to perform this action") {
-    super(message, "FORBIDDEN", 403);
+  constructor(
+    message = "You do not have permission to perform this action",
+    details?: Record<string, unknown>,
+  ) {
+    super(message, "FORBIDDEN", 403, details);
     this.name = "ForbiddenError";
   }
 }

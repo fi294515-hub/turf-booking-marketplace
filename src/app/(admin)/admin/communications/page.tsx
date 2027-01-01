@@ -1,26 +1,20 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { getAdminNavItems } from "@/components/features/admin/admin-nav";
 import { CommunicationsClient } from "@/components/features/admin/communications-client";
 import { PortalShell, PortalSkeleton } from "@/components/layout/portal-shell";
 import { Alert } from "@/components/ui/alert";
-import { ROLE_DASHBOARD_ROUTES } from "@/lib/config/constants";
 import { ConfigurationError } from "@/lib/errors";
 import { listCommunicationsForAdmin } from "@/services/admin-communications.service";
-import { getCurrentUserContext } from "@/services/auth-context.service";
+import { requireAdminPageSession } from "@/services/auth-context.service";
 
 export const metadata: Metadata = {
   title: "Admin — Promotions & Announcements",
 };
 
 async function AdminCommunicationsContent() {
-  const user = await getCurrentUserContext();
-
-  if (!user) redirect("/admin-login?next=/admin/communications");
-  if (user.status === "suspended") redirect("/suspended");
-  if (user.role !== "admin") redirect(ROLE_DASHBOARD_ROUTES[user.role]);
+  const { user } = await requireAdminPageSession("/admin/communications");
 
   let configMissing = false;
   let data: Awaited<ReturnType<typeof listCommunicationsForAdmin>> = {
