@@ -14,7 +14,10 @@ import type {
   UpdateOwnerCommissionRateInput,
 } from "@/lib/validators/commission";
 import { recordAuditLog } from "@/services/audit.service";
-import { requireRole } from "@/services/auth-context.service";
+import {
+  requireRecentAdminAuth,
+  requireRole,
+} from "@/services/auth-context.service";
 import { notifyUserExternally } from "@/services/notification.service";
 import type { CommissionEntryType, PaymentMethod } from "@/types/domain";
 
@@ -386,7 +389,7 @@ export async function getAdminCommissionDashboard(): Promise<{
 export async function updateOwnerCommissionRateByAdmin(
   input: UpdateOwnerCommissionRateInput,
 ) {
-  const admin = await requireRole(["admin"]);
+  const admin = await requireRecentAdminAuth();
   const adminClient = createSupabaseAdminClient();
 
   const { data: existing, error: fetchError } = await adminClient
@@ -485,7 +488,7 @@ export async function generateMonthlyStatementsByAdmin(
 export async function recordCommissionAdjustmentByAdmin(
   input: CommissionAdjustmentInput,
 ) {
-  const admin = await requireRole(["admin"]);
+  const admin = await requireRecentAdminAuth();
   const adminClient = createSupabaseAdminClient();
 
   const { data, error } = await adminClient.rpc(
@@ -557,7 +560,7 @@ export async function submitOwnerCommissionSettlement(
 export async function confirmCommissionSettlementByAdmin(
   input: AdminConfirmSettlementInput,
 ) {
-  const admin = await requireRole(["admin"]);
+  const admin = await requireRecentAdminAuth();
   const adminClient = createSupabaseAdminClient();
 
   const { data, error } = await adminClient.rpc(

@@ -14,6 +14,80 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_approval_requests: {
+        Row: {
+          action_type: string
+          approved_by: string | null
+          created_at: string
+          executed_at: string | null
+          expires_at: string
+          id: string
+          payload: NonNullable<Json>
+          reason: string
+          requested_by: string
+          review_notes: string | null
+          reviewed_at: string | null
+          status: string
+          target_user_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          action_type: string
+          approved_by?: string | null
+          created_at?: string
+          executed_at?: string | null
+          expires_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          reason: string
+          requested_by: string
+          review_notes?: string | null
+          reviewed_at?: string | null
+          status?: string
+          target_user_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          action_type?: string
+          approved_by?: string | null
+          created_at?: string
+          executed_at?: string | null
+          expires_at?: string
+          id?: string
+          payload?: NonNullable<Json>
+          reason?: string
+          requested_by?: string
+          review_notes?: string | null
+          reviewed_at?: string | null
+          status?: string
+          target_user_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_approval_requests_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_approval_requests_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "admin_approval_requests_target_user_id_fkey"
+            columns: ["target_user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       announcements: {
         Row: {
           body: string
@@ -1022,7 +1096,7 @@ export type Database = {
       }
       payment_verification_history: {
         Row: {
-          acted_by: string
+          acted_by: string | null
           action: string
           booking_id: string
           created_at: string
@@ -1034,7 +1108,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          acted_by: string
+          acted_by?: string | null
           action: string
           booking_id: string
           created_at?: string
@@ -1045,7 +1119,7 @@ export type Database = {
           to_status: Database["public"]["Enums"]["payment_status"]
         }
         Update: {
-          acted_by?: string
+          acted_by?: string | null
           action?: string
           booking_id?: string
           created_at?: string
@@ -1830,6 +1904,17 @@ export type Database = {
           review_id: string
         }[]
       }
+      engine_admin_recover_late_payment: {
+        Args: { p_admin_id: string; p_payment_id: string; p_reason: string }
+        Returns: {
+          booking_id: string
+          booking_status: Database["public"]["Enums"]["booking_status"]
+          commission_amount_bdt: number
+          commission_rate_snapshot: number
+          payment_id: string
+          payment_status: Database["public"]["Enums"]["payment_status"]
+        }[]
+      }
       engine_admin_resolve_dispute: {
         Args: {
           p_admin_id: string
@@ -1859,6 +1944,21 @@ export type Database = {
         Args: { p_owner_id?: string }
         Returns: Json
       }
+      engine_create_admin_approval_request: {
+        Args: {
+          p_action_type: string
+          p_actor_id: string
+          p_payload: Json
+          p_reason: string
+          p_target_user_id: string
+        }
+        Returns: {
+          auto_executed: boolean
+          request_id: string
+          status: string
+          target_email: string
+        }[]
+      }
       engine_create_booking_request: {
         Args: {
           p_customer_id: string
@@ -1885,6 +1985,21 @@ export type Database = {
           booking_reference: string
           cancellation_request_id: string
           status: Database["public"]["Enums"]["booking_status"]
+        }[]
+      }
+      engine_decide_admin_approval_request: {
+        Args: {
+          p_approver_id: string
+          p_decision: string
+          p_notes?: string
+          p_request_id: string
+        }
+        Returns: {
+          action_type: string
+          request_id: string
+          status: string
+          target_email: string
+          target_user_id: string
         }[]
       }
       engine_decide_cancellation: {

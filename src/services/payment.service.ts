@@ -18,7 +18,10 @@ import type {
   VerifyPaymentInput,
 } from "@/lib/validators/payment";
 import { recordAuditLog } from "@/services/audit.service";
-import { requireRole } from "@/services/auth-context.service";
+import {
+  requireRecentAdminAuth,
+  requireRole,
+} from "@/services/auth-context.service";
 import { runBookingExpirationSweep } from "@/services/booking.service";
 import { notifyUserExternally } from "@/services/notification.service";
 import type {
@@ -215,7 +218,13 @@ export async function verifyDirectCustomerPayment(input: VerifyPaymentInput) {
     p_notes: input.notes ?? undefined,
   });
 
-  if (error) throw mapPostgresError(error);
+  if (error) {
+    // If verification rejected an overdue payment before cron ran, immediately persist the expiration sweep
+    if (error.message?.toLowerCase().includes("expired before verification")) {
+      await runBookingExpirationSweep().catch(() => {});
+    }
+    throw mapPostgresError(error);
+  }
   const row = Array.isArray(data) ? data[0] : data;
   if (!row) throw new NotFoundError("Payment record not found.");
 
@@ -263,6 +272,41 @@ export async function verifyDirectCustomerPayment(input: VerifyPaymentInput) {
       row.commission_amount_bdt !== null
         ? Number(row.commission_amount_bdt)
         : null,
+  };
+}
+
+/**
+ * Authorized Admin-Only Late-Payment Recovery:
+ * Requires verified admin MFA + recent step-up auth (<= 15m) + written justification.
+ * Atomically verifies no other reservation or blocked period has claimed the slot.
+ */
+export async function recoverLatePaymentAsAdmin(params: {
+  paymentId: string;
+  reason: string;
+}) {
+  const admin = await requireRecentAdminAuth();
+  const adminClient = createSupabaseAdminClient();
+
+  const { data, error } = await adminClient.rpc(
+    "engine_admin_recover_late_payment",
+    {
+      p_admin_id: admin.id,
+      p_payment_id: params.paymentId,
+      p_reason: params.reason,
+    },
+  );
+
+  if (error) throw mapPostgresError(error);
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) throw new NotFoundError("Payment record not found.");
+
+  return {
+    paymentId: row.payment_id,
+    bookingId: row.booking_id,
+    bookingStatus: row.booking_status as BookingStatus,
+    paymentStatus: row.payment_status as PaymentStatus,
+    commissionRateSnapshot: Number(row.commission_rate_snapshot),
+    commissionAmountBdt: Number(row.commission_amount_bdt),
   };
 }
 

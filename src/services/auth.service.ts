@@ -19,7 +19,10 @@ import type {
   SuspendUserInput,
 } from "@/lib/validators/auth";
 import { recordAuditLog } from "@/services/audit.service";
-import { requireRole } from "@/services/auth-context.service";
+import {
+  getAdminSecurityState,
+  requireRecentAdminAuth,
+} from "@/services/auth-context.service";
 import { notifyUserExternally } from "@/services/notification.service";
 import type { UserRole } from "@/types/domain";
 
@@ -125,12 +128,20 @@ export async function signInWithPortalCheck(input: LoginInput) {
     );
   }
 
+  let redirectTo: string = ROLE_DASHBOARD_ROUTES[role];
+  if (role === "admin") {
+    const sec = await getAdminSecurityState();
+    if (sec.mfaRequired && sec.aal !== "aal2") {
+      redirectTo = "/admin/mfa";
+    }
+  }
+
   return {
     userId: profile.id,
     email: profile.email,
     fullName: profile.full_name,
     role,
-    redirectTo: ROLE_DASHBOARD_ROUTES[role],
+    redirectTo,
   };
 }
 
@@ -182,7 +193,7 @@ export async function completePasswordReset(newPassword: string): Promise<void> 
  * assigns role = 'owner' in public.users, creates owner_profiles, and logs an audit entry.
  */
 export async function inviteOwnerAccount(input: InviteOwnerInput) {
-  const admin = await requireRole(["admin"]);
+  const admin = await requireRecentAdminAuth();
   const adminClient = createSupabaseAdminClient();
   const env = getServerEnv();
 
@@ -266,7 +277,7 @@ export async function inviteOwnerAccount(input: InviteOwnerInput) {
  * so suspended users cannot refresh sessions or access restricted routes.
  */
 export async function setUserSuspensionStatus(input: SuspendUserInput) {
-  const admin = await requireRole(["admin"]);
+  const admin = await requireRecentAdminAuth();
 
   if (input.userId === admin.id) {
     throw new ValidationError("Administrators cannot suspend their own account.");

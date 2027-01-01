@@ -1,29 +1,23 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { getAdminNavItems } from "@/components/features/admin/admin-nav";
 import { OwnerManagementClient } from "@/components/features/admin/owner-management-client";
 import { PortalShell, PortalSkeleton } from "@/components/layout/portal-shell";
 import { Alert } from "@/components/ui/alert";
-import { ROLE_DASHBOARD_ROUTES } from "@/lib/config/constants";
 import { ConfigurationError } from "@/lib/errors";
 import {
   listOwnersForAdmin,
   type AdminOwnerListItem,
 } from "@/services/admin-owners.service";
-import { getCurrentUserContext } from "@/services/auth-context.service";
+import { requireAdminPageSession } from "@/services/auth-context.service";
 
 export const metadata: Metadata = {
   title: "Admin — Owners & Verification",
 };
 
 async function AdminOwnersContent() {
-  const user = await getCurrentUserContext();
-
-  if (!user) redirect("/admin-login?next=/admin/owners");
-  if (user.status === "suspended") redirect("/suspended");
-  if (user.role !== "admin") redirect(ROLE_DASHBOARD_ROUTES[user.role]);
+  const { user } = await requireAdminPageSession("/admin/owners");
 
   let owners: AdminOwnerListItem[] = [];
   let configMissing = false;

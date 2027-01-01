@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { getAdminNavItems } from "@/components/features/admin/admin-nav";
 import { PortalShell, PortalSkeleton } from "@/components/layout/portal-shell";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { ROLE_DASHBOARD_ROUTES } from "@/lib/config/constants";
 import { ConfigurationError } from "@/lib/errors";
 import { formatDhakaDateTime } from "@/lib/utils/datetime";
 import { listAuditLogsForAdmin } from "@/services/admin-overview.service";
-import { getCurrentUserContext } from "@/services/auth-context.service";
+import { requireAdminPageSession } from "@/services/auth-context.service";
 
 export const metadata: Metadata = {
   title: "Admin — Audit Logs",
@@ -22,6 +20,7 @@ const ENTITY_FILTERS = [
   { key: "turfs", label: "Turfs" },
   { key: "owner_profiles", label: "Owner Profiles" },
   { key: "users", label: "Users" },
+  { key: "admin_approval_requests", label: "Admin Approvals" },
   { key: "platform_settings", label: "Settings" },
 ] as const;
 
@@ -30,14 +29,10 @@ async function AuditLogsContent({
 }: {
   searchParams: Promise<{ entityType?: string; page?: string }>;
 }) {
-  const [params, user] = await Promise.all([
+  const [params, { user }] = await Promise.all([
     searchParams,
-    getCurrentUserContext(),
+    requireAdminPageSession("/admin/audit-logs"),
   ]);
-
-  if (!user) redirect("/admin-login?next=/admin/audit-logs");
-  if (user.status === "suspended") redirect("/suspended");
-  if (user.role !== "admin") redirect(ROLE_DASHBOARD_ROUTES[user.role]);
 
   const entityType = params.entityType ?? "all";
   const page = Math.max(1, Number(params.page) || 1);
