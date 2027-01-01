@@ -94,7 +94,7 @@ export function SubmitPaymentForm({
       {!open ? (
         <Button size="sm" onClick={() => setOpen(true)}>
           <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-          Submit Payment Details &amp; Proof
+          Submit Payment Details &amp; Evidence
         </Button>
       ) : (
         <form
@@ -116,8 +116,9 @@ export function SubmitPaymentForm({
 
           <p className="text-xs text-muted">
             Pay the turf owner directly, then enter your transaction details
-            below. Uploaded screenshots serve as supporting evidence; the owner
-            must verify receipt before confirmation.
+            below. Uploaded screenshots are supporting evidence only — never
+            proof that money was received. The turf owner must verify actual
+            receipt in their account statement before confirmation.
           </p>
 
           <div className="grid gap-3 sm:grid-cols-2">

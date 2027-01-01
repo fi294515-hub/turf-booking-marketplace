@@ -58,5 +58,16 @@ export const verifyPaymentSchema = z
     },
   );
 
+export const reconcilePaymentSchema = z.object({
+  paymentId: uuidSchema,
+  status: z.enum(["matched", "discrepancy", "waived"]),
+  notes: z
+    .string()
+    .trim()
+    .min(5, "Provide reconciliation notes of at least 5 characters")
+    .max(500),
+});
+
 export type SubmitPaymentInput = z.infer<typeof submitPaymentSchema>;
 export type VerifyPaymentInput = z.infer<typeof verifyPaymentSchema>;
+export type ReconcilePaymentInput = z.infer<typeof reconcilePaymentSchema>;

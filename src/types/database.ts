@@ -694,11 +694,19 @@ export type Database = {
           booking_id: string
           created_at: string
           customer_id: string
+          evidence_sha256: string | null
           evidence_storage_path: string | null
+          fraud_flags: NonNullable<Json>
+          fraud_risk_level: string
           id: string
+          normalized_tx_ref: string | null
           owner_id: string
           paid_at: string | null
           payment_method: Database["public"]["Enums"]["payment_method"]
+          reconciled_at: string | null
+          reconciled_by: string | null
+          reconciliation_notes: string | null
+          reconciliation_status: string
           rejection_reason: string | null
           status: Database["public"]["Enums"]["payment_status"]
           transaction_reference: string | null
@@ -712,11 +720,19 @@ export type Database = {
           booking_id: string
           created_at?: string
           customer_id: string
+          evidence_sha256?: string | null
           evidence_storage_path?: string | null
+          fraud_flags?: NonNullable<Json>
+          fraud_risk_level?: string
           id?: string
+          normalized_tx_ref?: never
           owner_id: string
           paid_at?: string | null
           payment_method: Database["public"]["Enums"]["payment_method"]
+          reconciled_at?: string | null
+          reconciled_by?: string | null
+          reconciliation_notes?: string | null
+          reconciliation_status?: string
           rejection_reason?: string | null
           status?: Database["public"]["Enums"]["payment_status"]
           transaction_reference?: string | null
@@ -729,11 +745,19 @@ export type Database = {
           booking_id?: string
           created_at?: string
           customer_id?: string
+          evidence_sha256?: string | null
           evidence_storage_path?: string | null
+          fraud_flags?: NonNullable<Json>
+          fraud_risk_level?: string
           id?: string
+          normalized_tx_ref?: never
           owner_id?: string
           paid_at?: string | null
           payment_method?: Database["public"]["Enums"]["payment_method"]
+          reconciled_at?: string | null
+          reconciled_by?: string | null
+          reconciliation_notes?: string | null
+          reconciliation_status?: string
           rejection_reason?: string | null
           status?: Database["public"]["Enums"]["payment_status"]
           transaction_reference?: string | null
@@ -759,6 +783,13 @@ export type Database = {
           {
             foreignKeyName: "customer_payments_owner_id_fkey"
             columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_payments_reconciled_by_fkey"
+            columns: ["reconciled_by"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["id"]
@@ -821,11 +852,13 @@ export type Database = {
           booking_id: string
           created_at: string
           description: string
+          evidence_storage_paths: string[]
           id: string
           internal_notes: string | null
           owner_response: string | null
           raised_by: string
           resolution: string | null
+          resolution_evidence_notes: string | null
           resolved_at: string | null
           resolved_by: string | null
           status: string
@@ -839,11 +872,13 @@ export type Database = {
           booking_id: string
           created_at?: string
           description: string
+          evidence_storage_paths?: string[]
           id?: string
           internal_notes?: string | null
           owner_response?: string | null
           raised_by: string
           resolution?: string | null
+          resolution_evidence_notes?: string | null
           resolved_at?: string | null
           resolved_by?: string | null
           status?: string
@@ -856,11 +891,13 @@ export type Database = {
           booking_id?: string
           created_at?: string
           description?: string
+          evidence_storage_paths?: string[]
           id?: string
           internal_notes?: string | null
           owner_response?: string | null
           raised_by?: string
           resolution?: string | null
+          resolution_evidence_notes?: string | null
           resolved_at?: string | null
           resolved_by?: string | null
           status?: string
@@ -1904,6 +1941,19 @@ export type Database = {
           review_id: string
         }[]
       }
+      engine_admin_reconcile_payment: {
+        Args: {
+          p_admin_id: string
+          p_notes: string
+          p_payment_id: string
+          p_reconciliation_status: string
+        }
+        Returns: {
+          payment_id: string
+          reconciled_at: string
+          reconciliation_status: string
+        }[]
+      }
       engine_admin_recover_late_payment: {
         Args: { p_admin_id: string; p_payment_id: string; p_reason: string }
         Returns: {
@@ -2175,6 +2225,7 @@ export type Database = {
           p_amount_bdt: number
           p_booking_id: string
           p_customer_id: string
+          p_evidence_sha256?: string
           p_evidence_storage_path?: string
           p_paid_at?: string
           p_payment_method: Database["public"]["Enums"]["payment_method"]
@@ -2183,6 +2234,8 @@ export type Database = {
         Returns: {
           booking_id: string
           booking_status: Database["public"]["Enums"]["booking_status"]
+          fraud_flags: Json
+          fraud_risk_level: string
           payment_id: string
           payment_status: Database["public"]["Enums"]["payment_status"]
         }[]

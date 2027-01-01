@@ -5,15 +5,30 @@ import { enforceDistributedRateLimit } from "@/lib/security/rate-limit";
 import { forgotPasswordSchema } from "@/lib/validators/auth";
 import { requestPasswordReset } from "@/services/auth.service";
 
+const ONE_HOUR_MS = 60 * 60_000;
+
 export async function POST(request: NextRequest) {
   try {
-    await enforceDistributedRateLimit(request, {
-      namespace: "auth:forgot-password",
-      limit: 5,
-      windowMs: 300_000,
-    });
     const body = await request.json();
     const parsed = forgotPasswordSchema.parse(body);
+
+    // 3 attempts / hour / account (+ CGNAT-safe shared-IP ceiling)
+    await Promise.all([
+      enforceDistributedRateLimit(request, {
+        namespace: "auth:forgot-password:account",
+        limit: 3,
+        windowMs: ONE_HOUR_MS,
+        subjectKey: parsed.email,
+        scope: "subject",
+      }),
+      enforceDistributedRateLimit(request, {
+        namespace: "auth:forgot-password:ip",
+        limit: 15,
+        windowMs: ONE_HOUR_MS,
+        scope: "ip",
+      }),
+    ]);
+
     await requestPasswordReset(parsed.email);
 
     return NextResponse.json(

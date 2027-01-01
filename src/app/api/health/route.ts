@@ -94,6 +94,7 @@ export async function GET(request: NextRequest) {
         emailProvider: integrations.emailProvider,
         smsProvider: integrations.smsProvider,
         schedulesSecured: integrations.schedulesSecured,
+        rateLimitStore: integrations.rateLimitStore,
       },
       ...(diagnostics.ready
         ? {}

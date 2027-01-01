@@ -33,12 +33,23 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    await enforceDistributedRateLimit(request, {
-      namespace: "bookings:create",
-      limit: 15,
-      windowMs: 60_000,
-    });
-    await requireRole(["customer"]);
+    const customer = await requireRole(["customer"]);
+    // 5 attempts / minute / user (+ CGNAT-safe IP ceiling)
+    await Promise.all([
+      enforceDistributedRateLimit(request, {
+        namespace: "bookings:create:user",
+        limit: 5,
+        windowMs: 60_000,
+        subjectKey: customer.id,
+        scope: "subject",
+      }),
+      enforceDistributedRateLimit(request, {
+        namespace: "bookings:create:ip",
+        limit: 20,
+        windowMs: 60_000,
+        scope: "ip",
+      }),
+    ]);
     const body = await request.json();
     const parsed = createBookingSchema.parse(body);
     const result = await createCustomerBookingRequest(parsed);
