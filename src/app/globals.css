@@ -146,3 +146,7 @@
   background: transparent;
   border: 0;
 }
+
+.turfbd-leaflet-dark .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(85%);
+}
