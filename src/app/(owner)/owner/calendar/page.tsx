@@ -4,6 +4,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import {
+  OwnerCalendarSlotBlocker,
+  OwnerCalendarUnblockButton,
+} from "@/components/features/owner/owner-calendar-slot-blocker";
 import { getOwnerNavItems } from "@/components/features/owner/owner-nav";
 import { PortalShell, PortalSkeleton } from "@/components/layout/portal-shell";
 import { Badge } from "@/components/ui/badge";
@@ -148,6 +152,13 @@ async function OwnerCalendarContent({
           </div>
         </form>
 
+        <OwnerCalendarSlotBlocker
+          turfs={calendar.turfs}
+          initialTurfId={params.turfId}
+          initialDate={fromDate}
+          blockedPeriods={calendar.blockedPeriods}
+        />
+
         <div className="grid gap-6 lg:grid-cols-2">
           <section className="rounded-xl border border-line bg-surface p-5 shadow-xs space-y-4">
             <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
@@ -230,7 +241,13 @@ async function OwnerCalendarContent({
                       <span className="font-semibold text-ink">
                         {bp.turfName}
                       </span>
-                      <Badge variant="warning">{bp.blockType}</Badge>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="warning">{bp.blockType}</Badge>
+                        <OwnerCalendarUnblockButton
+                          turfId={bp.turfId}
+                          periodId={bp.id}
+                        />
+                      </div>
                     </div>
                     <p className="text-muted">{bp.reason}</p>
                     <p className="text-muted">

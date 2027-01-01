@@ -171,7 +171,7 @@ export async function getOwnerBookingCalendar(params?: {
 }): Promise<{
   fromDate: string;
   toDate: string;
-  turfs: { id: string; name: string; area: string }[];
+  turfs: { id: string; slug: string; name: string; area: string }[];
   bookings: OwnerCalendarBooking[];
   blockedPeriods: OwnerCalendarBlock[];
 }> {
@@ -189,7 +189,7 @@ export async function getOwnerBookingCalendar(params?: {
 
   const { data: turfsData, error: turfsErr } = await supabase
     .from("turfs")
-    .select("id, name, area")
+    .select("id, slug, name, area")
     .eq("owner_id", owner.id)
     .order("name", { ascending: true });
 
