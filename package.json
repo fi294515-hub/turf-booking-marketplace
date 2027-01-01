@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "check:security": "node scripts/check-env-security.mjs"
+    "check:security": "node scripts/check-env-security.mjs",
+    "check:rls-rest": "node scripts/verify-rls-and-grants.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
