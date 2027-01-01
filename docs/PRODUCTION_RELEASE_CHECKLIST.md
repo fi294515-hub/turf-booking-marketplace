@@ -61,6 +61,6 @@ See [DATABASE_AND_RECOVERY.md](./DATABASE_AND_RECOVERY.md) for detailed retentio
 - [ ] Customer registration + email verification + login works end-to-end
 - [ ] Admin creates & verifies first turf owner; owner accepts invite and logs into `/owner`
 - [ ] Admin approves first turf listing; listing appears publicly on `/turfs` and map markers load
-- [ ] Customer submits booking request → owner accepts → customer uploads payment proof → owner verifies → booking becomes `confirmed` & commission accrues in `/admin/commissions`
+- [ ] Customer submits booking request → owner accepts → customer submits payment details & supporting evidence → owner verifies receipt in their account → booking becomes `confirmed` & commission accrues in `/admin/commissions`
 - [ ] `/admin/analytics` displays accurate Today's Dhaka Pulse (`Created Today` vs `Sessions Today` vs `Verified Payments Today`)
 - [ ] Run `node scripts/phase11-verify.mjs https://<production-domain>` post-deploy (verify zero `5xx` and all headers active)

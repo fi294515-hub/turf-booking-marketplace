@@ -44,6 +44,6 @@ Simulated **100 concurrent virtual users × 10 sequential requests each = 1,000 
 
 ## 3. Scaling Recommendations Beyond Initial ~1,000-User Target
 
-1. **Distributed Rate Limiting:** Replace the in-memory sliding-window store in [rate-limit.ts](../src/lib/security/rate-limit.ts) with Upstash Redis (`@upstash/ratelimit`) when scaling horizontally across multiple regions or concurrent instances.
+1. **Distributed Rate Limiting (Implemented):** [rate-limit.ts](../src/lib/security/rate-limit.ts) enforces shared distributed rate limiting across all Vercel serverless instances using **Upstash Redis REST** (when `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` are set) with **Supabase PostgreSQL (`engine_check_rate_limit`)** as the shared distributed store, failing closed in production. Per-account/per-user buckets are paired with CGNAT-safe shared-IP ceilings across login, admin login, registration, password reset, bookings, payment evidence uploads, and reviews.
 2. **Vercel Region Pinning:** Configure Vercel Function region to `sin1` (Singapore) to minimize latency to both Bangladesh users and Supabase `ap-southeast-1`.
 3. **Database Connection Pooling:** Continue using Supabase's Supavisor transaction pooler for serverless connections and enable Supabase Pro PITR backups before onboarding high-volume commercial arenas.

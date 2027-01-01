@@ -1,7 +1,9 @@
 import "server-only";
 
+import { createHash } from "node:crypto";
 import type { NextRequest } from "next/server";
 
+import { getServerEnv } from "@/lib/config/env.server";
 import { ConfigurationError, RateLimitError } from "@/lib/errors";
 import {
   assertSupabaseAdminConfigured,
@@ -40,6 +42,13 @@ function extractClientKey(request: NextRequest): string {
   return "local";
 }
 
+function hashIdentifier(value: string): string {
+  return createHash("sha256")
+    .update(value.trim().toLowerCase())
+    .digest("hex")
+    .slice(0, 24);
+}
+
 function pruneBuckets(now: number) {
   if (globalBuckets.size < MAX_TRACKED_KEYS) return;
   for (const [k, bucket] of globalBuckets.entries()) {
@@ -58,12 +67,38 @@ export interface RateLimitPolicy {
   namespace: string;
   /** Maximum requests allowed within windowMs */
   limit: number;
-  /** Sliding window length in milliseconds */
+  /** Sliding/window length in milliseconds */
   windowMs: number;
+  /**
+   * Optional account/user identifier (e.g. authenticated userId or email).
+   * Hashed before storage so PII is never persisted in rate-limit counters.
+   */
+  subjectKey?: string;
+  /**
+   * Controls bucket keying:
+   * - 'ip': keyed by client IP only
+   * - 'subject': keyed by subjectKey only (prevents mobile CGNAT lockouts across users)
+   * - 'ip+subject': keyed by both client IP and subjectKey
+   */
+  scope?: "ip" | "subject" | "ip+subject";
+}
+
+function buildBucketKey(request: NextRequest, policy: RateLimitPolicy): string {
+  const scope = policy.scope ?? (policy.subjectKey ? "subject" : "ip");
+  const clientIp = extractClientKey(request);
+
+  if (scope === "subject" && policy.subjectKey) {
+    return `rl:${policy.namespace}:sub:${hashIdentifier(policy.subjectKey)}`;
+  }
+  if (scope === "ip+subject" && policy.subjectKey) {
+    return `rl:${policy.namespace}:ip:${clientIp}:sub:${hashIdentifier(policy.subjectKey)}`;
+  }
+  return `rl:${policy.namespace}:ip:${clientIp}`;
 }
 
 /**
- * In-memory fast rate limit fallback (used when SUPABASE_SERVICE_ROLE_KEY is absent).
+ * Local development/test fallback limiter (never silently used in production when
+ * distributed storage is unconfigured).
  */
 export function enforceRateLimit(
   request: NextRequest,
@@ -72,8 +107,7 @@ export function enforceRateLimit(
   const now = Date.now();
   pruneBuckets(now);
 
-  const clientIp = extractClientKey(request);
-  const bucketKey = `${policy.namespace}:${clientIp}`;
+  const bucketKey = buildBucketKey(request, policy);
   const cutoff = now - policy.windowMs;
 
   const bucket = globalBuckets.get(bucketKey) ?? {
@@ -103,25 +137,88 @@ export function enforceRateLimit(
 }
 
 /**
- * Distributed PostgreSQL-backed rate limiter shared across all Vercel serverless
- * instances and cold starts (`public.engine_check_rate_limit`).
- * In production, fails closed with ConfigurationError if SUPABASE_SERVICE_ROLE_KEY
- * is missing rather than silently downgrading to per-isolate in-memory counters.
+ * Optional Upstash Redis REST backend (atomic INCR + PEXPIRE via pipeline).
+ * Used automatically when UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are configured.
+ */
+async function checkUpstashRedisLimit(
+  bucketKey: string,
+  limit: number,
+  windowSeconds: number,
+): Promise<{ allowed: boolean; remaining: number; retryAfterSeconds: number } | null> {
+  const env = getServerEnv();
+  if (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN) {
+    return null;
+  }
+
+  const windowSlot = Math.floor(Date.now() / 1000 / windowSeconds);
+  const redisKey = `${bucketKey}:w${windowSlot}`;
+
+  try {
+    const res = await fetch(
+      `${env.UPSTASH_REDIS_REST_URL.replace(/\/$/, "")}/pipeline`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${env.UPSTASH_REDIS_REST_TOKEN}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify([
+          ["INCR", redisKey],
+          ["EXPIRE", redisKey, windowSeconds, "NX"],
+          ["TTL", redisKey],
+        ]),
+        cache: "no-store",
+      },
+    );
+
+    if (!res.ok) return null;
+    const results = (await res.json()) as Array<{ result?: number }>;
+    const count = Number(results?.[0]?.result ?? 0);
+    const ttl = Math.max(1, Number(results?.[2]?.result ?? windowSeconds));
+
+    return {
+      allowed: count <= limit,
+      remaining: Math.max(0, limit - count),
+      retryAfterSeconds: ttl,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Distributed shared-store rate limiter across all Vercel serverless instances:
+ * 1. Primary: Upstash Redis REST (when UPSTASH_REDIS_REST_URL/TOKEN are set)
+ * 2. Shared Postgres fallback: `public.engine_check_rate_limit` (`private.rate_limit_counters`)
+ * Fails closed in production if neither distributed backend is configured.
  */
 export async function enforceDistributedRateLimit(
   request: NextRequest,
   policy: RateLimitPolicy,
 ): Promise<{ remaining: number; limit: number }> {
+  const bucketKey = buildBucketKey(request, policy);
+  const windowSeconds = Math.max(1, Math.ceil(policy.windowMs / 1000));
+
+  // 1. Prefer Upstash Redis REST if configured
+  const redisResult = await checkUpstashRedisLimit(
+    bucketKey,
+    policy.limit,
+    windowSeconds,
+  );
+  if (redisResult) {
+    if (!redisResult.allowed) {
+      throw new RateLimitError(redisResult.retryAfterSeconds);
+    }
+    return { remaining: redisResult.remaining, limit: policy.limit };
+  }
+
+  // 2. Shared PostgreSQL distributed store (works across all Vercel isolates)
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
     if (process.env.NODE_ENV === "production") {
       assertSupabaseAdminConfigured();
     }
     return enforceRateLimit(request, policy);
   }
-
-  const clientIp = extractClientKey(request);
-  const bucketKey = `${policy.namespace}:${clientIp}`;
-  const windowSeconds = Math.max(1, Math.ceil(policy.windowMs / 1000));
 
   try {
     const adminClient = createSupabaseAdminClient();

@@ -8,12 +8,23 @@ import { submitDirectCustomerPayment } from "@/services/payment.service";
 
 export async function POST(request: NextRequest) {
   try {
-    await enforceDistributedRateLimit(request, {
-      namespace: "payments:submit",
-      limit: 15,
-      windowMs: 60_000,
-    });
-    await requireRole(["customer"]);
+    const customer = await requireRole(["customer"]);
+    // 5 payment evidence submissions / 10 minutes / user (+ CGNAT-safe IP ceiling)
+    await Promise.all([
+      enforceDistributedRateLimit(request, {
+        namespace: "payments:submit:user",
+        limit: 5,
+        windowMs: 10 * 60_000,
+        subjectKey: customer.id,
+        scope: "subject",
+      }),
+      enforceDistributedRateLimit(request, {
+        namespace: "payments:submit:ip",
+        limit: 20,
+        windowMs: 10 * 60_000,
+        scope: "ip",
+      }),
+    ]);
     const contentType = request.headers.get("content-type") ?? "";
     let rawPayload: Record<string, unknown>;
     let evidenceFile: File | null = null;

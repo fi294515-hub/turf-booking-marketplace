@@ -1,6 +1,6 @@
 import "server-only";
 
-import { randomUUID } from "crypto";
+import { createHash, randomUUID } from "crypto";
 
 import {
   ForbiddenError,
@@ -14,6 +14,7 @@ import {
   MAX_TURF_IMAGE_BYTES,
 } from "@/lib/validators/owner";
 import type {
+  ReconcilePaymentInput,
   SubmitPaymentInput,
   VerifyPaymentInput,
 } from "@/lib/validators/payment";
@@ -39,6 +40,13 @@ export interface PaymentHistoryEntry {
   createdAt: string;
 }
 
+export interface PaymentFraudFlag {
+  code: string;
+  severity: "medium" | "high" | string;
+  message: string;
+  matched_payment_ids?: string[];
+}
+
 export interface PaymentRecordItem {
   id: string;
   bookingId: string;
@@ -57,6 +65,11 @@ export interface PaymentRecordItem {
   status: PaymentStatus;
   rejectionReason: string | null;
   verifiedAt: string | null;
+  fraudRiskLevel: "none" | "medium" | "high";
+  fraudFlags: PaymentFraudFlag[];
+  reconciliationStatus: "pending" | "matched" | "discrepancy" | "waived";
+  reconciledAt: string | null;
+  reconciliationNotes: string | null;
   createdAt: string;
   verificationHistory: PaymentHistoryEntry[];
 }
@@ -98,6 +111,7 @@ export async function submitDirectCustomerPayment(params: {
   await runBookingExpirationSweep().catch(() => {});
 
   let evidencePath: string | null = null;
+  let evidenceSha256: string | null = null;
 
   if (params.evidenceFile && params.evidenceFile.size > 0) {
     if (!ALLOWED_TURF_IMAGE_MIME_TYPES.has(params.evidenceFile.type)) {
@@ -116,6 +130,8 @@ export async function submitDirectCustomerPayment(params: {
         "Uploaded file does not match a valid JPEG, PNG, or WebP image.",
       );
     }
+
+    evidenceSha256 = createHash("sha256").update(buffer).digest("hex");
 
     // Verify booking ownership before storing private evidence file
     const { data: bk, error: bkErr } = await adminClient
@@ -164,6 +180,7 @@ export async function submitDirectCustomerPayment(params: {
       p_transaction_reference: params.input.transactionReference ?? undefined,
       p_paid_at: params.input.paidAt ?? undefined,
       p_evidence_storage_path: evidencePath ?? undefined,
+      p_evidence_sha256: evidenceSha256 ?? undefined,
     },
   );
 
@@ -311,6 +328,34 @@ export async function recoverLatePaymentAsAdmin(params: {
 }
 
 /**
+ * Manual Financial Reconciliation (Admin-only, requires MFA + recent step-up auth).
+ */
+export async function reconcilePaymentAsAdmin(input: ReconcilePaymentInput) {
+  const admin = await requireRecentAdminAuth();
+  const adminClient = createSupabaseAdminClient();
+
+  const { data, error } = await adminClient.rpc(
+    "engine_admin_reconcile_payment",
+    {
+      p_admin_id: admin.id,
+      p_payment_id: input.paymentId,
+      p_reconciliation_status: input.status,
+      p_notes: input.notes,
+    },
+  );
+
+  if (error) throw mapPostgresError(error);
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) throw new NotFoundError("Payment record not found.");
+
+  return {
+    paymentId: row.payment_id,
+    reconciliationStatus: row.reconciliation_status,
+    reconciledAt: row.reconciled_at,
+  };
+}
+
+/**
  * Generates a 5-minute signed URL for private payment evidence strictly for
  * the payment's customer, owner, or an administrator.
  */
@@ -371,6 +416,11 @@ interface RawPaymentRow {
   status: PaymentStatus;
   rejection_reason: string | null;
   verified_at: string | null;
+  fraud_risk_level: "none" | "medium" | "high" | null;
+  fraud_flags: PaymentFraudFlag[] | null;
+  reconciliation_status: "pending" | "matched" | "discrepancy" | "waived" | null;
+  reconciled_at: string | null;
+  reconciliation_notes: string | null;
   created_at: string;
   booking: {
     booking_reference: string;
@@ -407,6 +457,11 @@ function mapPaymentRow(row: RawPaymentRow): PaymentRecordItem {
     status: row.status,
     rejectionReason: row.rejection_reason,
     verifiedAt: row.verified_at,
+    fraudRiskLevel: row.fraud_risk_level ?? "none",
+    fraudFlags: Array.isArray(row.fraud_flags) ? row.fraud_flags : [],
+    reconciliationStatus: row.reconciliation_status ?? "pending",
+    reconciledAt: row.reconciled_at ?? null,
+    reconciliationNotes: row.reconciliation_notes ?? null,
     createdAt: row.created_at,
     verificationHistory: [...(row.payment_verification_history ?? [])]
       .sort((a, b) => b.created_at.localeCompare(a.created_at))
@@ -434,6 +489,11 @@ const PAYMENT_DETAIL_SELECT = `
   status,
   rejection_reason,
   verified_at,
+  fraud_risk_level,
+  fraud_flags,
+  reconciliation_status,
+  reconciled_at,
+  reconciliation_notes,
   created_at,
   booking:bookings!customer_payments_booking_id_fkey (
     booking_reference,

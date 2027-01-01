@@ -73,7 +73,7 @@ export function OwnerNotificationsClient({
           </p>
           <p className="mt-1 text-xs text-muted">
             You will receive alerts here whenever customers submit booking
-            requests or payment proofs.
+            requests or payment evidence submissions.
           </p>
         </div>
       ) : (

@@ -22,6 +22,8 @@ const serverEnvSchema = z.object({
   SMS_SENDER_ID: z.string().min(1).optional(),
   SCHEDULE_SECRET: z.string().min(16).optional(),
   CRON_SECRET: z.string().min(16).optional(),
+  UPSTASH_REDIS_REST_URL: z.string().url().optional(),
+  UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -68,6 +70,10 @@ export function getServerEnv(): ServerEnv {
     SMS_SENDER_ID: parseOptional(process.env.SMS_SENDER_ID),
     SCHEDULE_SECRET: parseOptional(process.env.SCHEDULE_SECRET),
     CRON_SECRET: parseOptional(process.env.CRON_SECRET),
+    UPSTASH_REDIS_REST_URL: parseOptional(process.env.UPSTASH_REDIS_REST_URL),
+    UPSTASH_REDIS_REST_TOKEN: parseOptional(
+      process.env.UPSTASH_REDIS_REST_TOKEN,
+    ),
   });
 }
 
@@ -195,6 +201,12 @@ export function getServerIntegrationStatus() {
     emailProvider: env.EMAIL_PROVIDER,
     smsProvider: env.SMS_PROVIDER,
     schedulesSecured: Boolean(env.SCHEDULE_SECRET || env.CRON_SECRET),
+    rateLimitStore:
+      env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN
+        ? ("upstash_redis" as const)
+        : env.NEXT_PUBLIC_SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY
+          ? ("supabase_postgres" as const)
+          : ("unconfigured" as const),
     missingRequired: diagnostics.missingRequired,
     misconfigurations: diagnostics.misconfigurations,
   } as const;

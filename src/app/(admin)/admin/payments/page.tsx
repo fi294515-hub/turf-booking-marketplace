@@ -2,18 +2,14 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { getAdminNavItems } from "@/components/features/admin/admin-nav";
-import { EvidenceLinkButton } from "@/components/features/payments/evidence-link-button";
+import { AdminPaymentsReconciliationClient } from "@/components/features/payments/admin-payments-reconciliation-client";
 import { PortalShell, PortalSkeleton } from "@/components/layout/portal-shell";
 import { Alert } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
-import { PAYMENT_STATUS_LABELS } from "@/lib/config/constants";
 import { ConfigurationError } from "@/lib/errors";
 import {
   formatBdtFromPaisa,
   parseNumericStringToPaisa,
 } from "@/lib/utils/currency";
-import { formatDhakaDateTime } from "@/lib/utils/datetime";
-import { PAYMENT_METHOD_LABELS } from "@/lib/validators/payment";
 import { requireAdminPageSession } from "@/services/auth-context.service";
 import {
   listScopedPayments,
@@ -21,7 +17,7 @@ import {
 } from "@/services/payment.service";
 
 export const metadata: Metadata = {
-  title: "Admin — Payment Monitoring",
+  title: "Admin — Payment Monitoring & Reconciliation",
 };
 
 async function AdminPaymentsContent() {
@@ -45,6 +41,8 @@ async function AdminPaymentsContent() {
   let pendingPaisa = 0;
   let verifiedCount = 0;
   let pendingCount = 0;
+  let flaggedCount = 0;
+  let discrepancyCount = 0;
 
   for (const p of payments) {
     const paisa = parseNumericStringToPaisa(p.amountBdt.toFixed(2));
@@ -59,6 +57,8 @@ async function AdminPaymentsContent() {
       pendingPaisa += paisa;
       pendingCount += 1;
     }
+    if (p.fraudRiskLevel !== "none") flaggedCount += 1;
+    if (p.reconciliationStatus === "discrepancy") discrepancyCount += 1;
   }
 
   return (
@@ -71,114 +71,70 @@ async function AdminPaymentsContent() {
       <div className="space-y-6">
         <div>
           <h1 className="text-xl font-bold text-ink">
-            Payment Verification Monitoring
+            Payment Verification, Fraud Alerts &amp; Reconciliation
           </h1>
           <p className="text-sm text-muted">
-            Audit direct customer-to-owner payment records and verification
-            history. Unverified submissions are strictly separated from verified
-            totals.
+            Audit direct customer-to-owner payment records, duplicate TrxID /
+            reused screenshot flags, and manual financial reconciliation.
+            Screenshots are supporting evidence only — never proof of funds.
           </p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-lime/35 bg-surface p-4 shadow-xs">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-              Verified Direct Payments
-            </p>
-            <p className="mt-1.5 text-2xl font-bold text-lime">
-              {formatBdtFromPaisa(verifiedPaisa)}
-            </p>
-            <p className="text-xs text-muted">{verifiedCount} verified</p>
-          </div>
-          <div className="rounded-xl border border-amber-400/35 bg-surface p-4 shadow-xs">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-              Pending / Unverified
-            </p>
-            <p className="mt-1.5 text-2xl font-bold text-amber-200">
-              {formatBdtFromPaisa(pendingPaisa)}
-            </p>
-            <p className="text-xs text-muted">
-              {pendingCount} awaiting owner verification
-            </p>
-          </div>
-        </div>
-
         {configMissing ? (
-          <Alert variant="warning" title="Service-Role Key Required">
-            Configure <code>SUPABASE_SERVICE_ROLE_KEY</code> to monitor
-            platform-wide payment verification records.
+          <Alert variant="error" title="Service Unavailable — Configuration Error">
+            Required server database credentials (<code>SUPABASE_SERVICE_ROLE_KEY</code>) are
+            missing. Payment monitoring and reconciliation are disabled until
+            configured.
           </Alert>
-        ) : payments.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-control bg-paper p-10 text-center text-sm text-muted">
-            No customer payment records submitted yet.
-          </div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-xs">
-            <table className="min-w-full divide-y divide-line text-left text-xs">
-              <thead className="bg-paper font-semibold uppercase tracking-wide text-muted">
-                <tr>
-                  <th className="px-4 py-3">Booking / Turf</th>
-                  <th className="px-4 py-3">Parties</th>
-                  <th className="px-4 py-3">Method &amp; Ref</th>
-                  <th className="px-4 py-3">Amount</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Evidence</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line/70">
-                {payments.map((p) => (
-                  <tr key={p.id} className="hover:bg-paper/75">
-                    <td className="px-4 py-3">
-                      <p className="font-mono font-bold text-ink">
-                        {p.bookingReference}
-                      </p>
-                      <p className="text-muted">{p.turfName}</p>
-                    </td>
-                    <td className="px-4 py-3 text-muted">
-                      <p>Customer: {p.customerName}</p>
-                      <p className="text-muted">Owner: {p.ownerName}</p>
-                    </td>
-                    <td className="px-4 py-3">
-                      <p className="font-medium text-ink">
-                        {PAYMENT_METHOD_LABELS[p.paymentMethod]}
-                      </p>
-                      <p className="font-mono text-muted">
-                        {p.transactionReference ?? "—"}
-                      </p>
-                    </td>
-                    <td className="px-4 py-3 font-bold text-ink">
-                      {formatBdtFromPaisa(
-                        parseNumericStringToPaisa(p.amountBdt.toFixed(2)),
-                      )}
-                      <span className="block text-[10px] font-normal text-muted">
-                        {formatDhakaDateTime(p.createdAt)}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge
-                        variant={
-                          p.status === "verified" || p.status === "cash_received"
-                            ? "success"
-                            : p.status === "rejected"
-                              ? "danger"
-                              : "warning"
-                        }
-                      >
-                        {PAYMENT_STATUS_LABELS[p.status]}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      {p.hasEvidence ? (
-                        <EvidenceLinkButton paymentId={p.id} />
-                      ) : (
-                        <span className="text-control">None</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-xl border border-lime/35 bg-surface p-4 shadow-xs">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                  Verified Direct Payments
+                </p>
+                <p className="mt-1.5 text-2xl font-bold text-lime">
+                  {formatBdtFromPaisa(verifiedPaisa)}
+                </p>
+                <p className="text-xs text-muted">{verifiedCount} verified</p>
+              </div>
+              <div className="rounded-xl border border-amber-400/35 bg-surface p-4 shadow-xs">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                  Pending / Unverified
+                </p>
+                <p className="mt-1.5 text-2xl font-bold text-amber-200">
+                  {formatBdtFromPaisa(pendingPaisa)}
+                </p>
+                <p className="text-xs text-muted">
+                  {pendingCount} awaiting owner verification
+                </p>
+              </div>
+              <div className="rounded-xl border border-rose-500/40 bg-surface p-4 shadow-xs">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                  Fraud Flags Detected
+                </p>
+                <p className="mt-1.5 text-2xl font-bold text-rose-300">
+                  {flaggedCount}
+                </p>
+                <p className="text-xs text-muted">
+                  Duplicate TrxID / reused image / anomalies
+                </p>
+              </div>
+              <div className="rounded-xl border border-line bg-surface p-4 shadow-xs">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                  Reconciliation Discrepancies
+                </p>
+                <p className="mt-1.5 text-2xl font-bold text-ink">
+                  {discrepancyCount}
+                </p>
+                <p className="text-xs text-muted">
+                  Flagged during manual admin reconciliation
+                </p>
+              </div>
+            </div>
+
+            <AdminPaymentsReconciliationClient payments={payments} />
+          </>
         )}
       </div>
     </PortalShell>
