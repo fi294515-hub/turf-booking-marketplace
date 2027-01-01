@@ -34,7 +34,12 @@ export function OwnerDisputesClient({
   } | null>(null);
 
   async function handleRespond(disputeId: string) {
-    const ownerResponse = (responses[disputeId] ?? "").trim();
+    const existing = disputes.find((item) => item.id === disputeId);
+    const ownerResponse = (
+      responses[disputeId] ??
+      existing?.ownerResponse ??
+      ""
+    ).trim();
     if (ownerResponse.length < 10) {
       setFeedback({
         type: "error",

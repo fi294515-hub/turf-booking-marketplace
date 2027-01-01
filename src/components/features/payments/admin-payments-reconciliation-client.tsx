@@ -1,6 +1,12 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, Scale, ShieldAlert } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  RotateCcw,
+  Scale,
+  ShieldAlert,
+} from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -38,6 +44,8 @@ export function AdminPaymentsReconciliationClient({
     "matched" | "discrepancy" | "waived"
   >("matched");
   const [recNotes, setRecNotes] = useState("");
+  const [recoveringId, setRecoveringId] = useState<string | null>(null);
+  const [recoverReason, setRecoverReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
@@ -99,6 +107,52 @@ export function AdminPaymentsReconciliationClient({
       setFeedback({
         type: "error",
         text: "Network error while saving reconciliation.",
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleRecoverLatePayment(paymentId: string) {
+    if (recoverReason.trim().length < 10) {
+      setFeedback({
+        type: "error",
+        text: "Provide a detailed late-payment recovery reason (min 10 characters).",
+      });
+      return;
+    }
+    setBusy(true);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/admin/bookings/recover-payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          paymentId,
+          reason: recoverReason.trim(),
+        }),
+      });
+      const payload = await res.json();
+      if (!res.ok) {
+        setFeedback({
+          type: "error",
+          text:
+            payload?.error?.message ??
+            "Unable to recover late payment. Verify MFA and that the slot has not been re-booked.",
+        });
+        return;
+      }
+      setRecoveringId(null);
+      setRecoverReason("");
+      setFeedback({
+        type: "success",
+        text: "Late payment recovered and booking confirmed atomically (audit logged).",
+      });
+      router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Network error while recovering late payment.",
       });
     } finally {
       setBusy(false);
@@ -228,11 +282,28 @@ export function AdminPaymentsReconciliationClient({
                     {p.hasEvidence ? (
                       <EvidenceLinkButton paymentId={p.id} />
                     ) : null}
+                    {p.bookingStatus === "expired" &&
+                    p.status !== "verified" &&
+                    p.status !== "cash_received" ? (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        onClick={() => {
+                          setRecoveringId(recoveringId === p.id ? null : p.id);
+                          setEditingId(null);
+                          setRecoverReason("");
+                        }}
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        Recover Late Payment
+                      </Button>
+                    ) : null}
                     <Button
                       size="sm"
                       variant="secondary"
                       onClick={() => {
                         setEditingId(isEditing ? null : p.id);
+                        setRecoveringId(null);
                         setRecStatus(
                           p.reconciliationStatus === "discrepancy"
                             ? "discrepancy"
@@ -258,6 +329,25 @@ export function AdminPaymentsReconciliationClient({
                         <li key={`${f.code}-${idx}`}>{f.message}</li>
                       ))}
                     </ul>
+                  </div>
+                ) : null}
+
+                {recoveringId === p.id ? (
+                  <div className="flex flex-wrap items-center gap-2 border-t border-amber-400/35 pt-3">
+                    <input
+                      type="text"
+                      placeholder="Late-payment recovery justification (min 10 chars; requires MFA + unbooked slot)..."
+                      value={recoverReason}
+                      onChange={(e) => setRecoverReason(e.target.value)}
+                      className="min-h-9 flex-1 rounded-lg border border-control bg-paper px-3 text-xs text-ink placeholder:text-control"
+                    />
+                    <Button
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => void handleRecoverLatePayment(p.id)}
+                    >
+                      Confirm Recovery
+                    </Button>
                   </div>
                 ) : null}
 

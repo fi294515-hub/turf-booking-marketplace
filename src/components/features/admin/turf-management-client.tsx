@@ -201,6 +201,11 @@ export function TurfManagementClient({
         text: `"${turf.name}" updated to ${TURF_APPROVAL_LABELS[payload.data.approvalStatus as TurfApprovalStatus]}.`,
       });
       router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Network error while updating turf approval status.",
+      });
     } finally {
       setBusyId(null);
     }
@@ -228,6 +233,11 @@ export function TurfManagementClient({
         text: `"${turf.name}" ${payload.data.isFeatured ? "marked as featured" : "removed from featured"}.`,
       });
       router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Network error while updating featured status.",
+      });
     } finally {
       setBusyId(null);
     }
@@ -282,6 +292,11 @@ export function TurfManagementClient({
         text: `Reassigned "${turf.name}" to ${chosen.businessName}.`,
       });
       router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Network error while reassigning turf owner.",
+      });
     } finally {
       setBusyId(null);
     }

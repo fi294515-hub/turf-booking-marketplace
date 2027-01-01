@@ -71,6 +71,9 @@ export function TurfAvailabilityPreview({
 
   const fetchSlots = useCallback(
     async (date: string) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        return;
+      }
       setLoading(true);
       setError(null);
       setSelectedSlotIso(null);
@@ -98,6 +101,9 @@ export function TurfAvailabilityPreview({
 
   function handleDateChange(nextDate: string) {
     setSelectedDate(nextDate);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(nextDate)) {
+      return;
+    }
     void fetchSlots(nextDate);
   }
 

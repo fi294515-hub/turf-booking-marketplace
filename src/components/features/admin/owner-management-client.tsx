@@ -56,6 +56,7 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
   );
   const [editBusinessName, setEditBusinessName] = useState("");
   const [editBusinessPhone, setEditBusinessPhone] = useState("");
+  const [editBusinessAddress, setEditBusinessAddress] = useState("");
   const [editCity, setEditCity] = useState("Dhaka");
   const [editTradeLicense, setEditTradeLicense] = useState("");
   const [editNid, setEditNid] = useState("");
@@ -65,9 +66,10 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
   const [editCommission, setEditCommission] = useState("");
   const [editEffDate, setEditEffDate] = useState("");
 
-  // KYC / KYB Verification Checklist panel state
-  const [verifyingOwner, setVerifyingOwner] =
-    useState<AdminOwnerListItem | null>(null);
+  // KYC / KYB Verification Checklist panel state (derived from live owners prop so uploaded docs refresh immediately)
+  const [verifyingOwnerId, setVerifyingOwnerId] = useState<string | null>(null);
+  const verifyingOwner =
+    owners.find((o) => o.userId === verifyingOwnerId) ?? null;
   const [kycNid, setKycNid] = useState(false);
   const [kycPhone, setKycPhone] = useState(false);
   const [kycBusinessDoc, setKycBusinessDoc] = useState(false);
@@ -83,7 +85,7 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
   const [uploadingDoc, setUploadingDoc] = useState(false);
 
   function startKycReview(owner: AdminOwnerListItem) {
-    setVerifyingOwner(owner);
+    setVerifyingOwnerId(owner.userId);
     setEditingOwner(null);
     setKycNid(owner.nidVerified);
     setKycPhone(owner.phoneVerified);
@@ -98,9 +100,10 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
 
   function startEdit(owner: AdminOwnerListItem) {
     setEditingOwner(owner);
-    setVerifyingOwner(null);
+    setVerifyingOwnerId(null);
     setEditBusinessName(owner.businessName);
     setEditBusinessPhone(owner.businessPhone);
+    setEditBusinessAddress(owner.businessAddress ?? "");
     setEditCity(owner.city);
     setEditTradeLicense(owner.tradeLicenseNumber ?? "");
     setEditNid(owner.nidMasked ?? "");
@@ -202,8 +205,13 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
         type: "success",
         text: `Owner KYC/KYB verification marked as ${decision}.`,
       });
-      setVerifyingOwner(null);
+      setVerifyingOwnerId(null);
       router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Network error while saving KYC verification decision.",
+      });
     } finally {
       setBusyId(null);
     }
@@ -299,6 +307,11 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
         text: `Owner account ${owner.email} is now ${payload.data.status}.`,
       });
       router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Network error while updating account status.",
+      });
     } finally {
       setBusyId(null);
     }
@@ -318,6 +331,7 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
           ownerId: editingOwner.userId,
           businessName: editBusinessName,
           businessPhone: editBusinessPhone,
+          businessAddress: editBusinessAddress.trim() || null,
           city: editCity,
           tradeLicenseNumber: editTradeLicense || null,
           nidNumber: editNid || null,
@@ -342,6 +356,11 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
       });
       setEditingOwner(null);
       router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Network error while updating owner profile.",
+      });
     } finally {
       setBusyId(null);
     }
@@ -450,7 +469,7 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setVerifyingOwner(null)}
+              onClick={() => setVerifyingOwnerId(null)}
             >
               Close
             </Button>
@@ -711,6 +730,13 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
               required
               value={editBusinessPhone}
               onChange={(e) => setEditBusinessPhone(e.target.value)}
+            />
+            <Input
+              name="editBusinessAddress"
+              label="Business / office address"
+              placeholder="Road, Block, Area"
+              value={editBusinessAddress}
+              onChange={(e) => setEditBusinessAddress(e.target.value)}
             />
             <Input
               name="editCity"

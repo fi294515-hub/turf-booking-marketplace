@@ -68,6 +68,11 @@ export function CommunicationsClient({
       setAnnBody("");
       setFeedback({ type: "success", text: "Announcement published." });
       router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Network error while publishing announcement.",
+      });
     } finally {
       setBusy(false);
     }
@@ -83,10 +88,19 @@ export function CommunicationsClient({
         body: JSON.stringify({ id: item.id, isActive: !item.isActive }),
       });
       if (!res.ok) {
-        setFeedback({ type: "error", text: "Failed to toggle announcement." });
+        const payload = await res.json().catch(() => null);
+        setFeedback({
+          type: "error",
+          text: payload?.error?.message ?? "Failed to toggle announcement.",
+        });
         return;
       }
       router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Network error while toggling announcement.",
+      });
     } finally {
       setBusy(false);
     }
@@ -125,6 +139,11 @@ export function CommunicationsClient({
         text: `Promotion ${payload.data.code} created.`,
       });
       router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Network error while creating promotion.",
+      });
     } finally {
       setBusy(false);
     }
@@ -140,10 +159,19 @@ export function CommunicationsClient({
         body: JSON.stringify({ id: item.id, isActive: !item.isActive }),
       });
       if (!res.ok) {
-        setFeedback({ type: "error", text: "Failed to toggle promotion." });
+        const payload = await res.json().catch(() => null);
+        setFeedback({
+          type: "error",
+          text: payload?.error?.message ?? "Failed to toggle promotion.",
+        });
         return;
       }
       router.refresh();
+    } catch {
+      setFeedback({
+        type: "error",
+        text: "Network error while toggling promotion.",
+      });
     } finally {
       setBusy(false);
     }

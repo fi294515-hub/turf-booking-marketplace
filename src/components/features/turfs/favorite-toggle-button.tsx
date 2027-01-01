@@ -1,7 +1,7 @@
 "use client";
 
 import { Heart, Loader2 } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { cn } from "@/lib/utils/cn";
@@ -22,12 +22,15 @@ export function FavoriteToggleButton({
   showLabel = false,
 }: FavoriteToggleButtonProps) {
   const router = useRouter();
+  const pathname = usePathname();
   const [saved, setSaved] = useState(initialSaved);
   const [busy, setBusy] = useState(false);
 
   async function handleToggle() {
     if (!isAuthenticatedCustomer) {
-      router.push("/login?next=/turfs");
+      const nextTarget =
+        pathname && pathname.startsWith("/") ? pathname : "/turfs";
+      router.push(`/login?next=${encodeURIComponent(nextTarget)}`);
       return;
     }
 

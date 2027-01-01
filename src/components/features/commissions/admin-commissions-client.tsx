@@ -178,11 +178,17 @@ export function AdminCommissionsClient({
     setBannerSuccess(null);
 
     try {
+      const parsedCommission = Number(globalCommission);
+      const commissionChanged =
+        parsedCommission !== policies.defaultCommissionPercent;
+
       const response = await fetch("/api/admin/settings", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          defaultCommissionPercent: Number(globalCommission),
+          ...(commissionChanged
+            ? { defaultCommissionPercent: parsedCommission }
+            : {}),
           ownerResponseDeadlineMinutes: Number(ownerDeadline),
           customerPaymentDeadlineMinutes: Number(customerDeadline),
           cashAtVenueEnabled: cashEnabled,
@@ -197,15 +203,25 @@ export function AdminCommissionsClient({
         }),
       });
       const payload = (await response.json()) as {
+        data?: {
+          updated?: boolean;
+          pendingCommissionApprovalId?: string | null;
+        };
         error?: { message?: string };
       };
       if (!response.ok) {
         setBannerError(payload.error?.message ?? "Failed to update settings.");
         return;
       }
-      setBannerSuccess(
-        "Platform commission and deadline policies updated. Historical bookings retain their snapshotted rates.",
-      );
+      if (payload.data?.pendingCommissionApprovalId) {
+        setBannerSuccess(
+          "Other deadline/accounting settings updated. The global commission percentage change requires second-admin approval in /admin/security before taking effect.",
+        );
+      } else {
+        setBannerSuccess(
+          "Platform commission and deadline policies updated. Historical bookings retain their snapshotted rates.",
+        );
+      }
       setPolicyReason("");
       router.refresh();
     } catch {
@@ -752,10 +768,10 @@ export function AdminCommissionsClient({
 
             <Input
               id="global-policy-reason"
-              label="Audit Reason"
+              label="Audit Reason (min 10 characters)"
               type="text"
               required
-              minLength={5}
+              minLength={10}
               placeholder="e.g. Updated Q2 marketplace commission policy"
               value={policyReason}
               onChange={(e) => setPolicyReason(e.target.value)}

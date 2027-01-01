@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { formatDhakaDateTime } from "@/lib/utils/datetime";
@@ -19,18 +20,27 @@ export function OwnerNotificationsClient({
 }: OwnerNotificationsClientProps) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   async function markRead(notificationId?: string) {
     setBusy(true);
+    setError(null);
     try {
-      await fetch("/api/owner/notifications", {
+      const res = await fetch("/api/owner/notifications", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(notificationId ? { notificationId } : {}),
       });
+      if (!res.ok) {
+        const payload = await res.json().catch(() => null);
+        setError(payload?.error?.message ?? "Failed to update notification.");
+        return;
+      }
       router.refresh();
+    } catch {
+      setError("Network error while updating notifications.");
     } finally {
       setBusy(false);
     }
@@ -38,6 +48,7 @@ export function OwnerNotificationsClient({
 
   return (
     <div className="space-y-4">
+      {error ? <Alert variant="error">{error}</Alert> : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-ink">

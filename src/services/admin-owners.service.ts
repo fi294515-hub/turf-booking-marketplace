@@ -558,7 +558,9 @@ export async function updateOwnerProfileByAdmin(input: UpdateOwnerProfileInput) 
 
   const { data: existing, error: fetchError } = await adminClient
     .from("owner_profiles")
-    .select("user_id, business_name, custom_commission_rate, city, nid_number")
+    .select(
+      "user_id, business_name, business_address, custom_commission_rate, city, nid_number",
+    )
     .eq("user_id", input.ownerId)
     .maybeSingle();
 
@@ -599,7 +601,10 @@ export async function updateOwnerProfileByAdmin(input: UpdateOwnerProfileInput) 
     .update({
       business_name: input.businessName,
       business_phone: input.businessPhone,
-      business_address: input.businessAddress ?? null,
+      business_address:
+        input.businessAddress !== undefined
+          ? input.businessAddress
+          : existing.business_address,
       city: input.city,
       trade_license_number: input.tradeLicenseNumber ?? null,
       nid_number: nextNid,

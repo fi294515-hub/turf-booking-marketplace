@@ -392,15 +392,19 @@ export function TurfMap({
           ) : null}
         </div>
 
-        {/* Interactive map canvas */}
-        <div className="relative">
+        {/* Interactive map canvas — keep dark-mode class on parent wrapper so React never overwrites Leaflet's .leaflet-container classes */}
+        <div
+          className={cn(
+            "relative",
+            engine === "leaflet" && mapStyle === "dark"
+              ? "turfbd-leaflet-dark"
+              : null,
+          )}
+        >
           <div
             ref={containerRef}
             className={cn(
               "turfbd-leaflet-map z-0 w-full bg-paper",
-              engine === "leaflet" && mapStyle === "dark"
-                ? "turfbd-leaflet-dark"
-                : null,
               heightClassName,
             )}
             aria-label="Interactive map of approved football turfs"
@@ -431,7 +435,11 @@ export function TurfMap({
               </span>
             </div>
             <p className="mt-0.5 text-muted">
-              {activeMarker.address} · {activeMarker.area}, {activeMarker.city}
+              {activeMarker.address
+                .toLowerCase()
+                .includes(activeMarker.area.toLowerCase())
+                ? `${activeMarker.address}, ${activeMarker.city}`
+                : `${activeMarker.address} · ${activeMarker.area}, ${activeMarker.city}`}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
