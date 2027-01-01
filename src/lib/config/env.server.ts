@@ -70,10 +70,12 @@ export function getServerEnv(): ServerEnv {
     SMS_SENDER_ID: parseOptional(process.env.SMS_SENDER_ID),
     SCHEDULE_SECRET: parseOptional(process.env.SCHEDULE_SECRET),
     CRON_SECRET: parseOptional(process.env.CRON_SECRET),
-    UPSTASH_REDIS_REST_URL: parseOptional(process.env.UPSTASH_REDIS_REST_URL),
-    UPSTASH_REDIS_REST_TOKEN: parseOptional(
-      process.env.UPSTASH_REDIS_REST_TOKEN,
-    ),
+    UPSTASH_REDIS_REST_URL:
+      parseOptional(process.env.UPSTASH_REDIS_REST_URL) ??
+      parseOptional(process.env.KV_REST_API_URL),
+    UPSTASH_REDIS_REST_TOKEN:
+      parseOptional(process.env.UPSTASH_REDIS_REST_TOKEN) ??
+      parseOptional(process.env.KV_REST_API_TOKEN),
   });
 }
 
