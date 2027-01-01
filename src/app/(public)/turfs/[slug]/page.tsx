@@ -22,6 +22,7 @@ import { TurfGallery } from "@/components/features/turfs/turf-gallery";
 import { PublicFooter } from "@/components/layout/public-footer";
 import { PublicNavbar } from "@/components/layout/public-navbar";
 import { Badge } from "@/components/ui/badge";
+import { getServerIntegrationStatus } from "@/lib/config/env.server";
 import { DAY_OF_WEEK_LABELS } from "@/lib/config/facilities";
 import {
   formatBdtFromPaisa,
@@ -66,6 +67,7 @@ async function TurfDetailsContent({
 
   const isSaved = favoriteIds.includes(turf.id);
   const isCustomer = user?.role === "customer";
+  const bookingServiceReady = getServerIntegrationStatus().ready;
   const basePriceLabel = formatBdtFromPaisa(
     parseNumericStringToPaisa(turf.basePriceBdt.toFixed(2)),
   );
@@ -393,6 +395,7 @@ async function TurfDetailsContent({
               slotDurationMinutes={turf.slotDurationMinutes}
               isAuthenticated={Boolean(user)}
               userRole={user?.role ?? null}
+              bookingServiceReady={bookingServiceReady}
             />
           </div>
         </aside>

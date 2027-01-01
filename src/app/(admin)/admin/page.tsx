@@ -154,92 +154,95 @@ async function AdminOverviewContent() {
         </section>
 
         {configMissing ? (
-          <Alert variant="warning" title="Service-Role Key Required">
-            Set <code>SUPABASE_SERVICE_ROLE_KEY</code> in your server
-            environment to load platform-wide admin metrics and execute
-            onboarding actions.
+          <Alert variant="error" title="Service Unavailable — Configuration Error">
+            Required server database credentials (<code>SUPABASE_SERVICE_ROLE_KEY</code>) are
+            missing or invalid. Platform-wide admin metrics, onboarding, and
+            audit logs are disabled (fail-closed) until server configuration is
+            restored. Verify readiness at <code>/api/ready</code>.
           </Alert>
-        ) : null}
-
-        <section
-          aria-label="Platform overview metrics"
-          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {metricCards.map((card) => {
-            const Icon = card.icon;
-            return (
-              <Link
-                key={card.label}
-                href={card.href}
-                className="group rounded-xl border border-line bg-surface p-5 transition-colors hover:border-accent"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-muted">
-                    {card.label}
-                  </span>
-                  <Icon
-                    className="h-4 w-4 text-lime"
-                    aria-hidden="true"
-                  />
-                </div>
-                <p className="mt-2 font-display text-4xl font-black text-ink group-hover:text-lime">
-                  {card.value}
-                </p>
-                {card.sub ? (
-                  <p className="mt-1 text-xs text-muted">{card.sub}</p>
-                ) : null}
-              </Link>
-            );
-          })}
-        </section>
-
-        <section className="space-y-4 rounded-2xl border border-line bg-surface p-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4 text-accent" aria-hidden="true" />
-              <h2 className="font-display text-2xl font-black italic uppercase tracking-tight text-ink">
-                Recent audit activity
-              </h2>
-            </div>
-            <Link
-              href="/admin/audit-logs"
-              className="text-xs font-bold text-accent hover:text-lime hover:underline"
+        ) : (
+          <>
+            <section
+              aria-label="Platform overview metrics"
+              className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
             >
-              View full audit log →
-            </Link>
-          </div>
-
-          {recentLogs.length === 0 ? (
-            <p className="text-sm text-muted">
-              No administrative actions recorded yet. Every owner invite,
-              verification, turf approval, rejection, and suspension is logged
-              immutably here.
-            </p>
-          ) : (
-            <ul className="divide-y divide-line">
-              {recentLogs.map((log) => (
-                <li
-                  key={log.id}
-                  className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs"
-                >
-                  <div className="space-y-0.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="info">{log.action}</Badge>
-                      <span className="font-bold text-ink">{log.actorName}</span>
-                      <span className="text-muted">({log.entityType})</span>
+              {metricCards.map((card) => {
+                const Icon = card.icon;
+                return (
+                  <Link
+                    key={card.label}
+                    href={card.href}
+                    className="group rounded-xl border border-line bg-surface p-5 transition-colors hover:border-accent"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted">
+                        {card.label}
+                      </span>
+                      <Icon
+                        className="h-4 w-4 text-lime"
+                        aria-hidden="true"
+                      />
                     </div>
-                    {log.reason ? (
-                      <p className="text-muted">{log.reason}</p>
+                    <p className="mt-2 font-display text-4xl font-black text-ink group-hover:text-lime">
+                      {card.value}
+                    </p>
+                    {card.sub ? (
+                      <p className="mt-1 text-xs text-muted">{card.sub}</p>
                     ) : null}
-                  </div>
-                  <span className="text-control">
-                    {formatDhakaDateTime(log.createdAt)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+                  </Link>
+                );
+              })}
+            </section>
+
+            <section className="space-y-4 rounded-2xl border border-line bg-surface p-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <FileText className="h-4 w-4 text-accent" aria-hidden="true" />
+                  <h2 className="font-display text-2xl font-black italic uppercase tracking-tight text-ink">
+                    Recent audit activity
+                  </h2>
+                </div>
+                <Link
+                  href="/admin/audit-logs"
+                  className="text-xs font-bold text-accent hover:text-lime hover:underline"
+                >
+                  View full audit log →
+                </Link>
+              </div>
+
+              {recentLogs.length === 0 ? (
+                <p className="text-sm text-muted">
+                  No administrative actions recorded yet. Every owner invite,
+                  verification, turf approval, rejection, and suspension is logged
+                  immutably here.
+                </p>
+              ) : (
+                <ul className="divide-y divide-line">
+                  {recentLogs.map((log) => (
+                    <li
+                      key={log.id}
+                      className="flex flex-wrap items-center justify-between gap-2 py-3 text-xs"
+                    >
+                      <div className="space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge variant="info">{log.action}</Badge>
+                          <span className="font-bold text-ink">{log.actorName}</span>
+                          <span className="text-muted">({log.entityType})</span>
+                        </div>
+                        {log.reason ? (
+                          <p className="text-muted">{log.reason}</p>
+                        ) : null}
+                      </div>
+                      <span className="text-control">
+                        {formatDhakaDateTime(log.createdAt)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </>
+        )}
       </div>
     </PortalShell>
   );

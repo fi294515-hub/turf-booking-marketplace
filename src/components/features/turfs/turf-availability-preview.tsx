@@ -30,6 +30,7 @@ interface TurfAvailabilityPreviewProps {
   slotDurationMinutes: number;
   isAuthenticated: boolean;
   userRole?: UserRole | null;
+  bookingServiceReady?: boolean;
 }
 
 const UNAVAILABLE_LABELS: Record<
@@ -56,6 +57,7 @@ export function TurfAvailabilityPreview({
   slotDurationMinutes,
   isAuthenticated,
   userRole,
+  bookingServiceReady = true,
 }: TurfAvailabilityPreviewProps) {
   const router = useRouter();
   const [selectedDate, setSelectedDate] = useState(initialDate);
@@ -305,7 +307,13 @@ export function TurfAvailabilityPreview({
         </div>
       ) : null}
 
-      {isAuthenticated ? (
+      {!bookingServiceReady ? (
+        <Alert variant="error" title="Bookings Temporarily Unavailable">
+          Server booking configuration is currently incomplete. New booking
+          requests are disabled until the platform administrator restores
+          service readiness.
+        </Alert>
+      ) : isAuthenticated ? (
         userRole === "customer" ? (
           <Button
             size="lg"

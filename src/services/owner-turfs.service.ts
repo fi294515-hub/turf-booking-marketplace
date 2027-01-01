@@ -246,6 +246,12 @@ export async function updateOwnerTurf(input: OwnerUpdateTurfInput) {
       Number(beforeTurf.base_price_bdt) !== Number(input.basePriceBdt) ||
       beforeTurf.slot_duration_minutes !== input.slotDurationMinutes);
 
+  // Fail closed BEFORE mutating sensitive listing fields if service-role client is unconfigured,
+  // so sensitive edits can never silently bypass administrator re-approval policy.
+  const adminClientForReapproval = sensitiveChanged
+    ? createSupabaseAdminClient()
+    : null;
+
   // Owners update editable facility info only; approval_status/is_active/is_featured
   // are protected by RLS and DB trigger turfs_guard_privileged_columns.
   const { error: updateError } = await supabase
@@ -290,8 +296,8 @@ export async function updateOwnerTurf(input: OwnerUpdateTurfInput) {
   }
 
   let reapprovalRequired = false;
-  if (sensitiveChanged && process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    const adminClient = createSupabaseAdminClient();
+  if (sensitiveChanged && adminClientForReapproval) {
+    const adminClient = adminClientForReapproval;
     const { data: policyRow } = await adminClient
       .from("platform_settings")
       .select("value")

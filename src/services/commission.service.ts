@@ -144,11 +144,9 @@ export async function getOwnerCommissionDashboard(): Promise<{
       .eq("owner_id", owner.id)
       .order("created_at", { ascending: false })
       .limit(50),
-    process.env.SUPABASE_SERVICE_ROLE_KEY
-      ? createSupabaseAdminClient().rpc("engine_commission_dashboard_summary", {
-          p_owner_id: owner.id,
-        })
-      : Promise.resolve({ data: null, error: null }),
+    createSupabaseAdminClient().rpc("engine_commission_dashboard_summary", {
+      p_owner_id: owner.id,
+    }),
   ]);
 
   if (ledgerRes.error) throw mapPostgresError(ledgerRes.error);

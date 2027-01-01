@@ -33,7 +33,30 @@ async function run() {
   await check("GET /api/health?deep=1 (sin1 -> Supabase ap-southeast-1)", async () => {
     const r = await fetch(`${base}/api/health?deep=1`);
     if (r.status !== 200) throw new Error(`Expected 200, got ${r.status}`);
-    return (await r.json()).database;
+    const body = await r.json();
+    if (!body.ready || body.serviceRoleDatabase?.status !== "ok") {
+      throw new Error(`Health deep check not ready: ${JSON.stringify(body)}`);
+    }
+    return {
+      ready: body.ready,
+      database: body.database,
+      serviceRoleDatabase: body.serviceRoleDatabase,
+    };
+  });
+
+  await check("GET /api/ready (deployment readiness probe)", async () => {
+    const r = await fetch(`${base}/api/ready`);
+    if (r.status !== 200) throw new Error(`Expected 200, got ${r.status}`);
+    const body = await r.json();
+    if (
+      !body.ready ||
+      body.checks?.environment?.status !== "ok" ||
+      body.checks?.publicDatabase?.status !== "ok" ||
+      body.checks?.serviceRoleDatabase?.status !== "ok"
+    ) {
+      throw new Error(`Readiness probe failed: ${JSON.stringify(body)}`);
+    }
+    return body.checks;
   });
 
   for (const path of [

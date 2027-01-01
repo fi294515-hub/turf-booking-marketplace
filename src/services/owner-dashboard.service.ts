@@ -1,6 +1,7 @@
 import "server-only";
 
 import { mapPostgresError } from "@/lib/errors";
+import { assertSupabaseAdminConfigured } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { parseNumericStringToPaisa } from "@/lib/utils/currency";
 import { getDhakaDateKey, getDhakaDayUtcBounds } from "@/lib/utils/datetime";
@@ -63,9 +64,8 @@ export interface OwnerNotificationItem {
  */
 export async function getOwnerOverviewMetrics(): Promise<OwnerOverviewMetrics> {
   const owner = await requireRole(["owner"]);
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    await runBookingExpirationSweep().catch(() => {});
-  }
+  assertSupabaseAdminConfigured();
+  await runBookingExpirationSweep().catch(() => {});
   const supabase = await createSupabaseServerClient();
 
   const todayDhaka = getDhakaDateKey();

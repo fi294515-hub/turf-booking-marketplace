@@ -6,7 +6,6 @@ import {
 } from "@/lib/config/constants";
 import { NotFoundError, mapPostgresError } from "@/lib/errors";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type {
   CompleteBookingInput,
   CreateBookingInput,
@@ -440,41 +439,16 @@ const BOOKING_DETAIL_SELECT = `
 
 export async function listCustomerBookings(): Promise<BookingListItem[]> {
   const user = await requireRole(["customer", "admin"]);
+  // Fail closed if SUPABASE_SERVICE_ROLE_KEY is missing — never fall back to a partial client
+  // that drops owner payout instructions or skips expiration sweeps.
+  const adminClient = createSupabaseAdminClient();
+  await runBookingExpirationSweep().catch(() => {});
 
-  // Keep statuses fresh if admin client is configured
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    await runBookingExpirationSweep().catch(() => {});
-  }
-
-  // Use service client strictly filtered by customer_id so customer sees owner payout details cleanly
+  // Strictly filtered by customer_id so the customer sees owner payout details cleanly
   // (owner_profiles is RLS-restricted from direct customer SELECT)
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    const adminClient = createSupabaseAdminClient();
-    const { data, error } = await adminClient
-      .from("bookings")
-      .select(BOOKING_DETAIL_SELECT)
-      .eq("customer_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(100);
-
-    if (error) throw mapPostgresError(error);
-    return ((data ?? []) as unknown as RawBookingRow[]).map(mapBookingRow);
-  }
-
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
+  const { data, error } = await adminClient
     .from("bookings")
-    .select(
-      `
-      id, booking_reference, turf_id, customer_id, owner_id, session_date,
-      slot_start, slot_end, status, payment_status, price_snapshot_bdt,
-      owner_response_deadline_at, payment_deadline_at, customer_notes,
-      rejection_reason, created_at,
-      turf:turfs!bookings_turf_id_fkey ( name, slug, area, city ),
-      cancellation_requests ( id, reason, status, created_at ),
-      booking_status_history ( id, from_status, to_status, reason, created_at )
-    `,
-    )
+    .select(BOOKING_DETAIL_SELECT)
     .eq("customer_id", user.id)
     .order("created_at", { ascending: false })
     .limit(100);
@@ -485,36 +459,15 @@ export async function listCustomerBookings(): Promise<BookingListItem[]> {
 
 export async function listOwnerBookings(): Promise<BookingListItem[]> {
   const owner = await requireRole(["owner"]);
+  // Fail closed if SUPABASE_SERVICE_ROLE_KEY is missing — never fall back to a partial client
+  // that hides customer fulfillment details or skips expiration sweeps.
+  const adminClient = createSupabaseAdminClient();
+  await runBookingExpirationSweep().catch(() => {});
 
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    await runBookingExpirationSweep().catch(() => {});
-    const adminClient = createSupabaseAdminClient();
-    // Strictly scoped to owner.id while providing customer name/phone needed for fulfillment (PRD 5.4)
-    const { data, error } = await adminClient
-      .from("bookings")
-      .select(BOOKING_DETAIL_SELECT)
-      .eq("owner_id", owner.id)
-      .order("created_at", { ascending: false })
-      .limit(150);
-
-    if (error) throw mapPostgresError(error);
-    return ((data ?? []) as unknown as RawBookingRow[]).map(mapBookingRow);
-  }
-
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase
+  // Strictly scoped to owner.id while providing customer name/phone needed for fulfillment (PRD 5.4)
+  const { data, error } = await adminClient
     .from("bookings")
-    .select(
-      `
-      id, booking_reference, turf_id, customer_id, owner_id, session_date,
-      slot_start, slot_end, status, payment_status, price_snapshot_bdt,
-      owner_response_deadline_at, payment_deadline_at, customer_notes,
-      rejection_reason, created_at,
-      turf:turfs!bookings_turf_id_fkey ( name, slug, area, city ),
-      cancellation_requests ( id, reason, status, created_at ),
-      booking_status_history ( id, from_status, to_status, reason, created_at )
-    `,
-    )
+    .select(BOOKING_DETAIL_SELECT)
     .eq("owner_id", owner.id)
     .order("created_at", { ascending: false })
     .limit(150);

@@ -5,7 +5,9 @@ import { Suspense } from "react";
 import { OwnerBookingsClient } from "@/components/features/booking/owner-bookings-client";
 import { getOwnerNavItems } from "@/components/features/owner/owner-nav";
 import { PortalShell, PortalSkeleton } from "@/components/layout/portal-shell";
+import { Alert } from "@/components/ui/alert";
 import { ROLE_DASHBOARD_ROUTES } from "@/lib/config/constants";
+import { ConfigurationError } from "@/lib/errors";
 import { getCurrentUserContext } from "@/services/auth-context.service";
 import { listOwnerBookings } from "@/services/booking.service";
 import { getOwnerOverviewMetrics } from "@/services/owner-dashboard.service";
@@ -21,20 +23,31 @@ async function OwnerBookingsContent() {
   if (user.status === "suspended") redirect("/suspended");
   if (user.role !== "owner") redirect(ROLE_DASHBOARD_ROUTES[user.role]);
 
-  const [bookings, metrics] = await Promise.all([
-    listOwnerBookings(),
-    getOwnerOverviewMetrics(),
-  ]);
+  let configError: string | null = null;
+  let bookings: Awaited<ReturnType<typeof listOwnerBookings>> = [];
+  let unreadCount = 0;
+
+  try {
+    const [b, metrics] = await Promise.all([
+      listOwnerBookings(),
+      getOwnerOverviewMetrics(),
+    ]);
+    bookings = b;
+    unreadCount = metrics.unreadNotificationsCount;
+  } catch (error) {
+    if (error instanceof ConfigurationError) {
+      configError = error.message;
+    } else {
+      throw error;
+    }
+  }
 
   return (
     <PortalShell
       portalTitle="Owner Portal"
       user={user}
       logoutRedirect="/owner-login"
-      navItems={getOwnerNavItems(
-        "/owner/bookings",
-        metrics.unreadNotificationsCount,
-      )}
+      navItems={getOwnerNavItems("/owner/bookings", unreadCount)}
     >
       <div className="space-y-6">
         <div>
@@ -47,7 +60,13 @@ async function OwnerBookingsContent() {
           </p>
         </div>
 
-        <OwnerBookingsClient bookings={bookings} />
+        {configError ? (
+          <Alert variant="error" title="Booking Fulfillment Unavailable">
+            {configError}
+          </Alert>
+        ) : (
+          <OwnerBookingsClient bookings={bookings} />
+        )}
       </div>
     </PortalShell>
   );

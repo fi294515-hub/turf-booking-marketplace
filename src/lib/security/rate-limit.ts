@@ -2,8 +2,11 @@ import "server-only";
 
 import type { NextRequest } from "next/server";
 
-import { RateLimitError } from "@/lib/errors";
-import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { ConfigurationError, RateLimitError } from "@/lib/errors";
+import {
+  assertSupabaseAdminConfigured,
+  createSupabaseAdminClient,
+} from "@/lib/supabase/admin";
 
 interface RateLimitBucket {
   timestamps: number[];
@@ -101,14 +104,18 @@ export function enforceRateLimit(
 
 /**
  * Distributed PostgreSQL-backed rate limiter shared across all Vercel serverless
- * instances and cold starts (`public.engine_check_rate_limit`). Falls back to
- * in-memory enforcement if the service-role client is not configured or unavailable.
+ * instances and cold starts (`public.engine_check_rate_limit`).
+ * In production, fails closed with ConfigurationError if SUPABASE_SERVICE_ROLE_KEY
+ * is missing rather than silently downgrading to per-isolate in-memory counters.
  */
 export async function enforceDistributedRateLimit(
   request: NextRequest,
   policy: RateLimitPolicy,
 ): Promise<{ remaining: number; limit: number }> {
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    if (process.env.NODE_ENV === "production") {
+      assertSupabaseAdminConfigured();
+    }
     return enforceRateLimit(request, policy);
   }
 
@@ -142,7 +149,7 @@ export async function enforceDistributedRateLimit(
       limit: policy.limit,
     };
   } catch (err) {
-    if (err instanceof RateLimitError) {
+    if (err instanceof RateLimitError || err instanceof ConfigurationError) {
       throw err;
     }
     return enforceRateLimit(request, policy);
