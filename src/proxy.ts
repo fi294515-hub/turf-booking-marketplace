@@ -97,6 +97,27 @@ export async function proxy(request: NextRequest) {
   const requiredPortal = isProtectedPath(pathname);
   const isAuthEntry = AUTH_ENTRY_PATHS.has(pathname);
 
+  // Fast-path public traffic that carries no Supabase session cookies and does
+  // not enter a protected portal or auth-entry page, avoiding unnecessary Auth
+  // network round-trips under high public browsing / search concurrency.
+  const isPublicReadApi =
+    request.method === "GET" &&
+    (pathname === "/api/ready" ||
+      pathname === "/api/turfs" ||
+      pathname.startsWith("/api/turfs/"));
+
+  if (isPublicReadApi) {
+    return NextResponse.next();
+  }
+
+  const hasSupabaseCookie = request.cookies
+    .getAll()
+    .some((c) => c.name.startsWith("sb-"));
+
+  if (!requiredPortal && !isAuthEntry && pathname !== "/suspended" && !hasSupabaseCookie) {
+    return NextResponse.next();
+  }
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey =
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??

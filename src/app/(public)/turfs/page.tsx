@@ -1,6 +1,7 @@
 import { Compass, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { TurfMap, type MapTurfMarker } from "@/components/features/maps/turf-map";
@@ -50,6 +51,7 @@ async function TurfDiscoveryContent({
 }: {
   searchParams: Promise<TurfsSearchParams>;
 }) {
+  await connection();
   const raw = await searchParams;
   const rawFacilities = Array.isArray(raw.facilities)
     ? raw.facilities

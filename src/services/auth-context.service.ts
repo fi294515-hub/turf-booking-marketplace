@@ -1,6 +1,9 @@
 import "server-only";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { cache } from "react";
 
 import { ROLE_DASHBOARD_ROUTES } from "@/lib/config/constants";
 import { ForbiddenError, UnauthorizedError } from "@/lib/errors";
@@ -72,37 +75,52 @@ async function getAdminSecurityPolicy() {
 /**
  * Resolves the authoritative user profile and role from Supabase Auth (`getUser()`)
  * paired with `public.users`. Never trusts client headers or JWT `user_metadata`.
+ *
+ * Deduplicated per request via `React.cache`, and fast-returns `null` when no
+ * Supabase auth cookies are present so anonymous traffic never hits Supabase Auth.
  */
-export async function getCurrentUserContext(): Promise<AuthenticatedUserContext | null> {
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
+export const getCurrentUserContext = cache(
+  async (): Promise<AuthenticatedUserContext | null> => {
+    await connection();
+    const cookieStore = await cookies();
+    const hasSupabaseCookie = cookieStore
+      .getAll()
+      .some((c) => c.name.startsWith("sb-"));
 
-  if (authError || !user) {
-    return null;
-  }
+    if (!hasSupabaseCookie) {
+      return null;
+    }
 
-  const { data: profile, error: profileError } = await supabase
-    .from("users")
-    .select("id, email, full_name, phone, role, status")
-    .eq("id", user.id)
-    .maybeSingle();
+    const supabase = await createSupabaseServerClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
 
-  if (profileError || !profile) {
-    return null;
-  }
+    if (authError || !user) {
+      return null;
+    }
 
-  return {
-    id: profile.id,
-    email: profile.email,
-    fullName: profile.full_name,
-    phone: profile.phone,
-    role: profile.role as UserRole,
-    status: profile.status as AccountStatus,
-  };
-}
+    const { data: profile, error: profileError } = await supabase
+      .from("users")
+      .select("id, email, full_name, phone, role, status")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    if (profileError || !profile) {
+      return null;
+    }
+
+    return {
+      id: profile.id,
+      email: profile.email,
+      fullName: profile.full_name,
+      phone: profile.phone,
+      role: profile.role as UserRole,
+      status: profile.status as AccountStatus,
+    };
+  },
+);
 
 /**
  * Evaluates the signed-in administrator's MFA assurance level (AAL2) and
