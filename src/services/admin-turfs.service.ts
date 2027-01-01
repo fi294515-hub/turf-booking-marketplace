@@ -1,5 +1,7 @@
 import "server-only";
 
+import { revalidateTag } from "next/cache";
+
 import { TURF_FACILITY_OPTIONS } from "@/lib/config/facilities";
 import { NotFoundError, ValidationError, mapPostgresError } from "@/lib/errors";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -271,6 +273,7 @@ export async function createTurfByAdmin(input: AdminCreateTurfInput) {
     reason: "Administrator created and assigned turf listing",
   });
 
+  revalidateTag("public-turfs", "max");
   return created;
 }
 
@@ -387,6 +390,7 @@ export async function transitionTurfApprovalByAdmin(
     reason: historyReason,
   });
 
+  revalidateTag("public-turfs", "max");
   return {
     turfId: turf.id,
     approvalStatus: nextStatus,
@@ -474,5 +478,6 @@ export async function toggleTurfFeaturedByAdmin(input: ToggleTurfFeaturedInput) 
     reason: "Administrator updated featured turf status",
   });
 
+  revalidateTag("public-turfs", "max");
   return { turfId: turf.id, isFeatured: input.isFeatured };
 }

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { randomUUID } from "crypto";
+import { revalidateTag } from "next/cache";
 
 import { TURF_FACILITY_OPTIONS } from "@/lib/config/facilities";
 import {
@@ -326,6 +327,7 @@ export async function updateOwnerTurf(input: OwnerUpdateTurfInput) {
     }
   }
 
+  revalidateTag("public-turfs", "max");
   return { turfId: input.turfId, updated: true, reapprovalRequired };
 }
 
@@ -346,6 +348,7 @@ export async function saveOwnerOperatingHours(input: SaveOperatingHoursInput) {
     .upsert(rows, { onConflict: "turf_id,day_of_week" });
 
   if (error) throw mapPostgresError(error);
+  revalidateTag("public-turfs", "max");
   return { turfId: input.turfId, saved: true };
 }
 

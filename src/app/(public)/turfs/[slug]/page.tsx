@@ -12,6 +12,7 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { TurfMap } from "@/components/features/maps/turf-map";
@@ -51,6 +52,7 @@ async function TurfDetailsContent({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  await connection();
   const { slug } = await params;
   const turf = await getApprovedTurfBySlug(slug);
 

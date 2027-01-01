@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { HeroSearchForm } from "@/components/features/turfs/hero-search-form";
@@ -106,6 +107,7 @@ async function NavbarWithSession() {
 }
 
 async function LiveMarketplaceSections() {
+  await connection();
   const [data, user, favoriteIds] = await Promise.all([
     getHomepageMarketplaceData(),
     getCurrentUserContext(),

@@ -1,10 +1,14 @@
 import "server-only";
 
+import { cacheLife, cacheTag } from "next/cache";
+
 import { BUSINESS_TIMEZONE_OFFSET } from "@/lib/config/constants";
 import { mapPostgresError } from "@/lib/errors";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabasePublicClient } from "@/lib/supabase/public";
 import { getDhakaDateKey } from "@/lib/utils/datetime";
 import type { TurfSearchQuery } from "@/lib/validators/turf-discovery";
+
+export const PUBLIC_TURFS_CACHE_TAG = "public-turfs";
 
 export interface PublicTurfSummary {
   id: string;
@@ -203,7 +207,11 @@ export async function getHomepageMarketplaceData(): Promise<{
   recentReviews: HomepageReviewItem[];
   availableCities: string[];
 }> {
-  const supabase = await createSupabaseServerClient();
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(PUBLIC_TURFS_CACHE_TAG);
+
+  const supabase = createSupabasePublicClient();
 
   const [featuredRes, recentRes, reviewsRes, citiesRes] = await Promise.all([
     supabase
@@ -302,7 +310,11 @@ export async function searchApprovedTurfs(params: TurfSearchQuery): Promise<{
   pageSize: number;
   totalPages: number;
 }> {
-  const supabase = await createSupabaseServerClient();
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(PUBLIC_TURFS_CACHE_TAG);
+
+  const supabase = createSupabasePublicClient();
 
   let candidateIds: string[] | null = null;
 
@@ -487,7 +499,11 @@ export async function searchApprovedTurfs(params: TurfSearchQuery): Promise<{
 export async function getApprovedTurfBySlug(
   slug: string,
 ): Promise<PublicTurfDetail | null> {
-  const supabase = await createSupabaseServerClient();
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(PUBLIC_TURFS_CACHE_TAG);
+
+  const supabase = createSupabasePublicClient();
 
   const { data: turf, error } = await supabase
     .from("turfs")
@@ -639,7 +655,8 @@ export async function getTurfDateAvailabilityPreview(
   turfId: string,
   dhakaDate: string,
 ): Promise<TimeSlotAvailability[]> {
-  const supabase = await createSupabaseServerClient();
+  // Strictly UNCACHED live read — availability must never be served from stale cache
+  const supabase = createSupabasePublicClient();
 
   const { data: turf, error: turfError } = await supabase
     .from("turfs")
