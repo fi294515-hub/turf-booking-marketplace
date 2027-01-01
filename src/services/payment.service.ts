@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createHash, randomUUID } from "crypto";
+import { randomUUID } from "crypto";
 
 import {
   ForbiddenError,
@@ -8,6 +8,7 @@ import {
   ValidationError,
   mapPostgresError,
 } from "@/lib/errors";
+import { sanitizePaymentEvidenceImage } from "@/lib/security/image-sanitizer";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
   ALLOWED_TURF_IMAGE_MIME_TYPES,
@@ -74,32 +75,6 @@ export interface PaymentRecordItem {
   verificationHistory: PaymentHistoryEntry[];
 }
 
-function detectImageMimeFromBytes(buffer: Buffer): string | null {
-  if (buffer.length < 12) return null;
-  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
-    return "image/jpeg";
-  }
-  if (
-    buffer[0] === 0x89 &&
-    buffer[1] === 0x50 &&
-    buffer[2] === 0x4e &&
-    buffer[3] === 0x47 &&
-    buffer[4] === 0x0d &&
-    buffer[5] === 0x0a &&
-    buffer[6] === 0x1a &&
-    buffer[7] === 0x0a
-  ) {
-    return "image/png";
-  }
-  if (
-    buffer.subarray(0, 4).toString("ascii") === "RIFF" &&
-    buffer.subarray(8, 12).toString("ascii") === "WEBP"
-  ) {
-    return "image/webp";
-  }
-  return null;
-}
-
 export async function submitDirectCustomerPayment(params: {
   input: SubmitPaymentInput;
   evidenceFile?: File | null;
@@ -123,20 +98,15 @@ export async function submitDirectCustomerPayment(params: {
       throw new ValidationError("Payment evidence image must be 5 MB or less.");
     }
 
-    const buffer = Buffer.from(await params.evidenceFile.arrayBuffer());
-    const detectedMime = detectImageMimeFromBytes(buffer);
-    if (!detectedMime || !ALLOWED_TURF_IMAGE_MIME_TYPES.has(detectedMime)) {
-      throw new ValidationError(
-        "Uploaded file does not match a valid JPEG, PNG, or WebP image.",
-      );
-    }
+    // Inspect binary magic bytes, enforce dimension limits, and strip EXIF/XMP metadata server-side
+    const rawBuffer = Buffer.from(await params.evidenceFile.arrayBuffer());
+    const sanitized = sanitizePaymentEvidenceImage(rawBuffer);
+    evidenceSha256 = sanitized.sha256;
 
-    evidenceSha256 = createHash("sha256").update(buffer).digest("hex");
-
-    // Verify booking ownership before storing private evidence file
+    // Verify booking ownership and payment-eligible status BEFORE storing private evidence file
     const { data: bk, error: bkErr } = await adminClient
       .from("bookings")
-      .select("id, customer_id")
+      .select("id, customer_id, status")
       .eq("id", params.input.bookingId)
       .maybeSingle();
 
@@ -147,19 +117,22 @@ export async function submitDirectCustomerPayment(params: {
         "You can only upload payment evidence for your own booking.",
       );
     }
+    if (
+      bk.status !== "accepted_awaiting_payment" &&
+      bk.status !== "payment_verification_pending"
+    ) {
+      throw new ValidationError(
+        `Payment evidence cannot be uploaded while booking is in status ${bk.status}.`,
+      );
+    }
 
-    const ext =
-      detectedMime === "image/png"
-        ? "png"
-        : detectedMime === "image/webp"
-          ? "webp"
-          : "jpg";
-    evidencePath = `${params.input.bookingId}/${randomUUID()}.${ext}`;
+    // Always use random unguessable object name (never original client filename)
+    evidencePath = `${params.input.bookingId}/${randomUUID()}.${sanitized.extension}`;
 
     const { error: uploadErr } = await adminClient.storage
       .from("payment-evidence")
-      .upload(evidencePath, buffer, {
-        contentType: detectedMime,
+      .upload(evidencePath, sanitized.buffer, {
+        contentType: sanitized.mimeType,
         upsert: false,
       });
 
@@ -356,10 +329,15 @@ export async function reconcilePaymentAsAdmin(input: ReconcilePaymentInput) {
 }
 
 /**
- * Generates a 5-minute signed URL for private payment evidence strictly for
- * the payment's customer, owner, or an administrator.
+ * Generates a short-lived (120-second) signed URL for private payment evidence strictly
+ * after verifying BOTH payment record AND parent booking ownership.
+ * Never exposes permanent URLs and logs every access immutably (with audit_logs escalation
+ * for disputed or fraud-flagged bookings).
  */
-export async function getPaymentEvidenceSignedUrl(paymentId: string): Promise<{
+export async function getPaymentEvidenceSignedUrl(
+  paymentId: string,
+  meta?: { ipAddress?: string | null; userAgent?: string | null },
+): Promise<{
   signedUrl: string;
   expiresInSeconds: number;
 }> {
@@ -368,7 +346,23 @@ export async function getPaymentEvidenceSignedUrl(paymentId: string): Promise<{
 
   const { data: payment, error } = await adminClient
     .from("customer_payments")
-    .select("id, customer_id, owner_id, evidence_storage_path")
+    .select(
+      `
+      id,
+      booking_id,
+      customer_id,
+      owner_id,
+      evidence_storage_path,
+      fraud_risk_level,
+      booking:bookings!customer_payments_booking_id_fkey (
+        id,
+        booking_reference,
+        customer_id,
+        owner_id,
+        status
+      )
+    `,
+    )
     .eq("id", paymentId)
     .maybeSingle();
 
@@ -377,10 +371,27 @@ export async function getPaymentEvidenceSignedUrl(paymentId: string): Promise<{
     throw new NotFoundError("Payment evidence image not found.");
   }
 
+  const booking = payment.booking as unknown as {
+    id: string;
+    booking_reference: string;
+    customer_id: string;
+    owner_id: string;
+    status: BookingStatus;
+  } | null;
+
+  if (!booking) {
+    throw new NotFoundError("Associated booking not found.");
+  }
+
+  // Strictly verify BOTH payment ownership AND parent booking ownership
   const allowed =
     actor.role === "admin" ||
-    payment.customer_id === actor.id ||
-    payment.owner_id === actor.id;
+    (actor.role === "customer" &&
+      payment.customer_id === actor.id &&
+      booking.customer_id === actor.id) ||
+    (actor.role === "owner" &&
+      payment.owner_id === actor.id &&
+      booking.owner_id === actor.id);
 
   if (!allowed) {
     throw new ForbiddenError(
@@ -388,13 +399,63 @@ export async function getPaymentEvidenceSignedUrl(paymentId: string): Promise<{
     );
   }
 
-  const expiresInSeconds = 300;
+  // Guard against any path traversal or cross-booking path mismatch
+  if (!payment.evidence_storage_path.startsWith(`${booking.id}/`)) {
+    throw new ForbiddenError(
+      "Payment evidence storage path does not match the authorized booking.",
+    );
+  }
+
+  const expiresInSeconds = 120;
   const { data: signed, error: signErr } = await adminClient.storage
     .from("payment-evidence")
     .createSignedUrl(payment.evidence_storage_path, expiresInSeconds);
 
   if (signErr || !signed?.signedUrl) {
     throw new ValidationError("Unable to generate signed evidence URL.");
+  }
+
+  const isDisputed = booking.status === "disputed";
+
+  // Immutable evidence access log (especially vital for disputed/flagged cases)
+  await adminClient
+    .from("payment_evidence_access_logs")
+    .insert({
+      payment_id: payment.id,
+      booking_id: booking.id,
+      accessed_by: actor.id,
+      actor_role: actor.role,
+      booking_status: booking.status,
+      is_disputed: isDisputed,
+      signed_url_ttl_seconds: expiresInSeconds,
+      ip_address: meta?.ipAddress ?? null,
+      user_agent: meta?.userAgent?.slice(0, 300) ?? null,
+    })
+    .then(({ error: logErr }) => {
+      if (logErr) {
+        console.error("[evidence-access-log-failed]", logErr.message);
+      }
+    });
+
+  if (isDisputed || payment.fraud_risk_level !== "none" || actor.role === "admin") {
+    await recordAuditLog({
+      actorId: actor.id,
+      actorRole: actor.role,
+      action: "payment.evidence_accessed",
+      entityType: "customer_payments",
+      entityId: payment.id,
+      afterState: {
+        bookingId: booking.id,
+        bookingReference: booking.booking_reference,
+        bookingStatus: booking.status,
+        isDisputed,
+        fraudRiskLevel: payment.fraud_risk_level,
+        signedUrlTtlSeconds: expiresInSeconds,
+      },
+      reason: isDisputed
+        ? "Payment evidence accessed during active dispute"
+        : "Private payment evidence signed URL issued",
+    });
   }
 
   return {

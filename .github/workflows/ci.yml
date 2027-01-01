@@ -37,6 +37,9 @@ jobs:
       - name: Service-role & client boundary security check
         run: npm run check:security
 
+      - name: Direct Supabase REST, RPC & Private Storage allow/deny check
+        run: npm run check:rls-rest
+
       - name: TypeScript typecheck
         run: npm run typecheck
 

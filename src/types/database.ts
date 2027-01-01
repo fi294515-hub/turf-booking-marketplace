@@ -1131,6 +1131,71 @@ export type Database = {
           },
         ]
       }
+      payment_evidence_access_logs: {
+        Row: {
+          accessed_by: string
+          actor_role: Database["public"]["Enums"]["user_role"]
+          booking_id: string
+          booking_status: Database["public"]["Enums"]["booking_status"]
+          created_at: string
+          id: string
+          ip_address: string | null
+          is_disputed: boolean
+          payment_id: string
+          signed_url_ttl_seconds: number
+          user_agent: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          accessed_by: string
+          actor_role: Database["public"]["Enums"]["user_role"]
+          booking_id: string
+          booking_status: Database["public"]["Enums"]["booking_status"]
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          is_disputed?: boolean
+          payment_id: string
+          signed_url_ttl_seconds: number
+          user_agent?: string | null
+        }
+        Update: {
+          accessed_by?: string
+          actor_role?: Database["public"]["Enums"]["user_role"]
+          booking_id?: string
+          booking_status?: Database["public"]["Enums"]["booking_status"]
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          is_disputed?: boolean
+          payment_id?: string
+          signed_url_ttl_seconds?: number
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_evidence_access_logs_accessed_by_fkey"
+            columns: ["accessed_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_evidence_access_logs_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_evidence_access_logs_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "customer_payments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payment_verification_history: {
         Row: {
           acted_by: string | null
