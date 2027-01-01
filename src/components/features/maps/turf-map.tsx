@@ -63,24 +63,16 @@ declare global {
 
 const DHAKA_CENTER = { lat: 23.8103, lng: 90.4125 };
 
-const TILE_LAYERS = {
-  street: {
-    label: "Street",
-    url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-    fallbackUrl: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>',
-  },
-  dark: {
-    label: "Dark",
-    url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
-    fallbackUrl: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>',
-  },
-} as const;
+const OSM_TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const OSM_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors';
 
-type MapStyleMode = keyof typeof TILE_LAYERS;
+type MapStyleMode = "street" | "dark";
+
+const MAP_STYLE_LABELS: Record<MapStyleMode, string> = {
+  street: "Street",
+  dark: "Dark",
+};
 
 function loadGoogleMapsScript(apiKey: string): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
@@ -283,25 +275,10 @@ export function TurfMap({
       });
       mapInstance = map;
 
-      const tileSpec = TILE_LAYERS[mapStyle];
-      let switchedToOsmFallback = false;
-      const primaryLayer = L.tileLayer(tileSpec.url, {
-        attribution: tileSpec.attribution,
+      L.tileLayer(OSM_TILE_URL, {
+        attribution: OSM_ATTRIBUTION,
         maxZoom: 19,
-        subdomains: "abcd",
-      });
-
-      primaryLayer.on("tileerror", () => {
-        if (switchedToOsmFallback || cancelled) return;
-        switchedToOsmFallback = true;
-        L.tileLayer(tileSpec.fallbackUrl, {
-          attribution:
-            '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
-          maxZoom: 19,
-        }).addTo(map);
-      });
-
-      primaryLayer.addTo(map);
+      }).addTo(map);
 
       const boundsPoints: [number, number][] = [];
 
@@ -351,7 +328,7 @@ export function TurfMap({
         mapInstance = null;
       }
     };
-  }, [engine, markers, singleTurfMode, mapStyle]);
+  }, [engine, markers, singleTurfMode]);
 
   // Smoothly update active pin styling without rebuilding the map or closing open popups
   useEffect(() => {
@@ -408,7 +385,7 @@ export function TurfMap({
                   {mode === "street" ? (
                     <Layers className="h-3 w-3" aria-hidden="true" />
                   ) : null}
-                  {TILE_LAYERS[mode].label}
+                  {MAP_STYLE_LABELS[mode]}
                 </button>
               ))}
             </div>
@@ -421,6 +398,9 @@ export function TurfMap({
             ref={containerRef}
             className={cn(
               "turfbd-leaflet-map z-0 w-full bg-paper",
+              engine === "leaflet" && mapStyle === "dark"
+                ? "turfbd-leaflet-dark"
+                : null,
               heightClassName,
             )}
             aria-label="Interactive map of approved football turfs"
