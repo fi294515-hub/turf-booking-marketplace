@@ -9,8 +9,8 @@
 | **Runtime & Region** | Next.js `16.5.3` · Node.js `26.x` LTS · Fluid Compute · Region `sin1` (Singapore) |
 | **Deployment Protection** | `preview` only (Production is publicly accessible over HTTPS) |
 | **Vercel Web Analytics** | Enabled |
-| **Vercel Schedules (`Asia/Dhaka`)** | `expire-overdue-bookings` (`*/15 * * * *`), `send-booking-reminders` (`*/15 * * * *`), secured with `CRON_SECRET` / `SCHEDULE_SECRET` |
-| **Supabase Database** | `turf-booking-marketplace` (`bcygkeopzjqkfopzibbj`, `ap-southeast-1`, 18 migrations `0001`–`0018`, 0 Security Advisor warnings) |
+| **Vercel Schedules (`Asia/Dhaka`)** | `expire-overdue-bookings` (`*/15 * * * *`, **backup cleanup only** — public availability via `turf_busy_slots.expires_at` and transactional `engine_create_booking_request` expire overdue holds immediately on demand with zero cron delay), `send-booking-reminders` (`*/15 * * * *`), secured with `CRON_SECRET` / `SCHEDULE_SECRET` |
+| **Supabase Database** | `turf-booking-marketplace` (`bcygkeopzjqkfopzibbj`, `ap-southeast-1`, 22 migrations `0001`–`0022`, 0 Security Advisor warnings) |
 | **Health & Readiness Endpoints** | `GET https://turf-booking-marketplace.vercel.app/api/health?deep=1` · `GET https://turf-booking-marketplace.vercel.app/api/ready` (fails closed `503` if `SUPABASE_SERVICE_ROLE_KEY` is missing or invalid) |
 | **Startup & Fail-Closed Guard** | `src/instrumentation.ts` validates required server env on production boot; critical booking, payment, rate-limit, and admin services fail closed (`503 CONFIGURATION_ERROR`) with zero silent fallback to insecure clients; `npm run check:security` enforces browser isolation in CI |
 

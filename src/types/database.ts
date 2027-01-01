@@ -1538,6 +1538,7 @@ export type Database = {
         Row: {
           created_at: string
           ends_at: string
+          expires_at: string | null
           id: string
           source_id: string
           source_type: string
@@ -1548,6 +1549,7 @@ export type Database = {
         Insert: {
           created_at?: string
           ends_at: string
+          expires_at?: string | null
           id?: string
           source_id: string
           source_type: string
@@ -1557,6 +1559,7 @@ export type Database = {
         Update: {
           created_at?: string
           ends_at?: string
+          expires_at?: string | null
           id?: string
           source_id?: string
           source_type?: string

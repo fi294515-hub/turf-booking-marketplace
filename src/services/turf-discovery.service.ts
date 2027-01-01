@@ -694,27 +694,33 @@ export async function getTurfDateAvailabilityPreview(
       24 * 60 * 60 * 1000,
   ).toISOString();
 
-  // Fetch privacy-safe busy windows from RLS-protected `turf_busy_slots` projection table
-  // (contains ONLY turf_id, timestamps & source_type — zero PII, works for anon & authenticated).
+  // Fetch privacy-safe busy windows from RLS-protected `turf_busy_slots` projection table.
+  // Both RLS and this explicit filter exclude overdue temporary holds (`expires_at <= now()`)
+  // immediately without waiting for the */15 scheduled cleanup worker.
+  const nowIso = new Date().toISOString();
   const { data: busyWindows, error: busyError } = await supabase
     .from("turf_busy_slots")
-    .select("starts_at, ends_at, source_type")
+    .select("starts_at, ends_at, source_type, expires_at")
     .eq("turf_id", turfId)
     .lt("starts_at", dayEndIso)
-    .gt("ends_at", dayStartIso);
+    .gt("ends_at", dayStartIso)
+    .or(`expires_at.is.null,expires_at.gt.${nowIso}`);
 
   if (busyError) {
     throw mapPostgresError(busyError);
   }
 
-  const busyBookings = (busyWindows ?? [])
+  const nowMs = Date.now();
+  const activeWindows = (busyWindows ?? []).filter(
+    (w) => !w.expires_at || new Date(w.expires_at).getTime() > nowMs,
+  );
+
+  const busyBookings = activeWindows
     .filter((w) => w.source_type === "booked")
     .map((w) => ({ slot_start: w.starts_at, slot_end: w.ends_at }));
-  const blockedRanges = (busyWindows ?? [])
+  const blockedRanges = activeWindows
     .filter((w) => w.source_type === "blocked")
     .map((w) => ({ starts_at: w.starts_at, ends_at: w.ends_at }));
-
-  const nowMs = Date.now();
   const rules = (slotsRes.data ?? []).filter(
     (r) => r.day_of_week === null || r.day_of_week === weekday,
   );
