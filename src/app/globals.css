@@ -99,3 +99,50 @@
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-control);
 }
+
+/* TurfBD Interactive Leaflet Map Overrides */
+.turfbd-leaflet-map .leaflet-popup-content-wrapper,
+.turfbd-leaflet-map .leaflet-popup-tip {
+  background: #151a27;
+  color: #f5f7ff;
+  border: 1px solid #343d53;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+.turfbd-leaflet-map .leaflet-popup-content {
+  margin: 10px 12px;
+}
+
+.turfbd-leaflet-map .leaflet-popup-close-button {
+  color: #b0b9ce !important;
+}
+
+.turfbd-leaflet-map .leaflet-popup-close-button:hover {
+  color: #f5f7ff !important;
+}
+
+.turfbd-leaflet-map .leaflet-control-zoom a {
+  background-color: #151a27;
+  color: #f5f7ff;
+  border-color: #343d53;
+}
+
+.turfbd-leaflet-map .leaflet-control-zoom a:hover {
+  background-color: #202638;
+  color: #ddfc51;
+}
+
+.turfbd-leaflet-map .leaflet-control-attribution {
+  background: rgba(11, 14, 22, 0.82) !important;
+  color: #b0b9ce !important;
+  font-size: 10px;
+}
+
+.turfbd-leaflet-map .leaflet-control-attribution a {
+  color: #c3adff !important;
+}
+
+.turfbd-map-pin-wrapper {
+  background: transparent;
+  border: 0;
+}
