@@ -5,7 +5,9 @@ import { Suspense } from "react";
 import { OwnerCommissionsClient } from "@/components/features/commissions/owner-commissions-client";
 import { getOwnerNavItems } from "@/components/features/owner/owner-nav";
 import { PortalShell, PortalSkeleton } from "@/components/layout/portal-shell";
+import { Alert } from "@/components/ui/alert";
 import { ROLE_DASHBOARD_ROUTES } from "@/lib/config/constants";
+import { ConfigurationError } from "@/lib/errors";
 import { getCurrentUserContext } from "@/services/auth-context.service";
 import { getOwnerCommissionDashboard } from "@/services/commission.service";
 import { getOwnerOverviewMetrics } from "@/services/owner-dashboard.service";
@@ -21,20 +23,32 @@ async function OwnerCommissionsContent() {
   if (user.status === "suspended") redirect("/suspended");
   if (user.role !== "owner") redirect(ROLE_DASHBOARD_ROUTES[user.role]);
 
-  const [dashboard, metrics] = await Promise.all([
-    getOwnerCommissionDashboard(),
-    getOwnerOverviewMetrics(),
-  ]);
+  let configError: string | null = null;
+  let dashboard: Awaited<ReturnType<typeof getOwnerCommissionDashboard>> | null =
+    null;
+  let unreadCount = 0;
+
+  try {
+    const [d, metrics] = await Promise.all([
+      getOwnerCommissionDashboard(),
+      getOwnerOverviewMetrics(),
+    ]);
+    dashboard = d;
+    unreadCount = metrics.unreadNotificationsCount;
+  } catch (error) {
+    if (error instanceof ConfigurationError) {
+      configError = error.message;
+    } else {
+      throw error;
+    }
+  }
 
   return (
     <PortalShell
       portalTitle="Owner Portal"
       user={user}
       logoutRedirect="/owner-login"
-      navItems={getOwnerNavItems(
-        "/owner/commissions",
-        metrics.unreadNotificationsCount,
-      )}
+      navItems={getOwnerNavItems("/owner/commissions", unreadCount)}
     >
       <div className="space-y-6">
         <div>
@@ -47,15 +61,22 @@ async function OwnerCommissionsContent() {
           </p>
         </div>
 
-        <OwnerCommissionsClient
-          outstandingPaisa={dashboard.outstandingPaisa}
-          generatedThisMonthPaisa={dashboard.generatedThisMonthPaisa}
-          totalSettledPaisa={dashboard.totalSettledPaisa}
-          totalGeneratedPaisa={dashboard.totalGeneratedPaisa}
-          ledger={dashboard.ledger}
-          statements={dashboard.statements}
-          settlements={dashboard.settlements}
-        />
+        {configError || !dashboard ? (
+          <Alert variant="error" title="Commission Dashboard Unavailable">
+            {configError ??
+              "Server configuration is incomplete. Commission statements are temporarily unavailable."}
+          </Alert>
+        ) : (
+          <OwnerCommissionsClient
+            outstandingPaisa={dashboard.outstandingPaisa}
+            generatedThisMonthPaisa={dashboard.generatedThisMonthPaisa}
+            totalSettledPaisa={dashboard.totalSettledPaisa}
+            totalGeneratedPaisa={dashboard.totalGeneratedPaisa}
+            ledger={dashboard.ledger}
+            statements={dashboard.statements}
+            settlements={dashboard.settlements}
+          />
+        )}
       </div>
     </PortalShell>
   );

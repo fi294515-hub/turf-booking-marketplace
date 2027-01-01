@@ -17,6 +17,7 @@ import { PortalShell, PortalSkeleton } from "@/components/layout/portal-shell";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { ROLE_DASHBOARD_ROUTES } from "@/lib/config/constants";
+import { ConfigurationError } from "@/lib/errors";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { formatBdtFromPaisa } from "@/lib/utils/currency";
 import { getCurrentUserContext } from "@/services/auth-context.service";
@@ -41,16 +42,49 @@ async function OwnerDashboardContent({
   if (user.role !== "owner") redirect(ROLE_DASHBOARD_ROUTES[user.role]);
 
   const supabase = await createSupabaseServerClient();
-  const [ownerProfileRes, metrics] = await Promise.all([
-    supabase
-      .from("owner_profiles")
-      .select("business_name, business_phone, city, verification_status")
-      .eq("user_id", user.id)
-      .maybeSingle(),
-    getOwnerOverviewMetrics(),
-  ]);
+  let configError: string | null = null;
+  let ownerProfile: {
+    business_name: string | null;
+    business_phone: string | null;
+    city: string | null;
+    verification_status: string | null;
+  } | null = null;
+  let metrics: Awaited<ReturnType<typeof getOwnerOverviewMetrics>> | null = null;
 
-  const ownerProfile = ownerProfileRes.data;
+  try {
+    const [ownerProfileRes, m] = await Promise.all([
+      supabase
+        .from("owner_profiles")
+        .select("business_name, business_phone, city, verification_status")
+        .eq("user_id", user.id)
+        .maybeSingle(),
+      getOwnerOverviewMetrics(),
+    ]);
+    ownerProfile = ownerProfileRes.data;
+    metrics = m;
+  } catch (error) {
+    if (error instanceof ConfigurationError) {
+      configError = error.message;
+    } else {
+      throw error;
+    }
+  }
+
+  if (configError || !metrics) {
+    return (
+      <PortalShell
+        portalTitle="Owner Portal"
+        user={user}
+        logoutRedirect="/owner-login"
+        navItems={getOwnerNavItems("/owner", 0)}
+      >
+        <Alert variant="error" title="Owner Dashboard Temporarily Unavailable">
+          {configError ??
+            "Required server database configuration is incomplete. Critical owner operations are disabled until resolved."}
+        </Alert>
+      </PortalShell>
+    );
+  }
 
   const requestMetrics = [
     {

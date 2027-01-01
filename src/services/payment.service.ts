@@ -9,7 +9,6 @@ import {
   mapPostgresError,
 } from "@/lib/errors";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   ALLOWED_TURF_IMAGE_MIME_TYPES,
   MAX_TURF_IMAGE_BYTES,
@@ -418,51 +417,22 @@ const PAYMENT_DETAIL_SELECT = `
 export async function listScopedPayments(): Promise<PaymentRecordItem[]> {
   const actor = await requireRole(["customer", "owner", "admin"]);
 
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    const adminClient = createSupabaseAdminClient();
-    let query = adminClient
-      .from("customer_payments")
-      .select(PAYMENT_DETAIL_SELECT)
-      .order("created_at", { ascending: false })
-      .limit(150);
-
-    if (actor.role === "customer") {
-      query = query.eq("customer_id", actor.id);
-    } else if (actor.role === "owner") {
-      query = query.eq("owner_id", actor.id);
-    }
-
-    const { data, error } = await query;
-    if (error) throw mapPostgresError(error);
-    return ((data ?? []) as unknown as RawPaymentRow[]).map(mapPaymentRow);
-  }
-
-  const supabase = await createSupabaseServerClient();
-  let fallbackQuery = supabase
+  // Fail closed when SUPABASE_SERVICE_ROLE_KEY is missing — never silently fall back to
+  // an incomplete query without customer/owner identities or signed evidence access.
+  const adminClient = createSupabaseAdminClient();
+  let query = adminClient
     .from("customer_payments")
-    .select(
-      `
-      id, booking_id, customer_id, owner_id, payment_method, amount_bdt,
-      transaction_reference, paid_at, evidence_storage_path, status,
-      rejection_reason, verified_at, created_at,
-      booking:bookings!customer_payments_booking_id_fkey (
-        booking_reference,
-        turf:turfs!bookings_turf_id_fkey ( name, area )
-      ),
-      payment_verification_history ( id, action, from_status, to_status, notes, created_at )
-    `,
-    )
+    .select(PAYMENT_DETAIL_SELECT)
     .order("created_at", { ascending: false })
     .limit(150);
 
   if (actor.role === "customer") {
-    fallbackQuery = fallbackQuery.eq("customer_id", actor.id);
+    query = query.eq("customer_id", actor.id);
   } else if (actor.role === "owner") {
-    fallbackQuery = fallbackQuery.eq("owner_id", actor.id);
+    query = query.eq("owner_id", actor.id);
   }
 
-  const { data, error } = await fallbackQuery;
-
+  const { data, error } = await query;
   if (error) throw mapPostgresError(error);
   return ((data ?? []) as unknown as RawPaymentRow[]).map(mapPaymentRow);
 }

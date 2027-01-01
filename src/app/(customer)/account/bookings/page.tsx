@@ -5,7 +5,9 @@ import { Suspense } from "react";
 import { CustomerBookingsClient } from "@/components/features/booking/customer-bookings-client";
 import { getCustomerNavItems } from "@/components/features/customer/customer-nav";
 import { PortalShell, PortalSkeleton } from "@/components/layout/portal-shell";
+import { Alert } from "@/components/ui/alert";
 import { ROLE_DASHBOARD_ROUTES } from "@/lib/config/constants";
+import { ConfigurationError } from "@/lib/errors";
 import { getCurrentUserContext } from "@/services/auth-context.service";
 import { listCustomerBookings } from "@/services/booking.service";
 import { getUnreadNotificationCount } from "@/services/notification.service";
@@ -32,13 +34,26 @@ async function CustomerBookingsContent({
     redirect(ROLE_DASHBOARD_ROUTES[user.role]);
   }
 
-  const [bookings, policies, reviewedBookingIds, unreadCount] =
-    await Promise.all([
+  let configError: string | null = null;
+  let bookings: Awaited<ReturnType<typeof listCustomerBookings>> = [];
+  let policies = { cashAtVenueEnabled: false };
+  let reviewedBookingIds: string[] = [];
+  let unreadCount = 0;
+
+  try {
+    [bookings, policies, reviewedBookingIds, unreadCount] = await Promise.all([
       listCustomerBookings(),
       getPlatformPolicies(),
       listReviewedBookingIdsForCustomer(),
       getUnreadNotificationCount(),
     ]);
+  } catch (error) {
+    if (error instanceof ConfigurationError) {
+      configError = error.message;
+    } else {
+      throw error;
+    }
+  }
 
   return (
     <PortalShell
@@ -56,12 +71,18 @@ async function CustomerBookingsContent({
           </p>
         </div>
 
-        <CustomerBookingsClient
-          bookings={bookings}
-          createdReference={params.created}
-          cashAtVenueEnabled={policies.cashAtVenueEnabled}
-          reviewedBookingIds={reviewedBookingIds}
-        />
+        {configError ? (
+          <Alert variant="error" title="Bookings Temporarily Unavailable">
+            {configError}
+          </Alert>
+        ) : (
+          <CustomerBookingsClient
+            bookings={bookings}
+            createdReference={params.created}
+            cashAtVenueEnabled={policies.cashAtVenueEnabled}
+            reviewedBookingIds={reviewedBookingIds}
+          />
+        )}
       </div>
     </PortalShell>
   );

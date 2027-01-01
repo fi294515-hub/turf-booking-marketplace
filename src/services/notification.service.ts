@@ -93,7 +93,6 @@ export async function notifyUserExternally(params: {
   subject: string;
   body: string;
 }): Promise<void> {
-  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return;
   try {
     const adminClient = createSupabaseAdminClient();
     const [prefsRes, userRes] = await Promise.all([
@@ -122,8 +121,13 @@ export async function notifyUserExternally(params: {
       subject: params.subject,
       body: params.body,
     });
-  } catch {
-    // External notification failures must never interrupt primary booking/payment operations
+  } catch (error) {
+    // External notification failures must never interrupt primary booking/payment operations,
+    // but configuration failures must always be logged explicitly.
+    console.error("[external-notification-skipped]", {
+      userId: params.userId,
+      error: error instanceof Error ? error.message : String(error),
+    });
   }
 }
 

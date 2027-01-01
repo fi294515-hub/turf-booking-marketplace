@@ -5,7 +5,9 @@ import { Suspense } from "react";
 import { getOwnerNavItems } from "@/components/features/owner/owner-nav";
 import { OwnerPaymentsClient } from "@/components/features/payments/owner-payments-client";
 import { PortalShell, PortalSkeleton } from "@/components/layout/portal-shell";
+import { Alert } from "@/components/ui/alert";
 import { ROLE_DASHBOARD_ROUTES } from "@/lib/config/constants";
+import { ConfigurationError } from "@/lib/errors";
 import { getCurrentUserContext } from "@/services/auth-context.service";
 import { getOwnerOverviewMetrics } from "@/services/owner-dashboard.service";
 import { listScopedPayments } from "@/services/payment.service";
@@ -21,20 +23,31 @@ async function OwnerPaymentsContent() {
   if (user.status === "suspended") redirect("/suspended");
   if (user.role !== "owner") redirect(ROLE_DASHBOARD_ROUTES[user.role]);
 
-  const [payments, metrics] = await Promise.all([
-    listScopedPayments(),
-    getOwnerOverviewMetrics(),
-  ]);
+  let configError: string | null = null;
+  let payments: Awaited<ReturnType<typeof listScopedPayments>> = [];
+  let unreadCount = 0;
+
+  try {
+    const [p, metrics] = await Promise.all([
+      listScopedPayments(),
+      getOwnerOverviewMetrics(),
+    ]);
+    payments = p;
+    unreadCount = metrics.unreadNotificationsCount;
+  } catch (error) {
+    if (error instanceof ConfigurationError) {
+      configError = error.message;
+    } else {
+      throw error;
+    }
+  }
 
   return (
     <PortalShell
       portalTitle="Owner Portal"
       user={user}
       logoutRedirect="/owner-login"
-      navItems={getOwnerNavItems(
-        "/owner/payments",
-        metrics.unreadNotificationsCount,
-      )}
+      navItems={getOwnerNavItems("/owner/payments", unreadCount)}
     >
       <div className="space-y-6">
         <div>
@@ -48,7 +61,13 @@ async function OwnerPaymentsContent() {
           </p>
         </div>
 
-        <OwnerPaymentsClient payments={payments} />
+        {configError ? (
+          <Alert variant="error" title="Payment Verification Unavailable">
+            {configError}
+          </Alert>
+        ) : (
+          <OwnerPaymentsClient payments={payments} />
+        )}
       </div>
     </PortalShell>
   );

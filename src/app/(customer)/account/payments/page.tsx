@@ -5,11 +5,13 @@ import { Suspense } from "react";
 import { getCustomerNavItems } from "@/components/features/customer/customer-nav";
 import { EvidenceLinkButton } from "@/components/features/payments/evidence-link-button";
 import { PortalShell, PortalSkeleton } from "@/components/layout/portal-shell";
+import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import {
   PAYMENT_STATUS_LABELS,
   ROLE_DASHBOARD_ROUTES,
 } from "@/lib/config/constants";
+import { ConfigurationError } from "@/lib/errors";
 import {
   formatBdtFromPaisa,
   parseNumericStringToPaisa,
@@ -33,10 +35,22 @@ async function CustomerPaymentsContent() {
     redirect(ROLE_DASHBOARD_ROUTES[user.role]);
   }
 
-  const [payments, unreadCount] = await Promise.all([
-    listScopedPayments(),
-    getUnreadNotificationCount(),
-  ]);
+  let configError: string | null = null;
+  let payments: Awaited<ReturnType<typeof listScopedPayments>> = [];
+  let unreadCount = 0;
+
+  try {
+    [payments, unreadCount] = await Promise.all([
+      listScopedPayments(),
+      getUnreadNotificationCount(),
+    ]);
+  } catch (error) {
+    if (error instanceof ConfigurationError) {
+      configError = error.message;
+    } else {
+      throw error;
+    }
+  }
 
   return (
     <PortalShell
@@ -54,7 +68,11 @@ async function CustomerPaymentsContent() {
           </p>
         </div>
 
-        {payments.length === 0 ? (
+        {configError ? (
+          <Alert variant="error" title="Payment Records Temporarily Unavailable">
+            {configError}
+          </Alert>
+        ) : payments.length === 0 ? (
           <div className="rounded-xl border border-dashed border-control bg-paper p-10 text-center text-sm text-muted">
             No payment records submitted yet. Submit payment details from{" "}
             <strong>My Bookings</strong> once a turf owner accepts your booking
