@@ -13,8 +13,10 @@ import {
 } from "@/lib/utils/currency";
 import { formatDhakaDateTime } from "@/lib/utils/datetime";
 import { PAYMENT_METHOD_LABELS } from "@/lib/validators/payment";
+import type { CommissionAccountingPolicy } from "@/lib/validators/commission";
 import type {
   CommissionLedgerItem,
+  CommissionReconciliationStatus,
   CommissionSettlementPaymentItem,
   CommissionStatementItem,
   OwnerCommissionSummaryRow,
@@ -26,6 +28,8 @@ interface AdminCommissionsClientProps {
   totalAdjustmentsPaisa: number;
   totalSettledPaisa: number;
   totalOutstandingPaisa: number;
+  reconciliation: CommissionReconciliationStatus;
+  accountingPolicy: CommissionAccountingPolicy;
   ownerSummaries: OwnerCommissionSummaryRow[];
   statements: CommissionStatementItem[];
   settlements: CommissionSettlementPaymentItem[];
@@ -58,7 +62,7 @@ function getSettlementStatusVariant(
 ): "success" | "warning" | "danger" | "neutral" {
   if (status === "confirmed") return "success";
   if (status === "submitted") return "warning";
-  if (status === "rejected") return "danger";
+  if (status === "rejected" || status === "reversed") return "danger";
   return "neutral";
 }
 
@@ -76,6 +80,8 @@ export function AdminCommissionsClient({
   totalAdjustmentsPaisa,
   totalSettledPaisa,
   totalOutstandingPaisa,
+  reconciliation,
+  accountingPolicy,
   ownerSummaries,
   statements,
   settlements,
@@ -102,6 +108,20 @@ export function AdminCommissionsClient({
     String(policies.customerPaymentDeadlineMinutes),
   );
   const [cashEnabled, setCashEnabled] = useState(policies.cashAtVenueEnabled);
+  const [accrualTrigger, setAccrualTrigger] = useState<
+    "payment_verified" | "booking_completed"
+  >(accountingPolicy.accrualTrigger);
+  const [reverseOnCancellation, setReverseOnCancellation] = useState(
+    accountingPolicy.reverseOnCancellation,
+  );
+  const [reverseOnRefundApproved, setReverseOnRefundApproved] = useState(
+    accountingPolicy.reverseOnRefundApproved,
+  );
+  const [noShowCommissionRule, setNoShowCommissionRule] = useState<
+    "keep_accrual" | "reverse_accrual"
+  >(accountingPolicy.noShowCommissionRule);
+  const [requireSessionEndForCompletion, setRequireSessionEndForCompletion] =
+    useState(accountingPolicy.requireSessionEndForCompletion);
   const [policyReason, setPolicyReason] = useState("");
   const [savingPolicy, setSavingPolicy] = useState(false);
 
@@ -136,11 +156,16 @@ export function AdminCommissionsClient({
   const [adjReason, setAdjReason] = useState("");
   const [savingAdjustment, setSavingAdjustment] = useState(false);
 
-  // 5. Settlement confirmation state
+  // 5. Settlement confirmation & reversal state
   const [processingPaymentId, setProcessingPaymentId] = useState<string | null>(
     null,
   );
   const [rejectNotes, setRejectNotes] = useState<Record<string, string>>({});
+  const [adjIdempotencyKey, setAdjIdempotencyKey] = useState<string>(() =>
+    typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? `adj-${crypto.randomUUID()}`
+      : `adj-${Date.now()}`,
+  );
 
   const pendingSettlements = settlements.filter(
     (s) => s.status === "submitted",
@@ -161,6 +186,13 @@ export function AdminCommissionsClient({
           ownerResponseDeadlineMinutes: Number(ownerDeadline),
           customerPaymentDeadlineMinutes: Number(customerDeadline),
           cashAtVenueEnabled: cashEnabled,
+          commissionAccountingPolicy: {
+            accrualTrigger,
+            reverseOnCancellation,
+            reverseOnRefundApproved,
+            noShowCommissionRule,
+            requireSessionEndForCompletion,
+          },
           reason: policyReason,
         }),
       });
@@ -275,6 +307,7 @@ export function AdminCommissionsClient({
           amountBdt: adjAmount,
           statementId: adjStatementId || null,
           reason: adjReason,
+          idempotencyKey: adjIdempotencyKey,
         }),
       });
       const payload = (await response.json()) as {
@@ -291,6 +324,11 @@ export function AdminCommissionsClient({
       );
       setAdjAmount("");
       setAdjReason("");
+      setAdjIdempotencyKey(
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? `adj-${crypto.randomUUID()}`
+          : `adj-${Date.now()}`,
+      );
       setActiveTab("ledger");
       router.refresh();
     } catch {
@@ -344,18 +382,80 @@ export function AdminCommissionsClient({
     }
   }
 
+  async function handleReverseSettlement(commissionPaymentId: string) {
+    const reason = window.prompt(
+      "Enter mandatory reason for reversing this confirmed settlement (min 5 chars):",
+    );
+    if (!reason || reason.trim().length < 5) return;
+
+    setProcessingPaymentId(commissionPaymentId);
+    setBannerError(null);
+    setBannerSuccess(null);
+
+    try {
+      const response = await fetch(
+        "/api/admin/commissions/settlements/reverse",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            commissionPaymentId,
+            reason: reason.trim(),
+          }),
+        },
+      );
+      const payload = (await response.json()) as {
+        error?: { message?: string };
+      };
+      if (!response.ok) {
+        setBannerError(
+          payload.error?.message ?? "Failed to reverse settlement.",
+        );
+        return;
+      }
+      setBannerSuccess(
+        "Confirmed settlement reversed via immutable positive ledger entry.",
+      );
+      router.refresh();
+    } catch {
+      setBannerError("Network error while reversing settlement.");
+    } finally {
+      setProcessingPaymentId(null);
+    }
+  }
+
   const ownerStatementsForAdj = statements.filter(
     (s) => s.ownerId === adjOwnerId,
   );
 
   return (
     <div className="space-y-6">
-      {/* Header Actions: CSV Exports */}
+      {/* Header Actions & Server-Side Reconciliation Invariant */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3 shadow-xs">
-        <p className="text-xs text-muted">
-          All financial figures are computed server-side from the immutable
-          PostgreSQL commission ledger using exact decimal arithmetic.
-        </p>
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant={reconciliation.reconciled ? "success" : "danger"}>
+              {reconciliation.reconciled
+                ? "Ledger Reconciled (0 Discrepancy)"
+                : `Reconciliation Discrepancy: ${formatBdtFromPaisa(Math.abs(reconciliation.discrepancyPaisa))}`}
+            </Badge>
+            {reconciliation.creditBalancePaisa > 0 && (
+              <Badge variant="info">
+                Owner Credit Balance:{" "}
+                {formatBdtFromPaisa(reconciliation.creditBalancePaisa)}
+              </Badge>
+            )}
+          </div>
+          <p className="text-xs text-muted">
+            Server-side invariant: Generated (
+            {formatBdtFromPaisa(totalGeneratedPaisa)}) + Adjustments/Reversals (
+            {totalAdjustmentsPaisa < 0 ? "-" : ""}
+            {formatBdtFromPaisa(Math.abs(totalAdjustmentsPaisa))}) &minus;
+            Settled ({formatBdtFromPaisa(totalSettledPaisa)}) = Net{" "}
+            {reconciliation.formulaNetPaisa < 0 ? "-" : ""}
+            {formatBdtFromPaisa(Math.abs(reconciliation.formulaNetPaisa))}
+          </p>
+        </div>
         <div className="flex flex-wrap gap-2">
           <a
             href="/api/admin/commissions/export?type=summary"
@@ -556,6 +656,99 @@ export function AdminCommissionsClient({
               />
               Allow Cash at Venue payment workflow
             </label>
+
+            <div className="space-y-2 rounded-lg border border-line bg-paper p-3">
+              <p className="text-xs font-semibold text-ink">
+                Commission Accounting Rules
+              </p>
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="accrual-trigger-select"
+                    className="mb-1 block text-[11px] font-medium text-muted"
+                  >
+                    Accrual Eligibility Event
+                  </label>
+                  <select
+                    id="accrual-trigger-select"
+                    value={accrualTrigger}
+                    onChange={(e) =>
+                      setAccrualTrigger(
+                        e.target.value as
+                          | "payment_verified"
+                          | "booking_completed",
+                      )
+                    }
+                    className="w-full rounded-lg border border-control bg-surface px-2.5 py-1.5 text-xs text-ink"
+                  >
+                    <option value="payment_verified">
+                      On Payment Verified (Immediate)
+                    </option>
+                    <option value="booking_completed">
+                      On Booking Completed (Completion-Based)
+                    </option>
+                  </select>
+                </div>
+                <div>
+                  <label
+                    htmlFor="noshow-rule-select"
+                    className="mb-1 block text-[11px] font-medium text-muted"
+                  >
+                    No-Show Commission Treatment
+                  </label>
+                  <select
+                    id="noshow-rule-select"
+                    value={noShowCommissionRule}
+                    onChange={(e) =>
+                      setNoShowCommissionRule(
+                        e.target.value as "keep_accrual" | "reverse_accrual",
+                      )
+                    }
+                    className="w-full rounded-lg border border-control bg-surface px-2.5 py-1.5 text-xs text-ink"
+                  >
+                    <option value="keep_accrual">
+                      Keep Accrual (Paid No-Show)
+                    </option>
+                    <option value="reverse_accrual">
+                      Reverse Accrual on No-Show
+                    </option>
+                  </select>
+                </div>
+              </div>
+              <div className="space-y-1.5 pt-1 text-xs text-muted">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={reverseOnCancellation}
+                    onChange={(e) => setReverseOnCancellation(e.target.checked)}
+                    className="h-3.5 w-3.5 rounded border-control"
+                  />
+                  Auto-reverse accrued commission on approved cancellation
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={reverseOnRefundApproved}
+                    onChange={(e) =>
+                      setReverseOnRefundApproved(e.target.checked)
+                    }
+                    className="h-3.5 w-3.5 rounded border-control"
+                  />
+                  Auto-reverse commission proportionally on approved refund
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={requireSessionEndForCompletion}
+                    onChange={(e) =>
+                      setRequireSessionEndForCompletion(e.target.checked)
+                    }
+                    className="h-3.5 w-3.5 rounded border-control"
+                  />
+                  Block owners from marking bookings completed before session end
+                </label>
+              </div>
+            </div>
 
             <Input
               id="global-policy-reason"
@@ -971,7 +1164,7 @@ export function AdminCommissionsClient({
                     <th className="px-4 py-3">Amount</th>
                     <th className="px-4 py-3">Status</th>
                     <th className="px-4 py-3">Submitted / Confirmed</th>
-                    <th className="px-4 py-3">Notes</th>
+                    <th className="px-4 py-3">Notes &amp; Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line/70">
@@ -1003,9 +1196,27 @@ export function AdminCommissionsClient({
                             Confirmed {formatDhakaDateTime(pay.confirmedAt)}
                           </p>
                         )}
+                        {pay.reversedAt && (
+                          <p className="text-[10px] text-rose-300">
+                            Reversed {formatDhakaDateTime(pay.reversedAt)}
+                          </p>
+                        )}
                       </td>
                       <td className="px-4 py-3 text-muted">
-                        {pay.notes ?? "—"}
+                        <div className="space-y-1.5">
+                          <p>{pay.reversalReason ?? pay.notes ?? "—"}</p>
+                          {pay.status === "confirmed" && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="danger"
+                              disabled={processingPaymentId === pay.id}
+                              onClick={() => handleReverseSettlement(pay.id)}
+                            >
+                              Reverse Settlement
+                            </Button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}

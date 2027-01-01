@@ -466,48 +466,158 @@ export type Database = {
           },
         ]
       }
+      collusion_signals: {
+        Row: {
+          blocked_period_id: string | null
+          booking_id: string | null
+          created_at: string
+          customer_id: string | null
+          details: NonNullable<Json>
+          id: string
+          owner_id: string
+          review_notes: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          severity: string
+          signal_type: string
+          status: string
+          turf_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          blocked_period_id?: string | null
+          booking_id?: string | null
+          created_at?: string
+          customer_id?: string | null
+          details?: NonNullable<Json>
+          id?: string
+          owner_id: string
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          severity?: string
+          signal_type: string
+          status?: string
+          turf_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          blocked_period_id?: string | null
+          booking_id?: string | null
+          created_at?: string
+          customer_id?: string | null
+          details?: NonNullable<Json>
+          id?: string
+          owner_id?: string
+          review_notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          severity?: string
+          signal_type?: string
+          status?: string
+          turf_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "collusion_signals_blocked_period_id_fkey"
+            columns: ["blocked_period_id"]
+            isOneToOne: false
+            referencedRelation: "blocked_periods"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "collusion_signals_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "collusion_signals_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "collusion_signals_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "collusion_signals_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "collusion_signals_turf_id_fkey"
+            columns: ["turf_id"]
+            isOneToOne: false
+            referencedRelation: "turfs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       commission_ledger: {
         Row: {
           booking_id: string | null
           commission_amount_bdt: number
+          commission_payment_id: string | null
           commission_rate: number
           created_at: string
           created_by: string | null
           eligible_booking_amount_bdt: number
           entry_type: Database["public"]["Enums"]["commission_entry_type"]
           id: string
+          idempotency_key: string | null
           owner_id: string
           reason: string | null
+          refund_request_id: string | null
           settlement_reference: string | null
+          source_event: string | null
           statement_id: string | null
         }
         ComputedFields: never
         Insert: {
           booking_id?: string | null
           commission_amount_bdt: number
+          commission_payment_id?: string | null
           commission_rate: number
           created_at?: string
           created_by?: string | null
           eligible_booking_amount_bdt: number
           entry_type: Database["public"]["Enums"]["commission_entry_type"]
           id?: string
+          idempotency_key?: string | null
           owner_id: string
           reason?: string | null
+          refund_request_id?: string | null
           settlement_reference?: string | null
+          source_event?: string | null
           statement_id?: string | null
         }
         Update: {
           booking_id?: string | null
           commission_amount_bdt?: number
+          commission_payment_id?: string | null
           commission_rate?: number
           created_at?: string
           created_by?: string | null
           eligible_booking_amount_bdt?: number
           entry_type?: Database["public"]["Enums"]["commission_entry_type"]
           id?: string
+          idempotency_key?: string | null
           owner_id?: string
           reason?: string | null
+          refund_request_id?: string | null
           settlement_reference?: string | null
+          source_event?: string | null
           statement_id?: string | null
         }
         Relationships: [
@@ -516,6 +626,13 @@ export type Database = {
             columns: ["booking_id"]
             isOneToOne: false
             referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commission_ledger_commission_payment_id_fkey"
+            columns: ["commission_payment_id"]
+            isOneToOne: false
+            referencedRelation: "commission_payments"
             referencedColumns: ["id"]
           },
           {
@@ -530,6 +647,13 @@ export type Database = {
             columns: ["owner_id"]
             isOneToOne: false
             referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commission_ledger_refund_request_id_fkey"
+            columns: ["refund_request_id"]
+            isOneToOne: false
+            referencedRelation: "refund_requests"
             referencedColumns: ["id"]
           },
           {
@@ -549,10 +673,15 @@ export type Database = {
           created_at: string
           evidence_storage_path: string | null
           id: string
+          idempotency_key: string | null
+          normalized_tx_ref: string | null
           notes: string | null
           owner_id: string
           paid_at: string | null
           payment_method: Database["public"]["Enums"]["payment_method"]
+          reversal_reason: string | null
+          reversed_at: string | null
+          reversed_by: string | null
           statement_id: string | null
           status: string
           submitted_by: string
@@ -567,10 +696,15 @@ export type Database = {
           created_at?: string
           evidence_storage_path?: string | null
           id?: string
+          idempotency_key?: string | null
+          normalized_tx_ref?: never
           notes?: string | null
           owner_id: string
           paid_at?: string | null
           payment_method: Database["public"]["Enums"]["payment_method"]
+          reversal_reason?: string | null
+          reversed_at?: string | null
+          reversed_by?: string | null
           statement_id?: string | null
           status?: string
           submitted_by: string
@@ -584,10 +718,15 @@ export type Database = {
           created_at?: string
           evidence_storage_path?: string | null
           id?: string
+          idempotency_key?: string | null
+          normalized_tx_ref?: never
           notes?: string | null
           owner_id?: string
           paid_at?: string | null
           payment_method?: Database["public"]["Enums"]["payment_method"]
+          reversal_reason?: string | null
+          reversed_at?: string | null
+          reversed_by?: string | null
           statement_id?: string | null
           status?: string
           submitted_by?: string
@@ -605,6 +744,13 @@ export type Database = {
           {
             foreignKeyName: "commission_payments_owner_id_fkey"
             columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "commission_payments_reversed_by_fkey"
+            columns: ["reversed_by"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["id"]
@@ -850,6 +996,7 @@ export type Database = {
           against_user_id: string | null
           assigned_admin_id: string | null
           booking_id: string
+          category: string
           created_at: string
           description: string
           evidence_storage_paths: string[]
@@ -870,6 +1017,7 @@ export type Database = {
           against_user_id?: string | null
           assigned_admin_id?: string | null
           booking_id: string
+          category?: string
           created_at?: string
           description: string
           evidence_storage_paths?: string[]
@@ -889,6 +1037,7 @@ export type Database = {
           against_user_id?: string | null
           assigned_admin_id?: string | null
           booking_id?: string
+          category?: string
           created_at?: string
           description?: string
           evidence_storage_paths?: string[]
@@ -936,6 +1085,72 @@ export type Database = {
           {
             foreignKeyName: "disputes_resolved_by_fkey"
             columns: ["resolved_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dr_verification_logs: {
+        Row: {
+          conducted_by: string | null
+          created_at: string
+          financial_reconciliation_verified: boolean
+          id: string
+          measured_rpo_minutes: number | null
+          measured_rto_minutes: number | null
+          notes: string | null
+          passed: boolean
+          record_type: string
+          restored_to_target: string | null
+          row_counts: NonNullable<Json>
+          sha256_checksum: string | null
+          storage_path: string | null
+          storage_recovery_verified: boolean
+          target_rpo_minutes: number
+          target_rto_minutes: number
+        }
+        ComputedFields: never
+        Insert: {
+          conducted_by?: string | null
+          created_at?: string
+          financial_reconciliation_verified?: boolean
+          id?: string
+          measured_rpo_minutes?: number | null
+          measured_rto_minutes?: number | null
+          notes?: string | null
+          passed?: boolean
+          record_type: string
+          restored_to_target?: string | null
+          row_counts?: NonNullable<Json>
+          sha256_checksum?: string | null
+          storage_path?: string | null
+          storage_recovery_verified?: boolean
+          target_rpo_minutes?: number
+          target_rto_minutes?: number
+        }
+        Update: {
+          conducted_by?: string | null
+          created_at?: string
+          financial_reconciliation_verified?: boolean
+          id?: string
+          measured_rpo_minutes?: number | null
+          measured_rto_minutes?: number | null
+          notes?: string | null
+          passed?: boolean
+          record_type?: string
+          restored_to_target?: string | null
+          row_counts?: NonNullable<Json>
+          sha256_checksum?: string | null
+          storage_path?: string | null
+          storage_recovery_verified?: boolean
+          target_rpo_minutes?: number
+          target_rto_minutes?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dr_verification_logs_conducted_by_fkey"
+            columns: ["conducted_by"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["id"]
@@ -1041,7 +1256,14 @@ export type Database = {
       }
       owner_profiles: {
         Row: {
+          agreement_accepted_by: string | null
+          agreement_signed: boolean
+          agreement_signed_at: string | null
+          agreement_signed_ip: string | null
+          agreement_version: string | null
           business_address: string | null
+          business_doc_verified: boolean
+          business_doc_verified_at: string | null
           business_name: string
           business_phone: string
           city: string
@@ -1051,12 +1273,21 @@ export type Database = {
           invited_at: string | null
           invited_by: string | null
           nid_number: string | null
+          nid_verified: boolean
+          nid_verified_at: string | null
+          payout_account_verified: boolean
           payout_bank_details: Json | null
           payout_bkash_number: string | null
           payout_nagad_number: string | null
+          payout_verified_at: string | null
+          phone_verified: boolean
+          phone_verified_at: string | null
           trade_license_number: string | null
           updated_at: string
           user_id: string
+          venue_physically_verified: boolean
+          venue_verification_method: string | null
+          venue_verified_at: string | null
           verification_notes: string | null
           verification_status: string
           verified_at: string | null
@@ -1064,7 +1295,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          agreement_accepted_by?: string | null
+          agreement_signed?: boolean
+          agreement_signed_at?: string | null
+          agreement_signed_ip?: string | null
+          agreement_version?: string | null
           business_address?: string | null
+          business_doc_verified?: boolean
+          business_doc_verified_at?: string | null
           business_name: string
           business_phone: string
           city?: string
@@ -1074,19 +1312,35 @@ export type Database = {
           invited_at?: string | null
           invited_by?: string | null
           nid_number?: string | null
+          nid_verified?: boolean
+          nid_verified_at?: string | null
+          payout_account_verified?: boolean
           payout_bank_details?: Json | null
           payout_bkash_number?: string | null
           payout_nagad_number?: string | null
+          payout_verified_at?: string | null
+          phone_verified?: boolean
+          phone_verified_at?: string | null
           trade_license_number?: string | null
           updated_at?: string
           user_id: string
+          venue_physically_verified?: boolean
+          venue_verification_method?: string | null
+          venue_verified_at?: string | null
           verification_notes?: string | null
           verification_status?: string
           verified_at?: string | null
           verified_by?: string | null
         }
         Update: {
+          agreement_accepted_by?: string | null
+          agreement_signed?: boolean
+          agreement_signed_at?: string | null
+          agreement_signed_ip?: string | null
+          agreement_version?: string | null
           business_address?: string | null
+          business_doc_verified?: boolean
+          business_doc_verified_at?: string | null
           business_name?: string
           business_phone?: string
           city?: string
@@ -1096,18 +1350,34 @@ export type Database = {
           invited_at?: string | null
           invited_by?: string | null
           nid_number?: string | null
+          nid_verified?: boolean
+          nid_verified_at?: string | null
+          payout_account_verified?: boolean
           payout_bank_details?: Json | null
           payout_bkash_number?: string | null
           payout_nagad_number?: string | null
+          payout_verified_at?: string | null
+          phone_verified?: boolean
+          phone_verified_at?: string | null
           trade_license_number?: string | null
           updated_at?: string
           user_id?: string
+          venue_physically_verified?: boolean
+          venue_verification_method?: string | null
+          venue_verified_at?: string | null
           verification_notes?: string | null
           verification_status?: string
           verified_at?: string | null
           verified_by?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "owner_profiles_agreement_accepted_by_fkey"
+            columns: ["agreement_accepted_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "owner_profiles_invited_by_fkey"
             columns: ["invited_by"]
@@ -1125,6 +1395,80 @@ export type Database = {
           {
             foreignKeyName: "owner_profiles_verified_by_fkey"
             columns: ["verified_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      owner_verification_documents: {
+        Row: {
+          created_at: string
+          document_type: string
+          file_sha256: string
+          file_size_bytes: number
+          id: string
+          mime_type: string
+          owner_id: string
+          review_notes: string | null
+          review_status: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          storage_path: string
+          updated_at: string
+          uploaded_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          document_type: string
+          file_sha256: string
+          file_size_bytes: number
+          id?: string
+          mime_type: string
+          owner_id: string
+          review_notes?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          storage_path: string
+          updated_at?: string
+          uploaded_by: string
+        }
+        Update: {
+          created_at?: string
+          document_type?: string
+          file_sha256?: string
+          file_size_bytes?: number
+          id?: string
+          mime_type?: string
+          owner_id?: string
+          review_notes?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          storage_path?: string
+          updated_at?: string
+          uploaded_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "owner_verification_documents_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "owner_verification_documents_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "owner_verification_documents_uploaded_by_fkey"
+            columns: ["uploaded_by"]
             isOneToOne: false
             referencedRelation: "users"
             referencedColumns: ["id"]
@@ -2009,6 +2353,10 @@ export type Database = {
           review_id: string
         }[]
       }
+      engine_admin_owner_integrity_report: {
+        Args: { p_days?: number }
+        Returns: Json
+      }
       engine_admin_reconcile_payment: {
         Args: {
           p_admin_id: string
@@ -2043,6 +2391,18 @@ export type Database = {
         }
         Returns: {
           dispute_id: string
+          status: string
+        }[]
+      }
+      engine_admin_reverse_commission_payment: {
+        Args: {
+          p_admin_id: string
+          p_commission_payment_id: string
+          p_reason: string
+        }
+        Returns: {
+          commission_payment_id: string
+          ledger_id: string
           status: string
         }[]
       }
@@ -2178,6 +2538,7 @@ export type Database = {
       engine_open_dispute: {
         Args: {
           p_booking_id: string
+          p_category?: string
           p_customer_id: string
           p_description: string
           p_subject: string
@@ -2222,6 +2583,7 @@ export type Database = {
       engine_owner_submit_commission_payment: {
         Args: {
           p_amount_bdt: number
+          p_idempotency_key?: string
           p_notes?: string
           p_owner_id: string
           p_payment_method: Database["public"]["Enums"]["payment_method"]
@@ -2231,6 +2593,7 @@ export type Database = {
         Returns: {
           commission_payment_id: string
           status: string
+          was_idempotent_replay: boolean
         }[]
       }
       engine_owner_verify_payment: {
@@ -2256,6 +2619,7 @@ export type Database = {
           p_amount_bdt: number
           p_booking_id?: string
           p_entry_type: Database["public"]["Enums"]["commission_entry_type"]
+          p_idempotency_key?: string
           p_owner_id: string
           p_reason: string
           p_statement_id?: string
@@ -2265,6 +2629,7 @@ export type Database = {
           entry_type: Database["public"]["Enums"]["commission_entry_type"]
           ledger_id: string
           owner_id: string
+          was_idempotent_replay: boolean
         }[]
       }
       engine_report_review: {

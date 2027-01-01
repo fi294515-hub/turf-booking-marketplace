@@ -180,6 +180,24 @@ export async function createTurfByAdmin(input: AdminCreateTurfInput) {
   }
 
   const isImmediateApprove = input.initialStatus === "approved";
+
+  if (isImmediateApprove) {
+    const { data: ownerProfile } = await adminClient
+      .from("owner_profiles")
+      .select("verification_status, agreement_signed, business_name")
+      .eq("user_id", input.ownerId)
+      .maybeSingle();
+
+    if (
+      !ownerProfile ||
+      ownerProfile.verification_status !== "verified" ||
+      !ownerProfile.agreement_signed
+    ) {
+      throw new ValidationError(
+        "Cannot immediately approve a turf for an unverified owner. Complete the 6-step Owner KYC/KYB checklist and signed Owner Agreement in Admin → Owners first, or create the turf as Pending Review.",
+      );
+    }
+  }
   const nowIso = new Date().toISOString();
 
   const { data: created, error: insertError } = await adminClient
@@ -268,12 +286,30 @@ export async function transitionTurfApprovalByAdmin(
 
   const { data: turf, error: fetchError } = await adminClient
     .from("turfs")
-    .select("id, name, approval_status, is_active")
+    .select("id, name, owner_id, approval_status, is_active")
     .eq("id", input.turfId)
     .maybeSingle();
 
   if (fetchError) throw mapPostgresError(fetchError);
   if (!turf) throw new NotFoundError("Turf listing not found.");
+
+  if (input.action === "approve" || input.action === "reactivate") {
+    const { data: ownerProfile } = await adminClient
+      .from("owner_profiles")
+      .select("verification_status, agreement_signed, business_name")
+      .eq("user_id", turf.owner_id)
+      .maybeSingle();
+
+    if (
+      !ownerProfile ||
+      ownerProfile.verification_status !== "verified" ||
+      !ownerProfile.agreement_signed
+    ) {
+      throw new ValidationError(
+        `Turf "${turf.name}" cannot be published until owner "${ownerProfile?.business_name ?? "Assigned Owner"}" completes full KYC/KYB verification and signs the Owner Platform & Commission Agreement.`,
+      );
+    }
+  }
 
   const fromStatus = turf.approval_status as TurfApprovalStatus;
   let nextStatus: TurfApprovalStatus;

@@ -12,6 +12,14 @@ export const generateStatementsSchema = z.object({
     .regex(/^\d{4}-\d{2}$/, "Statement month must use YYYY-MM format"),
 });
 
+export const commissionAccountingPolicySchema = z.object({
+  accrualTrigger: z.enum(["payment_verified", "booking_completed"]),
+  reverseOnCancellation: z.boolean(),
+  reverseOnRefundApproved: z.boolean(),
+  noShowCommissionRule: z.enum(["keep_accrual", "reverse_accrual"]),
+  requireSessionEndForCompletion: z.boolean(),
+});
+
 export const commissionAdjustmentSchema = z
   .object({
     ownerId: uuidSchema,
@@ -29,6 +37,7 @@ export const commissionAdjustmentSchema = z
       .max(500),
     bookingId: uuidSchema.optional().nullable(),
     statementId: uuidSchema.optional().nullable(),
+    idempotencyKey: z.string().trim().min(8).max(120).optional().nullable(),
   })
   .refine((d) => d.entryType !== "reversal" || d.amountBdt < 0, {
     message: "Reversal amount must be negative (e.g. -200)",
@@ -45,6 +54,7 @@ export const ownerSubmitSettlementSchema = z.object({
     .max(100),
   statementId: uuidSchema.optional().nullable(),
   notes: z.string().trim().max(400).optional().nullable(),
+  idempotencyKey: z.string().trim().min(8).max(120).optional().nullable(),
 });
 
 export const adminConfirmSettlementSchema = z
@@ -63,11 +73,21 @@ export const adminConfirmSettlementSchema = z
     },
   );
 
+export const adminReverseSettlementSchema = z.object({
+  commissionPaymentId: uuidSchema,
+  reason: z
+    .string()
+    .trim()
+    .min(5, "Provide a settlement reversal reason of at least 5 characters")
+    .max(500),
+});
+
 export const updateGlobalPoliciesSchema = z.object({
   defaultCommissionPercent: z.coerce.number().min(0).max(50).optional(),
   ownerResponseDeadlineMinutes: z.coerce.number().int().min(1).max(1440).optional(),
   customerPaymentDeadlineMinutes: z.coerce.number().int().min(1).max(1440).optional(),
   cashAtVenueEnabled: z.boolean().optional(),
+  commissionAccountingPolicy: commissionAccountingPolicySchema.optional(),
   reason: z.string().trim().min(5).max(300),
 });
 
@@ -95,6 +115,8 @@ export type GenerateStatementsInput = z.infer<typeof generateStatementsSchema>;
 export type CommissionAdjustmentInput = z.infer<typeof commissionAdjustmentSchema>;
 export type OwnerSubmitSettlementInput = z.infer<typeof ownerSubmitSettlementSchema>;
 export type AdminConfirmSettlementInput = z.infer<typeof adminConfirmSettlementSchema>;
+export type AdminReverseSettlementInput = z.infer<typeof adminReverseSettlementSchema>;
+export type CommissionAccountingPolicy = z.infer<typeof commissionAccountingPolicySchema>;
 export type UpdateGlobalPoliciesInput = z.infer<typeof updateGlobalPoliciesSchema>;
 export type UpdateOwnerCommissionRateInput = z.infer<
   typeof updateOwnerCommissionRateSchema

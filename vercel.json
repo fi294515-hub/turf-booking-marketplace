@@ -13,6 +13,12 @@
       "timezone": "Asia/Dhaka",
       "path": "/api/schedules/booking-reminders",
       "requestMethod": "POST"
+    },
+    "daily-financial-archive": {
+      "schedule": "0 2 * * *",
+      "timezone": "Asia/Dhaka",
+      "path": "/api/schedules/financial-archive",
+      "requestMethod": "POST"
     }
   }
 }

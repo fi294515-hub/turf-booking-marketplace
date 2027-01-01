@@ -3,8 +3,10 @@
 import {
   CheckCircle2,
   Edit3,
+  FileCheck2,
   Loader2,
   ShieldAlert,
+  Upload,
   UserPlus,
   XCircle,
 } from "lucide-react";
@@ -15,7 +17,17 @@ import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import type { OwnerVerificationDocType } from "@/lib/validators/admin";
 import type { AdminOwnerListItem } from "@/services/admin-owners.service";
+
+const DOC_TYPE_LABELS: Record<OwnerVerificationDocType, string> = {
+  nid_front: "National ID (Front)",
+  nid_back: "National ID (Back)",
+  trade_license: "Trade License",
+  venue_ownership_or_lease: "Facility Ownership / Lease",
+  payout_account_proof: "Bank / bKash / Nagad Ownership Proof",
+  signed_agreement: "Signed Owner-Platform Agreement",
+};
 
 interface OwnerManagementClientProps {
   owners: AdminOwnerListItem[];
@@ -53,13 +65,45 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
   const [editCommission, setEditCommission] = useState("");
   const [editEffDate, setEditEffDate] = useState("");
 
+  // KYC / KYB Verification Checklist panel state
+  const [verifyingOwner, setVerifyingOwner] =
+    useState<AdminOwnerListItem | null>(null);
+  const [kycNid, setKycNid] = useState(false);
+  const [kycPhone, setKycPhone] = useState(false);
+  const [kycBusinessDoc, setKycBusinessDoc] = useState(false);
+  const [kycVenue, setKycVenue] = useState(false);
+  const [kycVenueMethod, setKycVenueMethod] = useState<
+    "site_visit" | "live_video" | "geo_tagged_docs"
+  >("site_visit");
+  const [kycPayout, setKycPayout] = useState(false);
+  const [kycAgreement, setKycAgreement] = useState(false);
+  const [kycNotes, setKycNotes] = useState("");
+  const [docType, setDocType] = useState<OwnerVerificationDocType>("nid_front");
+  const [docFile, setDocFile] = useState<File | null>(null);
+  const [uploadingDoc, setUploadingDoc] = useState(false);
+
+  function startKycReview(owner: AdminOwnerListItem) {
+    setVerifyingOwner(owner);
+    setEditingOwner(null);
+    setKycNid(owner.nidVerified);
+    setKycPhone(owner.phoneVerified);
+    setKycBusinessDoc(owner.businessDocVerified);
+    setKycVenue(owner.venuePhysicallyVerified);
+    setKycVenueMethod(owner.venueVerificationMethod ?? "site_visit");
+    setKycPayout(owner.payoutAccountVerified);
+    setKycAgreement(owner.agreementSigned);
+    setKycNotes(owner.verificationNotes ?? "");
+    setFeedback(null);
+  }
+
   function startEdit(owner: AdminOwnerListItem) {
     setEditingOwner(owner);
+    setVerifyingOwner(null);
     setEditBusinessName(owner.businessName);
     setEditBusinessPhone(owner.businessPhone);
     setEditCity(owner.city);
     setEditTradeLicense(owner.tradeLicenseNumber ?? "");
-    setEditNid(owner.nidNumber ?? "");
+    setEditNid(owner.nidMasked ?? "");
     setEditBkash(owner.payoutBkashNumber ?? "");
     setEditNagad(owner.payoutNagadNumber ?? "");
     setEditBankDetails(owner.payoutBankDetails ?? "");
@@ -113,14 +157,17 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
     }
   }
 
-  async function handleVerify(ownerId: string, decision: "verified" | "rejected") {
-    let notes: string | undefined;
-    if (decision === "rejected") {
-      const input = window.prompt(
-        "Enter rejection reason (minimum 5 characters):",
-      );
-      if (!input || input.trim().length < 5) return;
-      notes = input.trim();
+  async function handleSubmitKycDecision(
+    ownerId: string,
+    decision: "verified" | "rejected",
+  ) {
+    const cleanNotes = kycNotes.trim();
+    if (decision === "rejected" && cleanNotes.length < 5) {
+      setFeedback({
+        type: "error",
+        text: "Enter a rejection reason of at least 5 characters.",
+      });
+      return;
     }
 
     setBusyId(ownerId);
@@ -129,7 +176,19 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
       const res = await fetch("/api/admin/owners/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ownerId, decision, notes }),
+        body: JSON.stringify({
+          ownerId,
+          decision,
+          notes: cleanNotes || undefined,
+          nidVerified: kycNid,
+          phoneVerified: kycPhone,
+          businessDocVerified: kycBusinessDoc,
+          venuePhysicallyVerified: kycVenue,
+          venueVerificationMethod: kycVenueMethod,
+          payoutAccountVerified: kycPayout,
+          agreementSigned: kycAgreement,
+          agreementVersion: "2026-v1",
+        }),
       });
       const payload = await res.json();
       if (!res.ok) {
@@ -141,11 +200,69 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
       }
       setFeedback({
         type: "success",
-        text: `Owner verification marked as ${decision}.`,
+        text: `Owner KYC/KYB verification marked as ${decision}.`,
       });
+      setVerifyingOwner(null);
       router.refresh();
     } finally {
       setBusyId(null);
+    }
+  }
+
+  async function handleUploadKycDoc(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!verifyingOwner || !docFile) return;
+
+    setUploadingDoc(true);
+    setFeedback(null);
+    try {
+      const formData = new FormData();
+      formData.append("ownerId", verifyingOwner.userId);
+      formData.append("documentType", docType);
+      formData.append("file", docFile);
+
+      const res = await fetch("/api/admin/owners/documents", {
+        method: "POST",
+        body: formData,
+      });
+      const payload = await res.json();
+      if (!res.ok) {
+        setFeedback({
+          type: "error",
+          text: payload?.error?.message ?? "Document upload failed.",
+        });
+        return;
+      }
+      setFeedback({
+        type: "success",
+        text: `Private KYC document (${DOC_TYPE_LABELS[docType]}) uploaded securely.`,
+      });
+      setDocFile(null);
+      router.refresh();
+    } catch {
+      setFeedback({ type: "error", text: "Network error uploading document." });
+    } finally {
+      setUploadingDoc(false);
+    }
+  }
+
+  async function handleOpenPrivateDoc(documentId: string) {
+    setFeedback(null);
+    try {
+      const res = await fetch(
+        `/api/admin/owners/documents?documentId=${encodeURIComponent(documentId)}`,
+      );
+      const payload = await res.json();
+      if (!res.ok || !payload?.data?.signedUrl) {
+        setFeedback({
+          type: "error",
+          text: payload?.error?.message ?? "Unable to open private document.",
+        });
+        return;
+      }
+      window.open(payload.data.signedUrl, "_blank", "noopener,noreferrer");
+    } catch {
+      setFeedback({ type: "error", text: "Network error opening document." });
     }
   }
 
@@ -316,6 +433,253 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
         </section>
       ) : null}
 
+      {verifyingOwner ? (
+        <section className="rounded-xl border border-lime/40 bg-surface p-6 shadow-xs space-y-5">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-semibold text-ink">
+                Owner KYC/KYB Verification &amp; Private Document Vault:{" "}
+                {verifyingOwner.businessName}
+              </h2>
+              <p className="text-xs text-muted">
+                All 6 checks must pass before this owner&apos;s turfs can be
+                approved or published publicly. Private identity documents are
+                never exposed publicly and open via 120-second audited links.
+              </p>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setVerifyingOwner(null)}
+            >
+              Close
+            </Button>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 text-xs">
+            <label className="flex items-start gap-2 rounded-lg border border-line bg-paper p-3">
+              <input
+                type="checkbox"
+                checked={kycNid}
+                onChange={(e) => setKycNid(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-control"
+              />
+              <span>
+                <strong className="block text-ink">1. National ID (NID)</strong>
+                <span className="text-muted">
+                  On file: {verifyingOwner.nidMasked ?? "Not entered"}
+                </span>
+              </span>
+            </label>
+
+            <label className="flex items-start gap-2 rounded-lg border border-line bg-paper p-3">
+              <input
+                type="checkbox"
+                checked={kycPhone}
+                onChange={(e) => setKycPhone(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-control"
+              />
+              <span>
+                <strong className="block text-ink">2. Phone Verified</strong>
+                <span className="text-muted">
+                  {verifyingOwner.businessPhone}
+                </span>
+              </span>
+            </label>
+
+            <label className="flex items-start gap-2 rounded-lg border border-line bg-paper p-3">
+              <input
+                type="checkbox"
+                checked={kycBusinessDoc}
+                onChange={(e) => setKycBusinessDoc(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-control"
+              />
+              <span>
+                <strong className="block text-ink">
+                  3. Business / Lease Ownership
+                </strong>
+                <span className="text-muted">
+                  License: {verifyingOwner.tradeLicenseNumber ?? "Verify doc"}
+                </span>
+              </span>
+            </label>
+
+            <div className="rounded-lg border border-line bg-paper p-3 space-y-2">
+              <label className="flex items-start gap-2">
+                <input
+                  type="checkbox"
+                  checked={kycVenue}
+                  onChange={(e) => setKycVenue(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-control"
+                />
+                <span>
+                  <strong className="block text-ink">
+                    4. Physical Venue Verified
+                  </strong>
+                  <span className="text-muted">{verifyingOwner.city}</span>
+                </span>
+              </label>
+              <select
+                aria-label="Physical venue verification method"
+                value={kycVenueMethod}
+                onChange={(e) =>
+                  setKycVenueMethod(
+                    e.target.value as
+                      | "site_visit"
+                      | "live_video"
+                      | "geo_tagged_docs",
+                  )
+                }
+                className="w-full rounded border border-control bg-surface px-2 py-1 text-xs text-ink"
+              >
+                <option value="site_visit">Physical Site Visit</option>
+                <option value="live_video">Live Video Walkthrough</option>
+                <option value="geo_tagged_docs">
+                  Geo-Tagged Venue Photos &amp; Utility Bill
+                </option>
+              </select>
+            </div>
+
+            <label className="flex items-start gap-2 rounded-lg border border-line bg-paper p-3">
+              <input
+                type="checkbox"
+                checked={kycPayout}
+                onChange={(e) => setKycPayout(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-control"
+              />
+              <span>
+                <strong className="block text-ink">
+                  5. Bank / MFS Account Ownership
+                </strong>
+                <span className="text-muted">
+                  bKash: {verifyingOwner.payoutBkashNumber ?? "—"} · Nagad:{" "}
+                  {verifyingOwner.payoutNagadNumber ?? "—"}
+                </span>
+              </span>
+            </label>
+
+            <label className="flex items-start gap-2 rounded-lg border border-line bg-paper p-3">
+              <input
+                type="checkbox"
+                checked={kycAgreement}
+                onChange={(e) => setKycAgreement(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-control"
+              />
+              <span>
+                <strong className="block text-ink">
+                  6. Signed Owner Agreement
+                </strong>
+                <span className="text-muted">
+                  {verifyingOwner.agreementVersion
+                    ? `Version ${verifyingOwner.agreementVersion}`
+                    : "Commission & anti-bypass terms"}
+                </span>
+              </span>
+            </label>
+          </div>
+
+          <div className="rounded-lg border border-line bg-paper p-4 space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
+              Private KYC/KYB Documents ({verifyingOwner.verificationDocuments.length})
+            </h3>
+            {verifyingOwner.verificationDocuments.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {verifyingOwner.verificationDocuments.map((doc) => (
+                  <Button
+                    key={doc.id}
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => handleOpenPrivateDoc(doc.id)}
+                  >
+                    <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    {DOC_TYPE_LABELS[doc.documentType]} (120s link)
+                  </Button>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-muted">
+                No private verification files uploaded yet.
+              </p>
+            )}
+
+            <form
+              onSubmit={handleUploadKycDoc}
+              className="flex flex-wrap items-end gap-2 pt-2 border-t border-line"
+            >
+              <select
+                aria-label="Document type"
+                value={docType}
+                onChange={(e) =>
+                  setDocType(e.target.value as OwnerVerificationDocType)
+                }
+                className="rounded-lg border border-control bg-surface px-2.5 py-2 text-xs text-ink"
+              >
+                {(
+                  Object.entries(DOC_TYPE_LABELS) as [
+                    OwnerVerificationDocType,
+                    string,
+                  ][]
+                ).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,application/pdf"
+                onChange={(e) => setDocFile(e.target.files?.[0] ?? null)}
+                className="text-xs text-muted"
+              />
+              <Button
+                type="submit"
+                size="sm"
+                variant="secondary"
+                disabled={uploadingDoc || !docFile}
+              >
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                {uploadingDoc ? "Uploading..." : "Upload Private Doc"}
+              </Button>
+            </form>
+          </div>
+
+          <Input
+            id="kyc-review-notes"
+            label="Verification Audit Notes (required to reject)"
+            value={kycNotes}
+            onChange={(e) => setKycNotes(e.target.value)}
+            placeholder="e.g. Verified NID, site visit completed on Jan 1, bKash merchant confirmed"
+          />
+
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="danger"
+              disabled={busyId === verifyingOwner.userId}
+              onClick={() =>
+                handleSubmitKycDecision(verifyingOwner.userId, "rejected")
+              }
+            >
+              <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+              Reject Verification
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={busyId === verifyingOwner.userId}
+              onClick={() =>
+                handleSubmitKycDecision(verifyingOwner.userId, "verified")
+              }
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Approve KYC &amp; Unlock Publishing
+            </Button>
+          </div>
+        </section>
+      ) : null}
+
       {editingOwner ? (
         <section className="rounded-xl border border-accent/35 bg-surface p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
@@ -458,17 +822,31 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
                       <p className="text-muted">{owner.businessPhone}</p>
                     </td>
                     <td className="px-4 py-3.5">
-                      <Badge
-                        variant={
-                          owner.verificationStatus === "verified"
-                            ? "success"
-                            : owner.verificationStatus === "rejected"
-                              ? "danger"
-                              : "warning"
-                        }
-                      >
-                        {owner.verificationStatus}
-                      </Badge>
+                      <div className="space-y-1">
+                        <Badge
+                          variant={
+                            owner.verificationStatus === "verified"
+                              ? "success"
+                              : owner.verificationStatus === "rejected"
+                                ? "danger"
+                                : "warning"
+                          }
+                        >
+                          {owner.verificationStatus}
+                        </Badge>
+                        <p className="text-[11px] text-muted">
+                          {[
+                            owner.nidVerified,
+                            owner.phoneVerified,
+                            owner.businessDocVerified,
+                            owner.venuePhysicallyVerified,
+                            owner.payoutAccountVerified,
+                            owner.agreementSigned,
+                          ].filter(Boolean).length}
+                          /6 KYC checks &middot;{" "}
+                          {owner.verificationDocuments.length} doc(s)
+                        </p>
+                      </div>
                     </td>
                     <td className="px-4 py-3.5">
                       <Badge
@@ -490,27 +868,26 @@ export function OwnerManagementClient({ owners }: OwnerManagementClientProps) {
                     </td>
                     <td className="px-4 py-3.5">
                       <div className="flex flex-wrap justify-end gap-1.5">
-                        {owner.verificationStatus !== "verified" ? (
-                          <Button
-                            size="sm"
-                            disabled={isBusy}
-                            onClick={() => handleVerify(owner.userId, "verified")}
-                          >
-                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            Verify
-                          </Button>
-                        ) : null}
-                        {owner.verificationStatus === "pending" ? (
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            disabled={isBusy}
-                            onClick={() => handleVerify(owner.userId, "rejected")}
-                          >
-                            <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                            Reject
-                          </Button>
-                        ) : null}
+                        <Button
+                          size="sm"
+                          variant={
+                            owner.verificationStatus === "verified"
+                              ? "secondary"
+                              : "primary"
+                          }
+                          disabled={isBusy}
+                          onClick={() => startKycReview(owner)}
+                        >
+                          <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          KYC ({[
+                            owner.nidVerified,
+                            owner.phoneVerified,
+                            owner.businessDocVerified,
+                            owner.venuePhysicallyVerified,
+                            owner.payoutAccountVerified,
+                            owner.agreementSigned,
+                          ].filter(Boolean).length}/6)
+                        </Button>
                         <Button
                           size="sm"
                           variant="secondary"

@@ -66,6 +66,8 @@ async function AdminCommissionsContent() {
             totalAdjustmentsPaisa={dashboard.totalAdjustmentsPaisa}
             totalSettledPaisa={dashboard.totalSettledPaisa}
             totalOutstandingPaisa={dashboard.totalOutstandingPaisa}
+            reconciliation={dashboard.reconciliation}
+            accountingPolicy={dashboard.accountingPolicy}
             ownerSummaries={dashboard.ownerSummaries}
             statements={dashboard.statements}
             settlements={dashboard.settlements}
