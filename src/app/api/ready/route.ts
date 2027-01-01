@@ -1,7 +1,11 @@
 import { connection, NextResponse } from "next/server";
 
 import { APP_NAME, BUSINESS_TIMEZONE } from "@/lib/config/constants";
-import { getRequiredServerEnvDiagnostics } from "@/lib/config/env.server";
+import {
+  getRequiredServerEnvDiagnostics,
+  getServerEnv,
+  getServerIntegrationStatus,
+} from "@/lib/config/env.server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -80,6 +84,33 @@ export async function GET() {
     };
   }
 
+  const integrationStatus = getServerIntegrationStatus();
+  const env = getServerEnv();
+  let rateLimitRedis: { status: "ok" | "failed" | "not_configured"; latencyMs?: number } =
+    { status: "not_configured" };
+
+  if (env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN) {
+    const redisStart = Date.now();
+    try {
+      const res = await fetch(
+        `${env.UPSTASH_REDIS_REST_URL.replace(/\/$/, "")}/ping`,
+        {
+          headers: { Authorization: `Bearer ${env.UPSTASH_REDIS_REST_TOKEN}` },
+          cache: "no-store",
+        },
+      );
+      rateLimitRedis = {
+        status: res.ok ? "ok" : "failed",
+        latencyMs: Date.now() - redisStart,
+      };
+    } catch {
+      rateLimitRedis = {
+        status: "failed",
+        latencyMs: Date.now() - redisStart,
+      };
+    }
+  }
+
   const ready =
     publicDatabase.status === "ok" && serviceRoleDatabase.status === "ok";
 
@@ -97,6 +128,10 @@ export async function GET() {
         },
         publicDatabase,
         serviceRoleDatabase,
+        rateLimit: {
+          backend: integrationStatus.rateLimitStore,
+          redis: rateLimitRedis,
+        },
       },
     },
     {
