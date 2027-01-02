@@ -206,7 +206,7 @@ async function TurfDiscoveryContent({
           </div>
         </div>
       ) : (
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {results.items.map((turf) => (
             <TurfCard
               key={turf.id}
@@ -280,8 +280,8 @@ export default function TurfsPage({
       <main className="mx-auto w-full max-w-[1320px] flex-1 space-y-6 px-5 py-10 sm:px-8 lg:px-12">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="flex items-center gap-2 text-xs font-extrabold tracking-[0.14em] text-accent uppercase sm:text-sm">
-              <span className="h-[3px] w-5 -skew-x-20 bg-accent" />
+            <p className="flex items-center gap-2 text-xs font-extrabold tracking-[0.16em] text-accent uppercase">
+              <span className="h-[3px] w-5 rounded-full bg-lime" />
               Marketplace directory
             </p>
             <h1 className="mt-1.5 font-display text-[clamp(2.4rem,4.5vw,3.8rem)] leading-none font-black italic tracking-[-0.02em] text-ink uppercase">

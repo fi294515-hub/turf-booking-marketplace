@@ -9,11 +9,11 @@ export interface BadgeProps {
 }
 
 const styles = {
-  neutral: "border-line bg-raised text-muted",
-  success: "border-lime/35 bg-lime/12 text-lime",
+  neutral: "border-line bg-raised/90 text-muted",
+  success: "border-accent/35 bg-accent/12 text-accent",
   warning: "border-amber-400/35 bg-amber-400/12 text-amber-200",
   danger: "border-rose-400/35 bg-rose-500/15 text-rose-200",
-  info: "border-accent/40 bg-violet-tint text-accent",
+  info: "border-accent/35 bg-violet-tint text-accent",
   lime: "border-lime bg-lime text-paper font-extrabold",
 };
 

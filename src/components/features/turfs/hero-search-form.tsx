@@ -38,15 +38,15 @@ function SearchFieldContainer({
   return (
     <div
       className={cn(
-        "relative flex min-w-0 items-center gap-3 rounded-lg bg-raised px-3 py-2 lg:rounded-none lg:bg-surface lg:px-4 lg:py-1",
-        divider ? "lg:border-r lg:border-line" : "",
+        "relative flex min-w-0 items-center gap-3 rounded-xl bg-raised/85 px-3.5 py-2.5 lg:rounded-none lg:bg-transparent lg:px-4 lg:py-1.5",
+        divider ? "lg:border-r lg:border-line/90" : "",
       )}
     >
-      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-violet-tint text-accent">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-accent/20 bg-violet-tint text-accent">
         {icon}
       </span>
       <div className="relative min-w-0 flex-1">
-        <span className="block text-[11px] leading-4 font-extrabold uppercase tracking-[0.08em] text-muted">
+        <span className="block text-[10px] leading-4 font-extrabold uppercase tracking-[0.12em] text-muted">
           {label}
         </span>
         {children}
@@ -108,9 +108,9 @@ export function HeroSearchForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="grid gap-2 rounded-xl border border-line bg-surface p-2.5 shadow-[0_20px_48px_rgba(0,0,0,0.6)] ring-1 ring-white/5 sm:grid-cols-2 lg:grid-cols-[1.15fr_1.15fr_0.95fr_auto] lg:items-center lg:gap-0 lg:p-3"
+      className="grid gap-2.5 rounded-2xl border border-line/90 bg-surface/92 p-3 shadow-[0_24px_64px_rgba(0,0,0,0.68)] ring-1 ring-inset ring-white/[0.06] backdrop-blur-xl sm:grid-cols-2 lg:grid-cols-[1.18fr_1.15fr_0.95fr_auto] lg:items-center lg:gap-0 lg:p-3.5"
     >
-      {/* Custom Dark Athletic Location Selector */}
+      {/* Custom Stadium Emerald Location Selector */}
       <div ref={dropdownRef} className="relative">
         <SearchFieldContainer
           label="Location"
@@ -140,7 +140,7 @@ export function HeroSearchForm() {
           <ul
             role="listbox"
             aria-label="Bangladesh areas"
-            className="absolute left-0 right-0 z-40 mt-2 max-h-64 overflow-y-auto rounded-xl border border-line bg-surface p-1.5 shadow-[0_18px_40px_rgba(0,0,0,0.7)]"
+            className="absolute left-0 right-0 z-40 mt-2.5 max-h-64 overflow-y-auto rounded-2xl border border-line bg-surface/95 p-1.5 shadow-[0_20px_48px_rgba(0,0,0,0.75)] backdrop-blur-xl"
           >
             {AREA_OPTIONS.map((option) => {
               const active = option.value === areaValue;
@@ -153,7 +153,7 @@ export function HeroSearchForm() {
                       setAreaOpen(false);
                     }}
                     className={cn(
-                      "flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-semibold transition-colors",
+                      "flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-semibold transition-colors",
                       active
                         ? "bg-violet-tint text-lime"
                         : "text-ink hover:bg-raised",
@@ -179,10 +179,10 @@ export function HeroSearchForm() {
         <input
           type="search"
           aria-label="Search turf by name"
-          placeholder="Dhanmondi Arena, 7v7..."
+          placeholder="Bashundhara, Dhanmondi 7v7..."
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
-          className="h-8 w-full min-w-0 bg-transparent text-sm font-semibold text-ink placeholder:font-medium placeholder:text-control focus:outline-none"
+          className="h-8 w-full min-w-0 bg-transparent text-sm font-semibold text-ink placeholder:font-medium placeholder:text-muted/60 focus:outline-none"
         />
       </SearchFieldContainer>
 
@@ -201,7 +201,7 @@ export function HeroSearchForm() {
 
       <button
         type="submit"
-        className="inline-flex h-13 cursor-pointer items-center justify-center gap-2 rounded-lg bg-violet px-6 text-sm font-extrabold text-white shadow-[0_8px_22px_rgba(96,41,237,0.4)] transition-colors hover:bg-violet-hover sm:col-span-2 lg:col-span-1 lg:ml-4 lg:px-7"
+        className="inline-flex h-13 cursor-pointer items-center justify-center gap-2 rounded-xl bg-lime px-7 text-sm font-extrabold text-paper shadow-[0_10px_28px_rgba(216,255,75,0.28)] transition-all duration-200 hover:bg-[#e5ff78] active:scale-[0.98] sm:col-span-2 lg:col-span-1 lg:ml-4 lg:px-8"
       >
         <Search className="h-[18px] w-[18px]" aria-hidden="true" />
         Find a Turf

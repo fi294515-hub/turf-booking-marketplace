@@ -1,32 +1,37 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-heading: "Space Grotesk", "Plus Jakarta Sans", ui-sans-serif, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* Exact Figma Make Turf-Booking-UI Dark Athletic Palette */
-  --color-paper: #0b0e16;
-  --color-surface: #151a27;
-  --color-raised: #202638;
-  --color-line: #343d53;
-  --color-control: #68738b;
-  --color-ink: #f5f7ff;
-  --color-muted: #b0b9ce;
-  --color-violet: #6029ed;
-  --color-violet-hover: #5221db;
-  --color-violet-tint: #292043;
-  --color-violet-tint-hover: #3a2a5b;
-  --color-accent: #c3adff;
-  --color-lime: #ddfc51;
-  --color-star: #ffcf75;
-  --color-pitch: #253a2a;
+  /* World-Class Nocturnal Stadium Emerald & Floodlight Volt Palette */
+  --color-paper: #060b0a;
+  --color-surface: #0c1513;
+  --color-raised: #13211e;
+  --color-line: #1f332d;
+  --color-control: #355249;
+  --color-ink: #f2fbf7;
+  --color-muted: #93afa5;
 
-  --color-brand-50: #1b2218;
-  --color-brand-100: #253a2a;
-  --color-brand-600: #6029ed;
-  --color-brand-700: #5221db;
-  --color-brand-900: #292043;
+  /* Primary Championship Emerald (AA+ contrast with white text) */
+  --color-violet: #047857;
+  --color-violet-hover: #059669;
+  --color-violet-tint: #0d2b23;
+  --color-violet-tint-hover: #133d32;
+
+  /* Luminous Stadium Mint & Floodlight Volt Accents */
+  --color-accent: #34d399;
+  --color-lime: #d8ff4b;
+  --color-star: #fbbf24;
+  --color-pitch: #0e241b;
+
+  --color-brand-50: #0c1d17;
+  --color-brand-100: #112d24;
+  --color-brand-600: #047857;
+  --color-brand-700: #059669;
+  --color-brand-900: #0d2b23;
 }
 
 @layer base {
@@ -40,10 +45,15 @@
   body {
     background-color: var(--color-paper);
     color: var(--color-ink);
+    background-image: radial-gradient(
+      ellipse 80% 45% at 50% -10%,
+      rgba(16, 185, 129, 0.08),
+      transparent 70%
+    );
   }
 
   :where(a, button, input, select, textarea, summary, [role="button"], [role="tab"]):focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-lime);
     outline-offset: 2px;
   }
 
@@ -68,6 +78,7 @@
   input[type="time"]::-webkit-calendar-picker-indicator {
     opacity: 0.85;
     cursor: pointer;
+    filter: invert(84%) sepia(24%) saturate(650%) hue-rotate(102deg) brightness(96%) contrast(92%);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -80,6 +91,14 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* Subtle architectural pitch grid utility */
+.bg-pitch-grid {
+  background-image:
+    linear-gradient(to right, rgba(52, 211, 153, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(52, 211, 153, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 
 ::-webkit-scrollbar {
@@ -103,43 +122,44 @@
 /* TurfBD Interactive Leaflet Map Overrides */
 .turfbd-leaflet-map .leaflet-popup-content-wrapper,
 .turfbd-leaflet-map .leaflet-popup-tip {
-  background: #151a27;
-  color: #f5f7ff;
-  border: 1px solid #343d53;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  background: #0c1513;
+  color: #f2fbf7;
+  border: 1px solid #1f332d;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+  border-radius: 12px;
 }
 
 .turfbd-leaflet-map .leaflet-popup-content {
-  margin: 10px 12px;
+  margin: 12px 14px;
 }
 
 .turfbd-leaflet-map .leaflet-popup-close-button {
-  color: #b0b9ce !important;
+  color: #93afa5 !important;
 }
 
 .turfbd-leaflet-map .leaflet-popup-close-button:hover {
-  color: #f5f7ff !important;
+  color: #f2fbf7 !important;
 }
 
 .turfbd-leaflet-map .leaflet-control-zoom a {
-  background-color: #151a27;
-  color: #f5f7ff;
-  border-color: #343d53;
+  background-color: #0c1513;
+  color: #f2fbf7;
+  border-color: #1f332d;
 }
 
 .turfbd-leaflet-map .leaflet-control-zoom a:hover {
-  background-color: #202638;
-  color: #ddfc51;
+  background-color: #13211e;
+  color: #d8ff4b;
 }
 
 .turfbd-leaflet-map .leaflet-control-attribution {
-  background: rgba(11, 14, 22, 0.82) !important;
-  color: #b0b9ce !important;
+  background: rgba(6, 11, 10, 0.85) !important;
+  color: #93afa5 !important;
   font-size: 10px;
 }
 
 .turfbd-leaflet-map .leaflet-control-attribution a {
-  color: #c3adff !important;
+  color: #34d399 !important;
 }
 
 .turfbd-map-pin-wrapper {
@@ -148,5 +168,5 @@
 }
 
 .turfbd-leaflet-dark .leaflet-tile-pane {
-  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(85%);
+  filter: invert(100%) hue-rotate(172deg) brightness(90%) contrast(94%) saturate(80%);
 }
