@@ -530,36 +530,36 @@ function TurfEditorPanel({
                 onChange={(e) => setBasePriceBdt(e.target.value)}
               />
               <div className="space-y-1.5">
-                <label
-                  htmlFor="owner-slot-duration"
+                <span
+                  id="owner-slot-duration-label"
                   className="block text-sm font-bold text-ink"
                 >
                   Slot duration
-                </label>
-                <div className="relative">
-                  <select
-                    id="owner-slot-duration"
-                    value={slotDurationMinutes}
-                    onChange={(e) => setSlotDurationMinutes(e.target.value)}
-                    className="block min-h-11 w-full appearance-none rounded-lg border border-control bg-paper py-2.5 pr-9 pl-3.5 text-sm text-ink transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
-                  >
-                    <option value="30">30 minutes</option>
-                    <option value="60">60 minutes</option>
-                    <option value="90">90 minutes</option>
-                    <option value="120">120 minutes</option>
-                  </select>
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-muted"
-                  >
-                    <path d="m6 9 6 6 6-6" />
-                  </svg>
+                </span>
+                <div
+                  role="radiogroup"
+                  aria-labelledby="owner-slot-duration-label"
+                  className="grid h-11 grid-cols-4 gap-1 rounded-lg border border-control bg-paper p-1"
+                >
+                  {(["30", "60", "90", "120"] as const).map((mins) => {
+                    const active = slotDurationMinutes === mins;
+                    return (
+                      <button
+                        key={mins}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setSlotDurationMinutes(mins)}
+                        className={`flex h-full cursor-pointer items-center justify-center rounded-md text-xs font-bold transition-colors ${
+                          active
+                            ? "bg-violet text-white shadow-xs"
+                            : "text-muted hover:bg-raised hover:text-ink"
+                        }`}
+                      >
+                        {mins}m
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
               <Input
