@@ -17,30 +17,30 @@ export function PublicNavbar({ user }: PublicNavbarProps) {
 
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-1 rounded-full border border-line/80 bg-surface/80 p-1 text-sm font-semibold md:flex"
+          className="hidden items-center gap-1 rounded-full border border-line/80 bg-surface/80 p-1 text-sm font-semibold whitespace-nowrap lg:flex"
         >
           <Link
             href="/turfs"
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 text-accent transition-colors hover:bg-raised hover:text-lime"
+            className="inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-accent transition-colors hover:bg-raised hover:text-lime"
           >
             <Compass className="h-3.5 w-3.5" aria-hidden="true" />
             Explore arenas
           </Link>
           <Link
             href="/#popular-locations"
-            className="inline-flex min-h-9 items-center rounded-full px-3.5 text-muted transition-colors hover:bg-raised hover:text-ink"
+            className="inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-muted transition-colors hover:bg-raised hover:text-ink"
           >
             Locations
           </Link>
           <Link
             href="/#how-it-works"
-            className="inline-flex min-h-9 items-center rounded-full px-3.5 text-muted transition-colors hover:bg-raised hover:text-ink"
+            className="inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-muted transition-colors hover:bg-raised hover:text-ink"
           >
             How it works
           </Link>
           <Link
             href="/#faq"
-            className="inline-flex min-h-9 items-center rounded-full px-3.5 text-muted transition-colors hover:bg-raised hover:text-ink"
+            className="inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-muted transition-colors hover:bg-raised hover:text-ink"
           >
             FAQ
           </Link>
@@ -103,8 +103,8 @@ export function PublicNavbar({ user }: PublicNavbarProps) {
             </>
           )}
 
-          {/* Accessible Mobile Navigation Menu */}
-          <details className="relative md:hidden">
+          {/* Accessible Mobile & Tablet Navigation Menu */}
+          <details className="relative lg:hidden">
             <summary
               aria-label="Open navigation menu"
               className="grid size-10 cursor-pointer list-none place-items-center rounded-xl border border-control/80 bg-surface text-ink transition-colors hover:border-accent hover:text-accent"

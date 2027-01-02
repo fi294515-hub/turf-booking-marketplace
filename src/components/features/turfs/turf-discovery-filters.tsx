@@ -165,7 +165,7 @@ export function TurfDiscoveryFilters({
         <input
           type="text"
           aria-label="City"
-          placeholder="City (e.g. Dhaka)"
+          placeholder="City (Dhaka)"
           value={city}
           onChange={(e) => setCity(e.target.value)}
           className={cn(INPUT_CLASS, "md:col-span-2")}
@@ -174,7 +174,7 @@ export function TurfDiscoveryFilters({
         <input
           type="text"
           aria-label="Area"
-          placeholder="Area (e.g. Dhanmondi)"
+          placeholder="Area (Dhanmondi)"
           value={area}
           onChange={(e) => setArea(e.target.value)}
           className={cn(INPUT_CLASS, "md:col-span-3")}
