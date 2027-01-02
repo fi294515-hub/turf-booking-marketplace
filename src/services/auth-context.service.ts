@@ -92,19 +92,22 @@ export const getCurrentUserContext = cache(
     }
 
     const supabase = await createSupabaseServerClient();
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser();
+    const { data: claimsData, error: claimsError } =
+      await supabase.auth.getClaims();
 
-    if (authError || !user) {
+    const userId =
+      !claimsError && typeof claimsData?.claims?.sub === "string"
+        ? claimsData.claims.sub
+        : null;
+
+    if (!userId) {
       return null;
     }
 
     const { data: profile, error: profileError } = await supabase
       .from("users")
       .select("id, email, full_name, phone, role, status")
-      .eq("id", user.id)
+      .eq("id", userId)
       .maybeSingle();
 
     if (profileError || !profile) {

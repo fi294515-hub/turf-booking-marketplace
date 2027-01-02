@@ -32,7 +32,7 @@ export async function GET(
       throw new NotFoundError("Approved turf not found.");
     }
 
-    const slots = await getTurfDateAvailabilityPreview(turf.id, date);
+    const slots = await getTurfDateAvailabilityPreview(turf.id, date, turf);
 
     return NextResponse.json(
       {

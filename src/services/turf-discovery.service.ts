@@ -654,54 +654,14 @@ export async function getApprovedTurfBySlug(
 export async function getTurfDateAvailabilityPreview(
   turfId: string,
   dhakaDate: string,
+  prefetchedTurf?: PublicTurfDetail,
 ): Promise<TimeSlotAvailability[]> {
-  // Strictly UNCACHED live read — availability must never be served from stale cache
+  // Strictly UNCACHED live read — busy slots must never be served from stale cache
   const supabase = createSupabasePublicClient();
-
-  const { data: turf, error: turfError } = await supabase
-    .from("turfs")
-    .select("id, base_price_bdt, slot_duration_minutes, approval_status, is_active")
-    .eq("id", turfId)
-    .eq("approval_status", "approved")
-    .eq("is_active", true)
-    .maybeSingle();
-
-  if (turfError) throw mapPostgresError(turfError);
-  if (!turf) return [];
 
   const weekday = new Date(
     `${dhakaDate}T12:00:00${BUSINESS_TIMEZONE_OFFSET}`,
   ).getUTCDay();
-
-  const [hoursRes, slotsRes] = await Promise.all([
-    supabase
-      .from("turf_operating_hours")
-      .select("open_time, close_time, is_closed")
-      .eq("turf_id", turfId)
-      .eq("day_of_week", weekday)
-      .maybeSingle(),
-    supabase
-      .from("turf_slots")
-      .select("day_of_week, start_time, end_time, price_bdt")
-      .eq("turf_id", turfId)
-      .eq("is_active", true),
-  ]);
-
-  if (hoursRes.error) throw mapPostgresError(hoursRes.error);
-  if (slotsRes.error) throw mapPostgresError(slotsRes.error);
-
-  const operating = hoursRes.data;
-  if (operating?.is_closed) {
-    return [];
-  }
-
-  const openMinutes = operating
-    ? parseTimeToMinutes(operating.open_time)
-    : 6 * 60;
-  const closeMinutes = operating
-    ? parseTimeToMinutes(operating.close_time)
-    : 23 * 60;
-  const step = turf.slot_duration_minutes || 60;
 
   const dayStartIso = new Date(
     `${dhakaDate}T00:00:00${BUSINESS_TIMEZONE_OFFSET}`,
@@ -710,22 +670,128 @@ export async function getTurfDateAvailabilityPreview(
     new Date(`${dhakaDate}T00:00:00${BUSINESS_TIMEZONE_OFFSET}`).getTime() +
       24 * 60 * 60 * 1000,
   ).toISOString();
-
-  // Fetch privacy-safe busy windows from RLS-protected `turf_busy_slots` projection table.
-  // Both RLS and this explicit filter exclude overdue temporary holds (`expires_at <= now()`)
-  // immediately without waiting for the */15 scheduled cleanup worker.
   const nowIso = new Date().toISOString();
-  const { data: busyWindows, error: busyError } = await supabase
-    .from("turf_busy_slots")
-    .select("starts_at, ends_at, source_type, expires_at")
-    .eq("turf_id", turfId)
-    .lt("starts_at", dayEndIso)
-    .gt("ends_at", dayStartIso)
-    .or(`expires_at.is.null,expires_at.gt.${nowIso}`);
 
-  if (busyError) {
-    throw mapPostgresError(busyError);
+  let basePriceBdt: number;
+  let slotDurationMinutes: number;
+  let operating: {
+    open_time: string;
+    close_time: string;
+    is_closed: boolean;
+  } | null = null;
+  let rules: {
+    day_of_week: number | null;
+    start_time: string;
+    end_time: string;
+    price_bdt: number;
+  }[] = [];
+  let busyWindows:
+    | {
+        starts_at: string;
+        ends_at: string;
+        source_type: string;
+        expires_at: string | null;
+      }[]
+    | null = null;
+
+  if (prefetchedTurf && prefetchedTurf.id === turfId) {
+    // Fast path: reuse cached venue schedule/pricing metadata and run ONLY 1 live query
+    basePriceBdt = prefetchedTurf.basePriceBdt;
+    slotDurationMinutes = prefetchedTurf.slotDurationMinutes;
+    const matchedHour = prefetchedTurf.operatingHours.find(
+      (h) => h.dayOfWeek === weekday,
+    );
+    if (matchedHour) {
+      operating = {
+        open_time: matchedHour.openTime,
+        close_time: matchedHour.closeTime,
+        is_closed: matchedHour.isClosed,
+      };
+    }
+    if (operating?.is_closed) {
+      return [];
+    }
+    rules = prefetchedTurf.pricingRules
+      .filter((r) => r.dayOfWeek === null || r.dayOfWeek === weekday)
+      .map((r) => ({
+        day_of_week: r.dayOfWeek,
+        start_time: r.startTime,
+        end_time: r.endTime,
+        price_bdt: r.priceBdt,
+      }));
+
+    const { data, error: busyError } = await supabase
+      .from("turf_busy_slots")
+      .select("starts_at, ends_at, source_type, expires_at")
+      .eq("turf_id", turfId)
+      .lt("starts_at", dayEndIso)
+      .gt("ends_at", dayStartIso)
+      .or(`expires_at.is.null,expires_at.gt.${nowIso}`);
+
+    if (busyError) throw mapPostgresError(busyError);
+    busyWindows = data;
+  } else {
+    // Parallelized single-round-trip path when called without prefetched venue metadata
+    const [turfRes, hoursRes, slotsRes, busyRes] = await Promise.all([
+      supabase
+        .from("turfs")
+        .select(
+          "id, base_price_bdt, slot_duration_minutes, approval_status, is_active",
+        )
+        .eq("id", turfId)
+        .eq("approval_status", "approved")
+        .eq("is_active", true)
+        .maybeSingle(),
+      supabase
+        .from("turf_operating_hours")
+        .select("open_time, close_time, is_closed")
+        .eq("turf_id", turfId)
+        .eq("day_of_week", weekday)
+        .maybeSingle(),
+      supabase
+        .from("turf_slots")
+        .select("day_of_week, start_time, end_time, price_bdt")
+        .eq("turf_id", turfId)
+        .eq("is_active", true),
+      supabase
+        .from("turf_busy_slots")
+        .select("starts_at, ends_at, source_type, expires_at")
+        .eq("turf_id", turfId)
+        .lt("starts_at", dayEndIso)
+        .gt("ends_at", dayStartIso)
+        .or(`expires_at.is.null,expires_at.gt.${nowIso}`),
+    ]);
+
+    if (turfRes.error) throw mapPostgresError(turfRes.error);
+    if (!turfRes.data) return [];
+    if (hoursRes.error) throw mapPostgresError(hoursRes.error);
+    if (slotsRes.error) throw mapPostgresError(slotsRes.error);
+    if (busyRes.error) throw mapPostgresError(busyRes.error);
+
+    basePriceBdt = Number(turfRes.data.base_price_bdt);
+    slotDurationMinutes = turfRes.data.slot_duration_minutes;
+    operating = hoursRes.data;
+    if (operating?.is_closed) {
+      return [];
+    }
+    rules = (slotsRes.data ?? [])
+      .filter((r) => r.day_of_week === null || r.day_of_week === weekday)
+      .map((r) => ({
+        day_of_week: r.day_of_week,
+        start_time: r.start_time,
+        end_time: r.end_time,
+        price_bdt: Number(r.price_bdt),
+      }));
+    busyWindows = busyRes.data;
   }
+
+  const openMinutes = operating
+    ? parseTimeToMinutes(operating.open_time)
+    : 6 * 60;
+  const closeMinutes = operating
+    ? parseTimeToMinutes(operating.close_time)
+    : 23 * 60;
+  const step = slotDurationMinutes || 60;
 
   const nowMs = Date.now();
   const activeWindows = (busyWindows ?? []).filter(
@@ -738,9 +804,6 @@ export async function getTurfDateAvailabilityPreview(
   const blockedRanges = activeWindows
     .filter((w) => w.source_type === "blocked")
     .map((w) => ({ starts_at: w.starts_at, ends_at: w.ends_at }));
-  const rules = (slotsRes.data ?? []).filter(
-    (r) => r.day_of_week === null || r.day_of_week === weekday,
-  );
 
   const generated: TimeSlotAvailability[] = [];
   for (let startMin = openMinutes; startMin + step <= closeMinutes; startMin += step) {
@@ -763,9 +826,7 @@ export async function getTurfDateAvailabilityPreview(
       return startMin >= ruleStart && endMin <= ruleEnd;
     });
 
-    const priceBdt = matchingRule
-      ? Number(matchingRule.price_bdt)
-      : Number(turf.base_price_bdt);
+    const priceBdt = matchingRule ? Number(matchingRule.price_bdt) : basePriceBdt;
 
     let unavailableReason: TimeSlotAvailability["unavailableReason"] = null;
     if (slotStartMs <= nowMs) {

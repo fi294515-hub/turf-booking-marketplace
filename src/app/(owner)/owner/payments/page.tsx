@@ -9,7 +9,7 @@ import { Alert } from "@/components/ui/alert";
 import { ROLE_DASHBOARD_ROUTES } from "@/lib/config/constants";
 import { ConfigurationError } from "@/lib/errors";
 import { getCurrentUserContext } from "@/services/auth-context.service";
-import { getOwnerOverviewMetrics } from "@/services/owner-dashboard.service";
+import { getUnreadNotificationCount } from "@/services/notification.service";
 import { listScopedPayments } from "@/services/payment.service";
 
 export const metadata: Metadata = {
@@ -28,12 +28,12 @@ async function OwnerPaymentsContent() {
   let unreadCount = 0;
 
   try {
-    const [p, metrics] = await Promise.all([
+    const [p, unread] = await Promise.all([
       listScopedPayments(),
-      getOwnerOverviewMetrics(),
+      getUnreadNotificationCount(),
     ]);
     payments = p;
-    unreadCount = metrics.unreadNotificationsCount;
+    unreadCount = unread;
   } catch (error) {
     if (error instanceof ConfigurationError) {
       configError = error.message;

@@ -22,10 +22,8 @@ import {
 } from "@/lib/utils/currency";
 import { formatDhakaDateTime, getDhakaDateKey } from "@/lib/utils/datetime";
 import { getCurrentUserContext } from "@/services/auth-context.service";
-import {
-  getOwnerBookingCalendar,
-  getOwnerOverviewMetrics,
-} from "@/services/owner-dashboard.service";
+import { getUnreadNotificationCount } from "@/services/notification.service";
+import { getOwnerBookingCalendar } from "@/services/owner-dashboard.service";
 
 export const metadata: Metadata = {
   title: "Owner — Booking Calendar",
@@ -51,13 +49,13 @@ async function OwnerCalendarContent({
       : getDhakaDateKey();
   const days = Math.min(31, Math.max(1, Number(params.days) || 7));
 
-  const [calendar, metrics] = await Promise.all([
+  const [calendar, unreadCount] = await Promise.all([
     getOwnerBookingCalendar({
       turfId: params.turfId,
       fromDate,
       days,
     }),
-    getOwnerOverviewMetrics(),
+    getUnreadNotificationCount(),
   ]);
 
   return (
@@ -65,10 +63,7 @@ async function OwnerCalendarContent({
       portalTitle="Owner Portal"
       user={user}
       logoutRedirect="/owner-login"
-      navItems={getOwnerNavItems(
-        "/owner/calendar",
-        metrics.unreadNotificationsCount,
-      )}
+      navItems={getOwnerNavItems("/owner/calendar", unreadCount)}
     >
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
