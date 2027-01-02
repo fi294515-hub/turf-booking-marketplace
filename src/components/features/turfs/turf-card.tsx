@@ -41,7 +41,7 @@ export function TurfCard({
   const coverSrc = turf.primaryImageUrl ?? pickFallbackImage(turf.slug);
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-line/90 bg-surface shadow-[0_10px_30px_rgba(0,0,0,0.35)] ring-1 ring-inset ring-white/[0.04] transition-all duration-300 hover:-translate-y-1 hover:border-accent/55 hover:shadow-[0_22px_48px_rgba(0,0,0,0.55),0_0_28px_rgba(16,185,129,0.12)]">
+    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-line/90 bg-surface shadow-[0_10px_30px_rgba(0,0,0,0.4)] ring-1 ring-inset ring-white/[0.04] transition-all duration-300 hover:-translate-y-1 hover:border-accent/60 hover:shadow-[0_22px_48px_rgba(0,0,0,0.6),0_0_30px_rgba(37,99,235,0.2)]">
       {/* Photorealistic Stadium Media Viewport */}
       <div className="relative h-[222px] w-full overflow-hidden bg-pitch">
         <Link

@@ -6,7 +6,7 @@ import { APP_NAME, BUSINESS_TIMEZONE } from "@/lib/config/constants";
 
 export function PublicFooter() {
   return (
-    <footer className="relative overflow-hidden border-t border-line bg-[#040807]">
+    <footer className="relative overflow-hidden border-t border-line bg-[#03060c]">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent/45 to-transparent"

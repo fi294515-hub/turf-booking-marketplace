@@ -26,7 +26,7 @@ export function BrandMark({
     >
       <span
         className={cn(
-          "relative grid shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-[#064e3b] via-[#047857] to-[#10b981] text-lime shadow-[0_6px_18px_rgba(16,185,129,0.28)] ring-1 ring-inset ring-accent/40 transition-transform duration-200 group-hover:scale-105",
+          "relative grid shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-[#071024] via-[#1d4ed8] to-[#0284c7] text-lime shadow-[0_6px_20px_rgba(37,99,235,0.4)] ring-1 ring-inset ring-accent/45 transition-transform duration-200 group-hover:scale-105",
           isSmall ? "size-8" : "size-9 sm:size-10",
         )}
       >

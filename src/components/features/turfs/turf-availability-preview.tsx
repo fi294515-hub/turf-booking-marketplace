@@ -316,7 +316,7 @@ export function TurfAvailabilityPreview({
                   "flex flex-col items-start rounded-xl border p-3 text-left transition-all duration-150",
                   slot.available
                     ? isSelected
-                      ? "border-lime bg-violet text-white shadow-[0_8px_22px_rgba(16,185,129,0.34)] ring-1 ring-lime/60 cursor-pointer"
+                      ? "border-lime bg-violet text-white shadow-[0_8px_22px_rgba(37,99,235,0.42)] ring-1 ring-lime/60 cursor-pointer"
                       : "border-line bg-paper text-ink hover:border-accent hover:bg-raised/70 cursor-pointer"
                     : "border-line/50 bg-paper/40 text-muted/50 line-through cursor-not-allowed opacity-60",
                 )}
