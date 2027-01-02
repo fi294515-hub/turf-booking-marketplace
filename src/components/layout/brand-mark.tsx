@@ -27,7 +27,7 @@ export function BrandMark({
       <span
         className={cn(
           "relative grid shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-[#071024] via-[#1d4ed8] to-[#0284c7] text-lime shadow-[0_6px_20px_rgba(37,99,235,0.4)] ring-1 ring-inset ring-accent/45 transition-transform duration-200 group-hover:scale-105",
-          isSmall ? "size-8" : "size-9 sm:size-10",
+          isSmall ? "size-7 sm:size-8" : "size-8 sm:size-10",
         )}
       >
         <svg
@@ -53,7 +53,7 @@ export function BrandMark({
         <span
           className={cn(
             "font-display font-black italic tracking-[-0.015em] text-ink",
-            isSmall ? "text-[23px]" : "text-[26px] sm:text-[30px]",
+            isSmall ? "text-[20px] sm:text-[23px]" : "text-[22px] sm:text-[30px]",
           )}
         >
           turf<span className="text-accent">BD</span>

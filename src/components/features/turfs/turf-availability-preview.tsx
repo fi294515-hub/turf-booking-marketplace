@@ -194,7 +194,7 @@ export function TurfAvailabilityPreview({
   }
 
   return (
-    <div className="space-y-5 rounded-2xl border border-line bg-surface p-5 shadow-[0_18px_48px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/[0.05] sm:p-6">
+    <div className="w-full min-w-0 max-w-full space-y-5 rounded-2xl border border-line bg-surface p-4 shadow-[0_18px_48px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/[0.05] sm:p-6">
       <div className="flex items-start justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
@@ -229,7 +229,7 @@ export function TurfAvailabilityPreview({
         <div
           role="group"
           aria-label="Quick select play date"
-          className="flex gap-1.5 overflow-x-auto pb-1"
+          className="flex w-full max-w-full gap-1.5 overflow-x-auto pb-1"
         >
           {quickDates.map((d) => {
             const active = selectedDate === d.iso;

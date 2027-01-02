@@ -275,12 +275,12 @@ export default function TurfsPage({
   searchParams: Promise<TurfsSearchParams>;
 }) {
   return (
-    <div className="flex min-h-screen flex-col bg-paper text-ink">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-paper text-ink">
       <Suspense fallback={<PublicNavbar />}>
         <NavbarWithSession />
       </Suspense>
 
-      <main className="mx-auto w-full max-w-[1320px] flex-1 space-y-6 px-5 py-10 sm:px-8 lg:px-12">
+      <main className="mx-auto w-full max-w-[1320px] min-w-0 flex-1 space-y-6 px-4 py-8 sm:px-8 sm:py-10 lg:px-12">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="flex items-center gap-2 text-xs font-extrabold tracking-[0.16em] text-accent uppercase">

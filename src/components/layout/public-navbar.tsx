@@ -12,7 +12,7 @@ interface PublicNavbarProps {
 export function PublicNavbar({ user }: PublicNavbarProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-line/85 bg-paper/85 backdrop-blur-xl">
-      <div className="mx-auto flex min-h-[74px] w-full max-w-[1320px] items-center justify-between gap-3 px-4 sm:px-8 lg:px-12">
+      <div className="mx-auto flex min-h-[68px] w-full max-w-[1320px] items-center justify-between gap-2 px-3.5 sm:min-h-[74px] sm:gap-3 sm:px-8 lg:px-12">
         <BrandMark />
 
         <nav
@@ -46,7 +46,7 @@ export function PublicNavbar({ user }: PublicNavbarProps) {
           </Link>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {user ? (
             <>
               {user.role === "customer" ? (
@@ -89,7 +89,7 @@ export function PublicNavbar({ user }: PublicNavbarProps) {
               {/* Always-visible 1-click Turf Owner Portal pill across all screen sizes */}
               <Link
                 href="/owner-login"
-                className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-xl border border-accent/45 bg-violet-tint px-3 text-xs font-extrabold text-accent shadow-[0_4px_16px_rgba(37,99,235,0.2)] transition-all hover:border-accent hover:bg-violet hover:text-white sm:min-h-11 sm:px-4 sm:text-sm"
+                className="inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-xl border border-accent/45 bg-violet-tint px-2.5 text-[11px] font-extrabold text-accent shadow-[0_4px_16px_rgba(37,99,235,0.2)] transition-all hover:border-accent hover:bg-violet hover:text-white sm:min-h-11 sm:gap-1.5 sm:px-4 sm:text-sm"
               >
                 <Building2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
                 <span className="sm:hidden">Owner</span>
@@ -97,15 +97,15 @@ export function PublicNavbar({ user }: PublicNavbarProps) {
               </Link>
               <Link
                 href="/login"
-                className="inline-flex min-h-10 items-center justify-center whitespace-nowrap rounded-xl border border-control/80 bg-surface px-3 text-xs font-bold text-ink transition-all hover:border-accent hover:text-accent sm:min-h-11 sm:px-4 sm:text-sm"
+                className="inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-xl border border-control/80 bg-surface px-2.5 text-[11px] font-bold text-ink transition-all hover:border-accent hover:text-accent sm:min-h-11 sm:px-4 sm:text-sm"
               >
                 Sign in
               </Link>
               <Link
                 href="/register"
-                className="inline-flex min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-lime px-3 text-xs font-extrabold text-paper shadow-[0_8px_24px_rgba(216,255,75,0.22)] transition-all hover:bg-[#e5ff78] sm:min-h-11 sm:px-5 sm:text-sm"
+                className="hidden min-h-10 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-lime px-4 text-xs font-extrabold text-paper shadow-[0_8px_24px_rgba(216,255,75,0.22)] transition-all hover:bg-[#e5ff78] sm:inline-flex sm:min-h-11 sm:px-5 sm:text-sm"
               >
-                <Ticket className="hidden h-4 w-4 sm:block" aria-hidden="true" />
+                <Ticket className="h-4 w-4" aria-hidden="true" />
                 <span>Join free</span>
               </Link>
             </>
@@ -115,14 +115,23 @@ export function PublicNavbar({ user }: PublicNavbarProps) {
           <details className="relative xl:hidden">
             <summary
               aria-label="Open navigation menu"
-              className="grid size-10 cursor-pointer list-none place-items-center rounded-xl border border-control/80 bg-surface text-ink transition-colors hover:border-accent hover:text-accent"
+              className="grid size-9 cursor-pointer list-none place-items-center rounded-xl border border-control/80 bg-surface text-ink transition-colors hover:border-accent hover:text-accent sm:size-10"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </summary>
             <nav
               aria-label="Mobile navigation"
-              className="absolute right-0 mt-2 w-60 rounded-2xl border border-line bg-surface/95 p-2 shadow-[0_20px_48px_rgba(0,0,0,0.8)] backdrop-blur-xl"
+              className="absolute right-0 mt-2 w-60 max-w-[calc(100vw-2rem)] rounded-2xl border border-line bg-surface/95 p-2 shadow-[0_20px_48px_rgba(0,0,0,0.8)] backdrop-blur-xl"
             >
+              {!user ? (
+                <Link
+                  href="/register"
+                  className="mb-1.5 flex items-center justify-center gap-2 rounded-xl bg-lime px-3.5 py-2.5 text-xs font-extrabold text-paper shadow-sm hover:bg-[#e5ff78] sm:hidden"
+                >
+                  <Ticket className="h-3.5 w-3.5" aria-hidden="true" />
+                  Join TurfBD Free
+                </Link>
+              ) : null}
               <Link
                 href="/turfs"
                 className="block rounded-xl px-3.5 py-2.5 text-sm font-bold text-accent hover:bg-raised"

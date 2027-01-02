@@ -192,7 +192,7 @@ async function TurfDetailsContent({
       {/* Main 2-column Grid */}
       <div className="grid gap-8 lg:grid-cols-12">
         {/* Left column: Gallery + Info + Map + Reviews */}
-        <div className="space-y-7 lg:col-span-8">
+        <div className="min-w-0 space-y-7 lg:col-span-8">
           <TurfGallery turfName={turf.name} images={turf.images} />
 
           {/* About & Specs */}
@@ -436,7 +436,7 @@ async function TurfDetailsContent({
         </div>
 
         {/* Right sticky column: Live Availability & Booking (streamed independently) */}
-        <aside className="lg:col-span-4">
+        <aside className="min-w-0 lg:col-span-4">
           <div className="lg:sticky lg:top-24">
             <Suspense fallback={<AvailabilityCardSkeleton />}>
               <TurfAvailabilityPanel
@@ -472,12 +472,12 @@ export default function TurfDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   return (
-    <div className="flex min-h-screen flex-col bg-paper text-ink">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-paper text-ink">
       <Suspense fallback={<PublicNavbar />}>
         <NavbarWithSession />
       </Suspense>
 
-      <main className="mx-auto w-full max-w-[1320px] flex-1 px-5 py-8 sm:px-8 lg:px-12">
+      <main className="mx-auto w-full max-w-[1320px] min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-12">
         <Suspense fallback={<TurfDetailSkeleton />}>
           <TurfDetailsContent params={params} />
         </Suspense>

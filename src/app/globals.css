@@ -40,11 +40,15 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   body {
     background-color: var(--color-paper);
     color: var(--color-ink);
+    overflow-x: clip;
+    max-width: 100%;
     background-image: radial-gradient(
       ellipse 80% 45% at 50% -10%,
       rgba(37, 99, 235, 0.14),
