@@ -4,6 +4,7 @@ import { z } from "zod";
 import { toErrorResponse } from "@/lib/errors";
 import { uuidSchema } from "@/lib/validators/common";
 import { createBlockedPeriodSchema } from "@/lib/validators/owner";
+import { requireRole } from "@/services/auth-context.service";
 import {
   createOwnerBlockedPeriod,
   deleteOwnerBlockedPeriod,
@@ -16,6 +17,7 @@ const deleteBlockedPeriodSchema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
+    await requireRole(["owner"]);
     const body = await request.json();
     const parsed = createBlockedPeriodSchema.parse(body);
     const result = await createOwnerBlockedPeriod(parsed);
@@ -30,6 +32,7 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
+    await requireRole(["owner"]);
     const body = await request.json();
     const parsed = deleteBlockedPeriodSchema.parse(body);
     const result = await deleteOwnerBlockedPeriod(

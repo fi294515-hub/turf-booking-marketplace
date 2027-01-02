@@ -2,6 +2,7 @@ import { connection, NextResponse, type NextRequest } from "next/server";
 
 import { toErrorResponse } from "@/lib/errors";
 import { favoriteToggleSchema } from "@/lib/validators/turf-discovery";
+import { requireRole } from "@/services/auth-context.service";
 import {
   addFavoriteTurf,
   getCustomerFavoriteTurfs,
@@ -24,6 +25,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    await requireRole(["customer"]);
     const body = await request.json();
     const { turfId } = favoriteToggleSchema.parse(body);
     const result = await addFavoriteTurf(turfId);
@@ -39,6 +41,7 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
+    await requireRole(["customer"]);
     const body = await request.json();
     const { turfId } = favoriteToggleSchema.parse(body);
     const result = await removeFavoriteTurf(turfId);

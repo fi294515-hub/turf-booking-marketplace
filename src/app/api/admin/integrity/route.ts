@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { connection, NextResponse, type NextRequest } from "next/server";
 
 import { toErrorResponse } from "@/lib/errors";
 import { reviewCollusionSignalSchema } from "@/lib/validators/admin";
@@ -9,6 +9,7 @@ import {
 } from "@/services/integrity.service";
 
 export async function GET(request: NextRequest) {
+  await connection();
   try {
     await requireRole(["admin"]);
     const daysParam = Number(request.nextUrl.searchParams.get("days") ?? "30");

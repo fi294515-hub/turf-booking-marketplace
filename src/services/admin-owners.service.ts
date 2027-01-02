@@ -559,13 +559,24 @@ export async function updateOwnerProfileByAdmin(input: UpdateOwnerProfileInput) 
   const { data: existing, error: fetchError } = await adminClient
     .from("owner_profiles")
     .select(
-      "user_id, business_name, business_address, custom_commission_rate, city, nid_number",
+      "user_id, business_name, business_address, custom_commission_rate, custom_commission_effective_from, city, nid_number",
     )
     .eq("user_id", input.ownerId)
     .maybeSingle();
 
   if (fetchError) throw mapPostgresError(fetchError);
   if (!existing) throw new NotFoundError("Owner profile not found.");
+
+  const nextCommissionRate = input.customCommissionRate ?? null;
+  const existingRate =
+    existing.custom_commission_rate !== null
+      ? Number(existing.custom_commission_rate)
+      : null;
+  const commissionChanged = nextCommissionRate !== existingRate;
+
+  if (commissionChanged) {
+    await requireRecentAdminAuth();
+  }
 
   if (input.fullName) {
     const { error: userErr } = await adminClient
@@ -580,7 +591,16 @@ export async function updateOwnerProfileByAdmin(input: UpdateOwnerProfileInput) 
   const cleanBankDetails = input.payoutBankDetails
     ? { instructions: input.payoutBankDetails }
     : null;
-  const cleanEffDate = input.customCommissionEffectiveFrom || null;
+  const cleanEffDate =
+    input.customCommissionEffectiveFrom ||
+    (commissionChanged && nextCommissionRate !== null
+      ? new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Dhaka",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).format(new Date())
+      : existing.custom_commission_effective_from);
 
   if (
     input.customCommissionRate !== null &&

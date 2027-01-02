@@ -111,8 +111,12 @@ export async function listAuditLogsForAdmin(params?: {
   await requireRole(["admin"]);
   const adminClient = createSupabaseAdminClient();
 
-  const page = Math.max(1, params?.page ?? 1);
-  const pageSize = Math.min(100, Math.max(1, params?.pageSize ?? 25));
+  const rawPage = Number(params?.page ?? 1);
+  const rawPageSize = Number(params?.pageSize ?? 25);
+  const page = Number.isFinite(rawPage) ? Math.max(1, Math.trunc(rawPage)) : 1;
+  const pageSize = Number.isFinite(rawPageSize)
+    ? Math.min(100, Math.max(1, Math.trunc(rawPageSize)))
+    : 25;
   const from = (page - 1) * pageSize;
   const to = from + pageSize - 1;
 

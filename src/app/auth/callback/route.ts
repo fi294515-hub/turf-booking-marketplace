@@ -1,5 +1,5 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
-import { NextResponse, type NextRequest } from "next/server";
+import { connection, NextResponse, type NextRequest } from "next/server";
 
 import { sanitizeRedirectPath } from "@/lib/auth/safe-redirect";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -8,6 +8,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
  * Handles Supabase Auth PKCE code exchange and OTP/invite/recovery verification callbacks.
  */
 export async function GET(request: NextRequest) {
+  await connection();
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
