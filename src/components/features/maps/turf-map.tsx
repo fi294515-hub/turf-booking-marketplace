@@ -146,7 +146,7 @@ function buildPinHtml(item: MapTurfMarker, isSelected: boolean): string {
   const fg = isSelected ? "#05080f" : "#ffffff";
   const border = isSelected ? "#05080f" : "#38bdf8";
 
-  return `<div style="position:relative;transform:translate(-50%,-100%);display:inline-flex;flex-direction:column;align-items:center;pointer-events:auto;">
+  return `<div style="width:78px;height:34px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;pointer-events:auto;">
     <div style="background:${bg};color:${fg};border:2px solid ${border};border-radius:9999px;padding:3px 9px;font-size:11px;font-weight:800;font-family:system-ui,sans-serif;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,0.45);line-height:1.25;">
       ${safePrice}
     </div>
@@ -289,8 +289,8 @@ export function TurfMap({
         const icon = L.divIcon({
           className: "turfbd-map-pin-wrapper",
           html: buildPinHtml(item, item.id === activeMarkerIdRef.current),
-          iconSize: [0, 0],
-          iconAnchor: [0, 0],
+          iconSize: [78, 34],
+          iconAnchor: [39, 34],
           popupAnchor: [0, -34],
         });
 
@@ -312,8 +312,9 @@ export function TurfMap({
 
       if (!singleTurfMode && boundsPoints.length > 1) {
         map.fitBounds(L.latLngBounds(boundsPoints), {
-          padding: [42, 42],
-          maxZoom: 14,
+          paddingTopLeft: [56, 48],
+          paddingBottomRight: [68, 36],
+          maxZoom: 13,
         });
       }
 
@@ -340,8 +341,8 @@ export function TurfMap({
         L.divIcon({
           className: "turfbd-map-pin-wrapper",
           html: buildPinHtml(entry.item, id === activeMarkerId),
-          iconSize: [0, 0],
-          iconAnchor: [0, 0],
+          iconSize: [78, 34],
+          iconAnchor: [39, 34],
           popupAnchor: [0, -34],
         }),
       );

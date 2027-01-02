@@ -384,170 +384,294 @@ export function OwnerCommissionsClient({
 
         {/* Monthly Statements */}
         {activeTab === "statements" && (
-          <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-xs">
+          <div className="rounded-xl border border-line bg-surface shadow-xs">
             {statements.length === 0 ? (
               <div className="p-8 text-center text-sm text-muted">
                 No monthly commission statements have been issued yet.
               </div>
             ) : (
-              <table className="min-w-full divide-y divide-line text-left text-xs">
-                <thead className="bg-paper font-semibold uppercase tracking-wide text-muted">
-                  <tr>
-                    <th className="px-4 py-3">Month</th>
-                    <th className="px-4 py-3">Eligible Bookings</th>
-                    <th className="px-4 py-3">Commission</th>
-                    <th className="px-4 py-3">Adjustments</th>
-                    <th className="px-4 py-3">Settled</th>
-                    <th className="px-4 py-3">Outstanding</th>
-                    <th className="px-4 py-3">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line/70">
+              <>
+                <div className="divide-y divide-line/70 sm:hidden">
                   {statements.map((stmt) => (
-                    <tr key={stmt.id} className="hover:bg-paper/75">
-                      <td className="px-4 py-3 font-semibold text-ink">
-                        {stmt.statementMonth.slice(0, 7)}
-                        {stmt.dueAt && (
-                          <span className="block text-[10px] font-normal text-muted">
-                            Due {formatDhakaDateTime(stmt.dueAt)}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-muted">
-                        {formatBdt(stmt.totalEligibleBookingsBdt)}
-                      </td>
-                      <td className="px-4 py-3 font-medium text-ink">
-                        {formatBdt(stmt.totalCommissionBdt)}
-                      </td>
-                      <td className="px-4 py-3 text-muted">
-                        {formatBdt(stmt.totalAdjustmentsBdt)}
-                      </td>
-                      <td className="px-4 py-3 text-lime">
-                        {formatBdt(stmt.totalSettledBdt)}
-                      </td>
-                      <td className="px-4 py-3 font-bold text-ink">
-                        {formatBdt(stmt.outstandingBdt)}
-                      </td>
-                      <td className="px-4 py-3">
+                    <div key={stmt.id} className="space-y-2 p-4 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-ink">
+                          {stmt.statementMonth.slice(0, 7)}
+                        </span>
                         <Badge variant={getStatementStatusVariant(stmt.status)}>
                           {stmt.status.replaceAll("_", " ")}
                         </Badge>
-                      </td>
-                    </tr>
+                      </div>
+                      <dl className="grid grid-cols-2 gap-2 text-[11px]">
+                        <div>
+                          <dt className="text-muted">Eligible Bookings</dt>
+                          <dd className="font-semibold text-ink">
+                            {formatBdt(stmt.totalEligibleBookingsBdt)}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted">Commission</dt>
+                          <dd className="font-semibold text-ink">
+                            {formatBdt(stmt.totalCommissionBdt)}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted">Settled</dt>
+                          <dd className="font-semibold text-lime">
+                            {formatBdt(stmt.totalSettledBdt)}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted">Outstanding</dt>
+                          <dd className="font-bold text-ink">
+                            {formatBdt(stmt.outstandingBdt)}
+                          </dd>
+                        </div>
+                      </dl>
+                    </div>
                   ))}
-                </tbody>
-              </table>
+                </div>
+                <div className="hidden overflow-x-auto sm:block">
+                  <table className="min-w-full divide-y divide-line text-left text-xs">
+                    <thead className="bg-paper font-semibold uppercase tracking-wide text-muted">
+                      <tr>
+                        <th className="whitespace-nowrap px-4 py-3">Month</th>
+                        <th className="whitespace-nowrap px-4 py-3">Eligible Bookings</th>
+                        <th className="whitespace-nowrap px-4 py-3">Commission</th>
+                        <th className="whitespace-nowrap px-4 py-3">Adjustments</th>
+                        <th className="whitespace-nowrap px-4 py-3">Settled</th>
+                        <th className="whitespace-nowrap px-4 py-3">Outstanding</th>
+                        <th className="whitespace-nowrap px-4 py-3">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line/70">
+                      {statements.map((stmt) => (
+                        <tr key={stmt.id} className="hover:bg-paper/75">
+                          <td className="whitespace-nowrap px-4 py-3 font-semibold text-ink">
+                            {stmt.statementMonth.slice(0, 7)}
+                            {stmt.dueAt && (
+                              <span className="block text-[10px] font-normal text-muted">
+                                Due {formatDhakaDateTime(stmt.dueAt)}
+                              </span>
+                            )}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-muted">
+                            {formatBdt(stmt.totalEligibleBookingsBdt)}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 font-medium text-ink">
+                            {formatBdt(stmt.totalCommissionBdt)}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-muted">
+                            {formatBdt(stmt.totalAdjustmentsBdt)}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-lime">
+                            {formatBdt(stmt.totalSettledBdt)}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 font-bold text-ink">
+                            {formatBdt(stmt.outstandingBdt)}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3">
+                            <Badge variant={getStatementStatusVariant(stmt.status)}>
+                              {stmt.status.replaceAll("_", " ")}
+                            </Badge>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
         )}
 
         {/* Settlement History */}
         {activeTab === "settlements" && (
-          <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-xs">
+          <div className="rounded-xl border border-line bg-surface shadow-xs">
             {settlements.length === 0 ? (
               <div className="p-8 text-center text-sm text-muted">
                 You have not submitted any commission settlements yet.
               </div>
             ) : (
-              <table className="min-w-full divide-y divide-line text-left text-xs">
-                <thead className="bg-paper font-semibold uppercase tracking-wide text-muted">
-                  <tr>
-                    <th className="px-4 py-3">Submitted At</th>
-                    <th className="px-4 py-3">Method &amp; Reference</th>
-                    <th className="px-4 py-3">Amount</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Notes / Review</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line/70">
+              <>
+                <div className="divide-y divide-line/70 sm:hidden">
                   {settlements.map((pay) => (
-                    <tr key={pay.id} className="hover:bg-paper/75">
-                      <td className="px-4 py-3 text-muted">
-                        {formatDhakaDateTime(pay.createdAt)}
-                        {pay.confirmedAt && (
-                          <span className="block text-[10px] text-muted">
-                            Confirmed {formatDhakaDateTime(pay.confirmedAt)}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        <p className="font-medium text-ink">
-                          {PAYMENT_METHOD_LABELS[pay.paymentMethod]}
-                        </p>
-                        <p className="font-mono text-muted">
-                          {pay.transactionReference ?? "—"}
-                        </p>
-                      </td>
-                      <td className="px-4 py-3 font-bold text-ink">
-                        {formatBdt(pay.amountBdt)}
-                      </td>
-                      <td className="px-4 py-3">
+                    <div key={pay.id} className="space-y-2 p-4 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-ink">
+                          {formatBdt(pay.amountBdt)}
+                        </span>
                         <Badge variant={getSettlementStatusVariant(pay.status)}>
                           {pay.status}
                         </Badge>
-                      </td>
-                      <td className="px-4 py-3 text-muted">
-                        {pay.notes ?? "—"}
-                      </td>
-                    </tr>
+                      </div>
+                      <p className="text-ink">
+                        {PAYMENT_METHOD_LABELS[pay.paymentMethod]} ·{" "}
+                        <span className="font-mono text-muted">
+                          {pay.transactionReference ?? "—"}
+                        </span>
+                      </p>
+                      <p className="text-[11px] text-muted">
+                        {formatDhakaDateTime(pay.createdAt)}
+                      </p>
+                      {pay.notes ? (
+                        <p className="text-[11px] text-muted">{pay.notes}</p>
+                      ) : null}
+                    </div>
                   ))}
-                </tbody>
-              </table>
+                </div>
+                <div className="hidden overflow-x-auto sm:block">
+                  <table className="min-w-full divide-y divide-line text-left text-xs">
+                    <thead className="bg-paper font-semibold uppercase tracking-wide text-muted">
+                      <tr>
+                        <th className="whitespace-nowrap px-4 py-3">Submitted At</th>
+                        <th className="whitespace-nowrap px-4 py-3">Method &amp; Reference</th>
+                        <th className="whitespace-nowrap px-4 py-3">Amount</th>
+                        <th className="whitespace-nowrap px-4 py-3">Status</th>
+                        <th className="whitespace-nowrap px-4 py-3">Notes / Review</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line/70">
+                      {settlements.map((pay) => (
+                        <tr key={pay.id} className="hover:bg-paper/75">
+                          <td className="whitespace-nowrap px-4 py-3 text-muted">
+                            {formatDhakaDateTime(pay.createdAt)}
+                            {pay.confirmedAt && (
+                              <span className="block text-[10px] text-muted">
+                                Confirmed {formatDhakaDateTime(pay.confirmedAt)}
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3">
+                            <p className="font-medium text-ink">
+                              {PAYMENT_METHOD_LABELS[pay.paymentMethod]}
+                            </p>
+                            <p className="font-mono text-muted">
+                              {pay.transactionReference ?? "—"}
+                            </p>
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 font-bold text-ink">
+                            {formatBdt(pay.amountBdt)}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3">
+                            <Badge variant={getSettlementStatusVariant(pay.status)}>
+                              {pay.status}
+                            </Badge>
+                          </td>
+                          <td className="px-4 py-3 text-muted">
+                            {pay.notes ?? "—"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
         )}
 
         {/* Booking-wise Commission Ledger */}
         {activeTab === "ledger" && (
-          <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-xs">
+          <div className="rounded-xl border border-line bg-surface shadow-xs">
             {ledger.length === 0 ? (
               <div className="p-8 text-center text-sm text-muted">
                 No commission ledger entries recorded yet. Commissions accrue
                 automatically when customer payments are verified.
               </div>
             ) : (
-              <table className="min-w-full divide-y divide-line text-left text-xs">
-                <thead className="bg-paper font-semibold uppercase tracking-wide text-muted">
-                  <tr>
-                    <th className="px-4 py-3">Date (Dhaka)</th>
-                    <th className="px-4 py-3">Booking Ref</th>
-                    <th className="px-4 py-3">Entry Type</th>
-                    <th className="px-4 py-3">Eligible Value</th>
-                    <th className="px-4 py-3">Locked Rate</th>
-                    <th className="px-4 py-3">Ledger Amount</th>
-                    <th className="px-4 py-3">Notes / Ref</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line/70">
+              <>
+                <div className="divide-y divide-line/70 sm:hidden">
                   {ledger.map((item) => (
-                    <tr key={item.id} className="hover:bg-paper/75">
-                      <td className="px-4 py-3 text-muted">
-                        {formatDhakaDateTime(item.createdAt)}
-                      </td>
-                      <td className="px-4 py-3 font-mono font-semibold text-ink">
-                        {item.bookingReference ?? "—"}
-                      </td>
-                      <td className="px-4 py-3">
+                    <div key={item.id} className="space-y-2 p-4 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-mono font-bold text-ink">
+                          {item.bookingReference ?? "Ledger Entry"}
+                        </span>
                         <Badge variant={getEntryBadgeVariant(item.entryType)}>
                           {item.entryType}
                         </Badge>
-                      </td>
-                      <td className="px-4 py-3 text-muted">
-                        {item.eligibleBookingAmountBdt > 0
-                          ? formatBdt(item.eligibleBookingAmountBdt)
-                          : "—"}
-                      </td>
-                      <td className="px-4 py-3 text-muted">
-                        {item.entryType === "accrual"
-                          ? `${item.commissionRate.toFixed(2)}%`
-                          : "—"}
-                      </td>
-                      <td
-                        className={`px-4 py-3 font-bold ${
-                          item.commissionAmountBdt < 0
-                            ? "text-lime"
-                            : "text-ink"
-                        }`}
+                      </div>
+                      <dl className="grid grid-cols-3 gap-2 text-[11px]">
+                        <div>
+                          <dt className="text-muted">Eligible</dt>
+                          <dd className="font-semibold text-ink">
+                            {item.eligibleBookingAmountBdt > 0
+                              ? formatBdt(item.eligibleBookingAmountBdt)
+                              : "—"}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted">Rate</dt>
+                          <dd className="font-semibold text-ink">
+                            {item.entryType === "accrual"
+                              ? `${item.commissionRate.toFixed(2)}%`
+                              : "—"}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted">Amount</dt>
+                          <dd
+                            className={`font-bold ${
+                              item.commissionAmountBdt < 0
+                                ? "text-lime"
+                                : "text-ink"
+                            }`}
+                          >
+                            {item.commissionAmountBdt < 0 ? "-" : ""}
+                            {formatBdt(Math.abs(item.commissionAmountBdt))}
+                          </dd>
+                        </div>
+                      </dl>
+                      <p className="text-[11px] text-muted">
+                        {formatDhakaDateTime(item.createdAt)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden overflow-x-auto sm:block">
+                  <table className="min-w-full divide-y divide-line text-left text-xs">
+                    <thead className="bg-paper font-semibold uppercase tracking-wide text-muted">
+                      <tr>
+                        <th className="whitespace-nowrap px-4 py-3">Date (Dhaka)</th>
+                        <th className="whitespace-nowrap px-4 py-3">Booking Ref</th>
+                        <th className="whitespace-nowrap px-4 py-3">Entry Type</th>
+                        <th className="whitespace-nowrap px-4 py-3">Eligible Value</th>
+                        <th className="whitespace-nowrap px-4 py-3">Locked Rate</th>
+                        <th className="whitespace-nowrap px-4 py-3">Ledger Amount</th>
+                        <th className="whitespace-nowrap px-4 py-3">Notes / Ref</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line/70">
+                      {ledger.map((item) => (
+                        <tr key={item.id} className="hover:bg-paper/75">
+                          <td className="whitespace-nowrap px-4 py-3 text-muted">
+                            {formatDhakaDateTime(item.createdAt)}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 font-mono font-semibold text-ink">
+                            {item.bookingReference ?? "—"}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3">
+                            <Badge variant={getEntryBadgeVariant(item.entryType)}>
+                              {item.entryType}
+                            </Badge>
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-muted">
+                            {item.eligibleBookingAmountBdt > 0
+                              ? formatBdt(item.eligibleBookingAmountBdt)
+                              : "—"}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-muted">
+                            {item.entryType === "accrual"
+                              ? `${item.commissionRate.toFixed(2)}%`
+                              : "—"}
+                          </td>
+                          <td
+                            className={`whitespace-nowrap px-4 py-3 font-bold ${
+                              item.commissionAmountBdt < 0
+                                ? "text-lime"
+                                : "text-ink"
+                            }`}
                       >
                         {item.commissionAmountBdt > 0 ? "+" : ""}
                         {formatBdt(item.commissionAmountBdt)}
@@ -564,6 +688,8 @@ export function OwnerCommissionsClient({
                   ))}
                 </tbody>
               </table>
+                </div>
+              </>
             )}
           </div>
         )}

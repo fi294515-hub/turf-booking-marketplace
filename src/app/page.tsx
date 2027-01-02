@@ -425,7 +425,7 @@ export default function HomePage() {
             fill
             priority
             sizes="100vw"
-            className="-z-20 object-cover object-[64%_58%] scale-[1.01]"
+            className="-z-20 h-full w-full scale-[1.05] object-cover object-center"
           />
           {/* Left-weighted Obsidian Black + Deep Championship Blue scrim */}
           <div
@@ -440,9 +440,9 @@ export default function HomePage() {
           <div
             className={`${SHELL} relative flex min-h-[540px] flex-col justify-center pt-14 pb-[118px] lg:min-h-[570px]`}
           >
-            <div className="mb-6 flex flex-wrap items-center gap-3">
-              <div className="inline-flex w-fit items-center gap-2.5 rounded-full border border-accent/40 bg-[#071126]/90 px-4 py-1.5 text-xs font-bold tracking-[0.14em] text-accent uppercase backdrop-blur-md">
-                <span className="relative flex size-2">
+            <div className="mb-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <div className="inline-flex w-fit items-center gap-2 whitespace-nowrap rounded-full border border-accent/40 bg-[#071126]/90 px-3 py-1 text-[10px] font-bold tracking-[0.11em] text-accent uppercase backdrop-blur-md sm:gap-2.5 sm:px-4 sm:py-1.5 sm:text-xs sm:tracking-[0.14em]">
+                <span className="relative flex size-2 shrink-0">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime opacity-75" />
                   <span className="relative inline-flex size-2 rounded-full bg-lime" />
                 </span>

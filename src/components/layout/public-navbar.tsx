@@ -121,7 +121,7 @@ export function PublicNavbar({ user }: PublicNavbarProps) {
             </summary>
             <nav
               aria-label="Mobile navigation"
-              className="absolute right-0 mt-2 w-60 max-w-[calc(100vw-2rem)] rounded-2xl border border-line bg-surface/95 p-2 shadow-[0_20px_48px_rgba(0,0,0,0.8)] backdrop-blur-xl"
+              className="absolute right-0 z-50 mt-2 w-60 max-w-[calc(100vw-2rem)] rounded-2xl border border-control/90 bg-[#070d1a] p-2 shadow-[0_24px_56px_rgba(0,0,0,0.92)] ring-1 ring-white/10"
             >
               {!user ? (
                 <Link

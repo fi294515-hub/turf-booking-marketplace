@@ -29,7 +29,7 @@ export default function PrivacyPolicyPage() {
               Privacy Policy
             </h1>
             <p className="text-xs font-semibold text-muted">
-              Effective 2026 · {APP_NAME} (Bangladesh)
+              Effective 2027 · {APP_NAME} (Bangladesh)
             </p>
           </header>
 

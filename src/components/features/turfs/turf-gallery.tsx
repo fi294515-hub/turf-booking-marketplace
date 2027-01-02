@@ -215,11 +215,12 @@ export function TurfGallery({ turfName, images }: TurfGalleryProps) {
               </button>
             </div>
 
-            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-line bg-pitch shadow-2xl">
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">
               <Image
                 src={active.publicUrl}
                 alt={active.altText ?? turfName}
                 fill
+                priority
                 sizes="(max-width: 1200px) 100vw, 1024px"
                 className="object-cover"
               />
