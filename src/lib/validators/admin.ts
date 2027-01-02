@@ -94,8 +94,8 @@ export const updateOwnerProfileSchema = z.object({
       return Number.isFinite(num) ? num : Number.NaN;
     })
     .refine(
-      (val) => val === null || (Number.isFinite(val) && val >= 0 && val <= 100),
-      "Custom commission rate must be between 0 and 100",
+      (val) => val === null || (Number.isFinite(val) && val >= 0 && val <= 50),
+      "Custom commission rate must be between 0 and 50%",
     ),
   customCommissionEffectiveFrom: dhakaDateSchema
     .optional()

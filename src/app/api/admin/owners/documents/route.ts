@@ -1,6 +1,10 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { connection, NextResponse, type NextRequest } from "next/server";
 
-import { ValidationError, toErrorResponse } from "@/lib/errors";
+import {
+  ValidationError,
+  readMultipartFormData,
+  toErrorResponse,
+} from "@/lib/errors";
 import { enforceDistributedRateLimit } from "@/lib/security/rate-limit";
 import {
   OWNER_VERIFICATION_DOC_TYPES,
@@ -14,6 +18,7 @@ import {
 import { requireRole } from "@/services/auth-context.service";
 
 export async function GET(request: NextRequest) {
+  await connection();
   try {
     const actor = await requireRole(["admin", "owner"]);
     await Promise.all([
@@ -64,7 +69,7 @@ export async function POST(request: NextRequest) {
       }),
     ]);
 
-    const formData = await request.formData();
+    const formData = await readMultipartFormData(request);
     const rawOwnerId = String(formData.get("ownerId") ?? "");
     const rawDocType = String(formData.get("documentType") ?? "");
     const file = formData.get("file");

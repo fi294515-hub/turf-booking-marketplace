@@ -98,6 +98,10 @@ interface PostgresLikeError {
  */
 export function mapPostgresError(error: PostgresLikeError): AppError {
   switch (error.code) {
+    case "P0002":
+      return new NotFoundError(
+        error.message || "Requested resource was not found.",
+      );
     case "23P01":
       return new ConflictError(
         "The selected time slot conflicts with an existing reservation or blocked period.",
@@ -107,9 +111,19 @@ export function mapPostgresError(error: PostgresLikeError): AppError {
     case "23503":
       return new ValidationError("Referenced record does not exist.");
     case "22023":
-    case "23514":
       return new ValidationError(
         error.message || "Request violates a business constraint.",
+      );
+    case "23514":
+      return new ValidationError("Request violates a data constraint.");
+    case "22P02":
+    case "22003":
+    case "22007":
+    case "22008":
+      return new ValidationError("One or more input values have an invalid format or range.");
+    case "P0001":
+      return new ValidationError(
+        error.message || "Unable to complete request due to a validation rule.",
       );
     case "42501":
       return new ForbiddenError(
@@ -121,6 +135,26 @@ export function mapPostgresError(error: PostgresLikeError): AppError {
         "INTERNAL_ERROR",
         500,
       );
+  }
+}
+
+/**
+ * Safely parses a multipart/form-data request body, converting malformed
+ * Content-Type or boundary TypeErrors into a clean HTTP 400 ValidationError.
+ */
+export async function readMultipartFormData(
+  request: Request,
+): Promise<FormData> {
+  const contentType = request.headers.get("content-type") ?? "";
+  if (!contentType.toLowerCase().includes("multipart/form-data")) {
+    throw new ValidationError(
+      "Request must use multipart/form-data content type.",
+    );
+  }
+  try {
+    return await request.formData();
+  } catch {
+    throw new ValidationError("Malformed multipart/form-data request body.");
   }
 }
 

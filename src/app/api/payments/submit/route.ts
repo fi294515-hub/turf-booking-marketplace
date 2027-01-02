@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { toErrorResponse } from "@/lib/errors";
+import { readMultipartFormData, toErrorResponse } from "@/lib/errors";
 import { enforceDistributedRateLimit } from "@/lib/security/rate-limit";
 import { submitPaymentSchema } from "@/lib/validators/payment";
 import { requireRole } from "@/services/auth-context.service";
@@ -29,8 +29,8 @@ export async function POST(request: NextRequest) {
     let rawPayload: Record<string, unknown>;
     let evidenceFile: File | null = null;
 
-    if (contentType.includes("multipart/form-data")) {
-      const fd = await request.formData();
+    if (contentType.toLowerCase().includes("multipart/form-data")) {
+      const fd = await readMultipartFormData(request);
       rawPayload = {
         bookingId: fd.get("bookingId"),
         paymentMethod: fd.get("paymentMethod"),

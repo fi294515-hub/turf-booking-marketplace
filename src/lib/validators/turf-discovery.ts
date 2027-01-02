@@ -22,7 +22,7 @@ export const turfSearchQuerySchema = z
     date: dhakaDateSchema.optional(),
     time: z
       .string()
-      .regex(/^\d{2}:\d{2}$/, "Time must use HH:MM format")
+      .regex(/^([01]\d|2[0-3]):([0-5]\d)$/, "Time must use valid 24-hour HH:MM format")
       .optional(),
     facilities: z.array(z.string().trim().min(1).max(60)).max(15).default([]),
     sort: z.enum(turfSortValues).default("popular"),

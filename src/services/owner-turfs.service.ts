@@ -10,6 +10,7 @@ import {
   ValidationError,
   mapPostgresError,
 } from "@/lib/errors";
+import { sanitizePaymentEvidenceImage } from "@/lib/security/image-sanitizer";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
@@ -371,6 +372,7 @@ export async function createOwnerPricingRule(input: CreatePricingRuleInput) {
     .single();
 
   if (error) throw mapPostgresError(error);
+  revalidateTag("public-turfs", "max");
   return { id: data.id };
 }
 
@@ -385,6 +387,7 @@ export async function deleteOwnerPricingRule(turfId: string, ruleId: string) {
     .eq("turf_id", turfId);
 
   if (error) throw mapPostgresError(error);
+  revalidateTag("public-turfs", "max");
   return { deleted: true };
 }
 
@@ -430,35 +433,6 @@ export async function deleteOwnerBlockedPeriod(
   return { deleted: true };
 }
 
-function detectImageMimeFromBytes(buffer: Buffer): string | null {
-  if (buffer.length < 12) return null;
-  // JPEG: FF D8 FF
-  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
-    return "image/jpeg";
-  }
-  // PNG: 89 50 4E 47 0D 0A 1A 0A
-  if (
-    buffer[0] === 0x89 &&
-    buffer[1] === 0x50 &&
-    buffer[2] === 0x4e &&
-    buffer[3] === 0x47 &&
-    buffer[4] === 0x0d &&
-    buffer[5] === 0x0a &&
-    buffer[6] === 0x1a &&
-    buffer[7] === 0x0a
-  ) {
-    return "image/png";
-  }
-  // WebP: RIFF....WEBP
-  if (
-    buffer.subarray(0, 4).toString("ascii") === "RIFF" &&
-    buffer.subarray(8, 12).toString("ascii") === "WEBP"
-  ) {
-    return "image/webp";
-  }
-  return null;
-}
-
 export async function uploadOwnerTurfImage(params: {
   turfId: string;
   file: File;
@@ -476,26 +450,21 @@ export async function uploadOwnerTurfImage(params: {
     throw new ValidationError("Image must be between 1 byte and 5 MB.");
   }
 
-  const buffer = Buffer.from(await params.file.arrayBuffer());
-  const detectedMime = detectImageMimeFromBytes(buffer);
-  if (!detectedMime || !ALLOWED_TURF_IMAGE_MIME_TYPES.has(detectedMime)) {
+  // Strip EXIF/GPS/XMP metadata and validate real image dimensions/pixels before public storage
+  const rawBuffer = Buffer.from(await params.file.arrayBuffer());
+  const sanitized = sanitizePaymentEvidenceImage(rawBuffer);
+  if (!ALLOWED_TURF_IMAGE_MIME_TYPES.has(sanitized.mimeType)) {
     throw new ValidationError(
       "File content does not match a valid JPEG, PNG, or WebP image.",
     );
   }
 
-  const ext =
-    detectedMime === "image/png"
-      ? "png"
-      : detectedMime === "image/webp"
-        ? "webp"
-        : "jpg";
-  const storagePath = `${params.turfId}/${randomUUID()}.${ext}`;
+  const storagePath = `${params.turfId}/${randomUUID()}.${sanitized.extension}`;
 
   const { error: uploadError } = await supabase.storage
     .from("turf-images")
-    .upload(storagePath, buffer, {
-      contentType: detectedMime,
+    .upload(storagePath, sanitized.buffer, {
+      contentType: sanitized.mimeType,
       upsert: false,
     });
 
@@ -532,6 +501,7 @@ export async function uploadOwnerTurfImage(params: {
     throw mapPostgresError(insertError);
   }
 
+  revalidateTag("public-turfs", "max");
   return created;
 }
 
@@ -567,6 +537,7 @@ export async function mutateOwnerTurfImage(params: {
       .eq("turf_id", params.turfId);
     if (setErr) throw mapPostgresError(setErr);
 
+    revalidateTag("public-turfs", "max");
     return { updated: true };
   }
 
@@ -597,5 +568,6 @@ export async function mutateOwnerTurfImage(params: {
     }
   }
 
+  revalidateTag("public-turfs", "max");
   return { deleted: true };
 }

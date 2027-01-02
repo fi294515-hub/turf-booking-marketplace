@@ -1,5 +1,7 @@
 import "server-only";
 
+import { revalidateTag } from "next/cache";
+
 import { NotFoundError, mapPostgresError } from "@/lib/errors";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -43,6 +45,7 @@ export async function submitCustomerReview(input: SubmitReviewInput) {
   const row = Array.isArray(data) ? data[0] : data;
   if (!row) throw new NotFoundError("Unable to record review.");
 
+  revalidateTag("public-turfs", "max");
   return {
     reviewId: row.review_id,
     turfId: row.turf_id,
@@ -78,6 +81,7 @@ export async function respondToReviewAsOwner(input: OwnerRespondReviewInput) {
   const row = Array.isArray(data) ? data[0] : data;
   if (!row) throw new NotFoundError("Review not found.");
 
+  revalidateTag("public-turfs", "max");
   return {
     reviewId: row.review_id,
     ownerRespondedAt: row.owner_responded_at,
@@ -98,6 +102,7 @@ export async function reportReviewAsUser(input: ReportReviewInput) {
   const row = Array.isArray(data) ? data[0] : data;
   if (!row) throw new NotFoundError("Review not found.");
 
+  revalidateTag("public-turfs", "max");
   return {
     reviewId: row.review_id,
     reportCount: row.report_count,
@@ -129,6 +134,7 @@ export async function moderateReviewAsAdmin(input: AdminModerateReviewInput) {
     reason: input.reason,
   });
 
+  revalidateTag("public-turfs", "max");
   return {
     reviewId: row.review_id,
     moderationStatus: row.moderation_status,

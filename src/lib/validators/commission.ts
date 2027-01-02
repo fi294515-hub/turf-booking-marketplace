@@ -9,7 +9,10 @@ import {
 export const generateStatementsSchema = z.object({
   statementMonth: z
     .string()
-    .regex(/^\d{4}-\d{2}$/, "Statement month must use YYYY-MM format"),
+    .regex(
+      /^\d{4}-(0[1-9]|1[0-2])$/,
+      "Statement month must use valid YYYY-MM format (01–12)",
+    ),
 });
 
 export const commissionAccountingPolicySchema = z.object({
@@ -26,10 +29,23 @@ export const commissionAdjustmentSchema = z
     entryType: z.enum(["adjustment", "reversal"]),
     amountBdt: z
       .union([z.number(), z.string()])
-      .transform((val) => (typeof val === "number" ? val : Number(val)))
-      .refine((val) => Number.isFinite(val) && val !== 0, {
-        message: "Amount must be a non-zero number",
-      }),
+      .transform((val) =>
+        typeof val === "number" ? val.toFixed(2) : val.trim(),
+      )
+      .refine(
+        (val) => /^-?\d{1,8}(?:\.\d{1,2})?$/.test(val),
+        "Amount must have up to 2 decimal places and stay within BDT limits",
+      )
+      .transform((val) => Number(val))
+      .refine(
+        (val) =>
+          Number.isFinite(val) &&
+          val !== 0 &&
+          Math.abs(val) <= 10_000_000,
+        {
+          message: "Amount must be a non-zero number within ±10,000,000 BDT",
+        },
+      ),
     reason: z
       .string()
       .trim()

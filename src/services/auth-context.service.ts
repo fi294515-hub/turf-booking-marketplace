@@ -211,12 +211,9 @@ export async function requireRole(
     );
   }
 
-  const isAdminOnlyGuard =
-    user.role === "admin" &&
-    allowedRoles.length === 1 &&
-    allowedRoles[0] === "admin";
-
-  if ((isAdminOnlyGuard || options?.requireRecentAuth) && user.role === "admin") {
+  // Enforce mandatory Admin MFA (AAL2) unconditionally on every role-guarded
+  // endpoint whenever an administrator accesses it (including shared-role routes).
+  if (user.role === "admin") {
     const sec = await getAdminSecurityState();
 
     if (sec.mfaRequired && !options?.allowUnverifiedMfa && sec.aal !== "aal2") {

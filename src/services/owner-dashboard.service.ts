@@ -1,7 +1,10 @@
 import "server-only";
 
 import { mapPostgresError } from "@/lib/errors";
-import { assertSupabaseAdminConfigured } from "@/lib/supabase/admin";
+import {
+  assertSupabaseAdminConfigured,
+  createSupabaseAdminClient,
+} from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { parseNumericStringToPaisa } from "@/lib/utils/currency";
 import { getDhakaDateKey, getDhakaDayUtcBounds } from "@/lib/utils/datetime";
@@ -72,29 +75,34 @@ export async function getOwnerOverviewMetrics(): Promise<OwnerOverviewMetrics> {
   const { startUtc, endExclusiveUtc } = getDhakaDayUtcBounds(todayDhaka);
   const nowIso = new Date().toISOString();
 
-  const [bookingsRes, turfsRes, ledgerRes, notifRes] = await Promise.all([
-    supabase
-      .from("bookings")
-      .select("id, status, payment_status, price_snapshot_bdt, slot_start, created_at")
-      .eq("owner_id", owner.id),
-    supabase
-      .from("turfs")
-      .select("id", { count: "exact", head: true })
-      .eq("owner_id", owner.id),
-    supabase
-      .from("commission_ledger")
-      .select("commission_amount_bdt")
-      .eq("owner_id", owner.id),
-    supabase
-      .from("notifications")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", owner.id)
-      .eq("is_read", false),
-  ]);
+  const adminClient = createSupabaseAdminClient();
+  const [bookingsRes, turfsRes, commissionSummaryRes, notifRes] =
+    await Promise.all([
+      supabase
+        .from("bookings")
+        .select(
+          "id, status, payment_status, price_snapshot_bdt, slot_start, created_at",
+        )
+        .eq("owner_id", owner.id)
+        .limit(10000),
+      supabase
+        .from("turfs")
+        .select("id", { count: "exact", head: true })
+        .eq("owner_id", owner.id),
+      adminClient.rpc("engine_commission_dashboard_summary", {
+        p_owner_id: owner.id,
+      }),
+      supabase
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", owner.id)
+        .eq("is_read", false),
+    ]);
 
   if (bookingsRes.error) throw mapPostgresError(bookingsRes.error);
   if (turfsRes.error) throw mapPostgresError(turfsRes.error);
-  if (ledgerRes.error) throw mapPostgresError(ledgerRes.error);
+  if (commissionSummaryRes.error)
+    throw mapPostgresError(commissionSummaryRes.error);
   if (notifRes.error) throw mapPostgresError(notifRes.error);
 
   const metrics: OwnerOverviewMetrics = {
@@ -152,14 +160,15 @@ export async function getOwnerOverviewMetrics(): Promise<OwnerOverviewMetrics> {
     }
   }
 
-  for (const entry of ledgerRes.data ?? []) {
-    metrics.outstandingCommissionPaisa += parseNumericStringToPaisa(
-      Number(entry.commission_amount_bdt).toFixed(2),
-    );
-  }
-  if (metrics.outstandingCommissionPaisa < 0) {
-    metrics.outstandingCommissionPaisa = 0;
-  }
+  const summaryData = (commissionSummaryRes.data ?? {}) as {
+    outstandingCommissionBdt?: number | string;
+  };
+  metrics.outstandingCommissionPaisa = Math.max(
+    0,
+    parseNumericStringToPaisa(
+      Number(summaryData.outstandingCommissionBdt ?? 0).toFixed(2),
+    ),
+  );
 
   return metrics;
 }

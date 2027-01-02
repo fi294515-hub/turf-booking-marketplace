@@ -15,12 +15,18 @@ export async function GET() {
   await connection();
   try {
     const user = await requireRole(["customer", "owner", "admin"]);
+    if (user.role === "admin") {
+      const adminPage = await listAllBookingsForAdmin();
+      return NextResponse.json(
+        { data: adminPage },
+        { status: 200, headers: { "Cache-Control": "private, no-store" } },
+      );
+    }
+
     const items =
-      user.role === "admin"
-        ? await listAllBookingsForAdmin()
-        : user.role === "owner"
-          ? await listOwnerBookings()
-          : await listCustomerBookings();
+      user.role === "owner"
+        ? await listOwnerBookings()
+        : await listCustomerBookings();
 
     return NextResponse.json(
       { data: { items } },

@@ -1,6 +1,7 @@
 import { connection, NextResponse, type NextRequest } from "next/server";
 
 import { NotFoundError, toErrorResponse } from "@/lib/errors";
+import { enforceDistributedRateLimit } from "@/lib/security/rate-limit";
 import { getDhakaDateKey } from "@/lib/utils/datetime";
 import { dhakaDateSchema } from "@/lib/validators/common";
 import {
@@ -15,6 +16,13 @@ export async function GET(
   await connection();
 
   try {
+    await enforceDistributedRateLimit(request, {
+      namespace: "turfs:availability:ip",
+      limit: 120,
+      windowMs: 60_000,
+      scope: "ip",
+    });
+
     const { slug } = await context.params;
     const rawDate = request.nextUrl.searchParams.get("date") ?? getDhakaDateKey();
     const date = dhakaDateSchema.parse(rawDate);

@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { connection, NextResponse, type NextRequest } from "next/server";
 
 import { toErrorResponse } from "@/lib/errors";
 import { enforceDistributedRateLimit } from "@/lib/security/rate-limit";
@@ -13,6 +13,7 @@ import {
 } from "@/services/admin-security.service";
 
 export async function GET() {
+  await connection();
   try {
     const data = await getAdminSecurityDashboardData();
     return NextResponse.json(

@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { connection, NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
 import { toErrorResponse } from "@/lib/errors";
@@ -29,6 +29,7 @@ const drPostSchema = z.discriminatedUnion("action", [
 ]);
 
 export async function GET() {
+  await connection();
   try {
     await requireRole(["admin"]);
     const status = await getDisasterRecoveryStatus();

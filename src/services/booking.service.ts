@@ -6,6 +6,8 @@ import {
 } from "@/lib/config/constants";
 import { NotFoundError, mapPostgresError } from "@/lib/errors";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { getDhakaDayUtcBounds } from "@/lib/utils/datetime";
+import { dhakaDateSchema } from "@/lib/validators/common";
 import type {
   CompleteBookingInput,
   CreateBookingInput,
@@ -551,16 +553,22 @@ export async function listAllBookingsForAdmin(filters?: {
   ) {
     query = query.eq("payment_status", filters.paymentStatus as PaymentStatus);
   }
-  if (filters?.createdFrom && /^\d{4}-\d{2}-\d{2}$/.test(filters.createdFrom)) {
-    query = query.gte("created_at", `${filters.createdFrom}T00:00:00+06:00`);
+  if (filters?.createdFrom && dhakaDateSchema.safeParse(filters.createdFrom).success) {
+    query = query.gte(
+      "created_at",
+      getDhakaDayUtcBounds(filters.createdFrom).startUtc,
+    );
   }
-  if (filters?.createdTo && /^\d{4}-\d{2}-\d{2}$/.test(filters.createdTo)) {
-    query = query.lte("created_at", `${filters.createdTo}T23:59:59+06:00`);
+  if (filters?.createdTo && dhakaDateSchema.safeParse(filters.createdTo).success) {
+    query = query.lt(
+      "created_at",
+      getDhakaDayUtcBounds(filters.createdTo).endExclusiveUtc,
+    );
   }
-  if (filters?.sessionFrom && /^\d{4}-\d{2}-\d{2}$/.test(filters.sessionFrom)) {
+  if (filters?.sessionFrom && dhakaDateSchema.safeParse(filters.sessionFrom).success) {
     query = query.gte("session_date", filters.sessionFrom);
   }
-  if (filters?.sessionTo && /^\d{4}-\d{2}-\d{2}$/.test(filters.sessionTo)) {
+  if (filters?.sessionTo && dhakaDateSchema.safeParse(filters.sessionTo).success) {
     query = query.lte("session_date", filters.sessionTo);
   }
 
