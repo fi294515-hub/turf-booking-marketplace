@@ -68,7 +68,7 @@ export function TurfGallery({ turfName, images }: TurfGalleryProps) {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="w-full min-w-0 max-w-full space-y-3">
       {/* World-Class Airbnb / Playtomic Bento Photo Grid on Desktop */}
       {count >= 3 ? (
         <div className="grid gap-2.5 sm:grid-cols-12">

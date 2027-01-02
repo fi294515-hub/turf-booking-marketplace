@@ -23,25 +23,27 @@ export function PortalShell({
   children,
 }: PortalShellProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-paper text-ink">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-paper text-ink">
       <header className="sticky top-0 z-30 border-b border-line/80 bg-paper/85 backdrop-blur-xl">
-        <div className="mx-auto flex min-h-[72px] w-full max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex min-h-[68px] w-full max-w-[1320px] items-center justify-between gap-2 px-4 sm:min-h-[72px] sm:gap-4 sm:px-8 lg:px-12">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <BrandMark size="sm" />
             <span className="text-line" aria-hidden="true">
               /
             </span>
-            <span className="font-display text-lg font-black italic uppercase tracking-tight text-accent sm:text-xl">
+            <span className="truncate font-display text-base font-black italic uppercase tracking-tight text-accent sm:text-xl">
               {portalTitle}
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <div className="hidden text-right sm:block">
               <p className="text-xs font-bold text-ink">{user.fullName}</p>
               <p className="text-xs text-muted">{user.email}</p>
             </div>
-            <Badge variant="success">{ROLE_LABELS[user.role]}</Badge>
+            <Badge variant="success" className="hidden sm:inline-flex">
+              {ROLE_LABELS[user.role]}
+            </Badge>
             <LogoutButton redirectTo={logoutRedirect} />
           </div>
         </div>
@@ -50,7 +52,7 @@ export function PortalShell({
           aria-label={`${portalTitle} navigation`}
           className="border-t border-line/70 bg-surface/85"
         >
-          <div className="mx-auto flex w-full max-w-[1320px] gap-1.5 overflow-x-auto px-5 py-2.5 sm:px-8 lg:px-12">
+          <div className="mx-auto flex w-full max-w-[1320px] gap-1.5 overflow-x-auto px-4 py-2.5 sm:px-8 lg:px-12">
             {navItems.map((item) => (
               <Link
                 key={item.label}
@@ -68,7 +70,7 @@ export function PortalShell({
         </nav>
       </header>
 
-      <main className="mx-auto w-full max-w-[1320px] flex-1 px-5 py-8 sm:px-8 lg:px-12">
+      <main className="mx-auto w-full max-w-[1320px] min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-12">
         {children}
       </main>
     </div>

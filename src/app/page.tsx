@@ -32,7 +32,7 @@ import { getCurrentUserContext } from "@/services/auth-context.service";
 import { getCurrentCustomerFavoriteIds } from "@/services/favorites.service";
 import { getHomepageMarketplaceData } from "@/services/turf-discovery.service";
 
-const SHELL = "mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12";
+const SHELL = "mx-auto w-full max-w-[1320px] px-4 sm:px-8 lg:px-12";
 
 const QUICK_FILTERS = [
   { label: "All arenas", href: "/turfs", active: true },
@@ -408,7 +408,7 @@ function MarketplaceSectionsSkeleton() {
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-screen flex-col bg-paper text-ink">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-paper text-ink">
       <Suspense fallback={<PublicNavbar />}>
         <NavbarWithSession />
       </Suspense>
@@ -461,7 +461,7 @@ export default function HomePage() {
 
             <h1
               id="hero-title"
-              className="font-display text-[clamp(3.9rem,8.6vw,7.6rem)] leading-[0.86] font-black italic tracking-[-0.025em] text-white uppercase drop-shadow-[0_12px_32px_rgba(0,0,0,0.7)]"
+              className="font-display text-[clamp(3.3rem,13vw,7.6rem)] leading-[0.86] font-black italic tracking-[-0.025em] text-white uppercase drop-shadow-[0_12px_32px_rgba(0,0,0,0.7)]"
             >
               Book it.
               <br />
