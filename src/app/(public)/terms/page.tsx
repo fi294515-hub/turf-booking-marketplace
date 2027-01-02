@@ -29,7 +29,7 @@ export default function TermsOfServicePage() {
               Terms of Service
             </h1>
             <p className="text-xs font-semibold text-muted">
-              Effective 2026 · {APP_NAME} (Bangladesh · Asia/Dhaka UTC+6)
+              Effective 2027 · {APP_NAME} (Bangladesh · Asia/Dhaka UTC+6)
             </p>
           </header>
 

@@ -154,8 +154,10 @@ async function TurfDetailsContent({
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-muted">
               <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 text-accent" aria-hidden="true" />
-                {turf.address}, {turf.area}, {turf.city}
+                <MapPin className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                {turf.address.toLowerCase().includes(turf.area.toLowerCase())
+                  ? `${turf.address}, ${turf.city}`
+                  : `${turf.address}, ${turf.area}, ${turf.city}`}
               </span>
               <span className="inline-flex items-center gap-1.5 font-bold text-ink">
                 <Star

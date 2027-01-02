@@ -201,7 +201,7 @@ export function TurfAvailabilityPreview({
             <h2 className="font-display text-2xl font-black italic uppercase tracking-tight text-ink">
               Pick your slot
             </h2>
-            <span className="inline-flex items-center gap-1 rounded-full border border-accent/35 bg-violet-tint px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-accent">
+            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-accent/35 bg-violet-tint px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-accent">
               <span className="size-1.5 rounded-full bg-lime" />
               {openCount} open
             </span>

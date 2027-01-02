@@ -1,8 +1,8 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { LogoutButton } from "@/components/features/auth/logout-button";
 import { BrandMark } from "@/components/layout/brand-mark";
+import { PortalNavScroller } from "@/components/layout/portal-nav-scroller";
 import { Badge } from "@/components/ui/badge";
 import { ROLE_LABELS } from "@/lib/config/constants";
 import type { AuthenticatedUserContext } from "@/services/auth-context.service";
@@ -48,26 +48,7 @@ export function PortalShell({
           </div>
         </div>
 
-        <nav
-          aria-label={`${portalTitle} navigation`}
-          className="border-t border-line/70 bg-surface/85"
-        >
-          <div className="mx-auto flex w-full max-w-[1320px] gap-1.5 overflow-x-auto px-4 py-2.5 sm:px-8 lg:px-12">
-            {navItems.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                className={
-                  item.active
-                    ? "whitespace-nowrap rounded-full border border-lime bg-lime px-4 py-1.5 text-xs font-extrabold text-paper shadow-[0_4px_14px_rgba(216,255,75,0.2)] transition-all"
-                    : "whitespace-nowrap rounded-full border border-transparent px-3.5 py-1.5 text-xs font-bold text-muted transition-all hover:border-control/70 hover:bg-raised hover:text-ink"
-                }
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
-        </nav>
+        <PortalNavScroller portalTitle={portalTitle} navItems={navItems} />
       </header>
 
       <main className="mx-auto w-full max-w-[1320px] min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-12">

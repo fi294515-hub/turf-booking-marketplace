@@ -33,7 +33,7 @@ export function Input({
         aria-invalid={Boolean(error)}
         aria-describedby={errorId ?? hintId}
         className={cn(
-          "block min-h-11 w-full rounded-lg border bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-control transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:bg-raised/50 disabled:text-muted",
+          "block min-h-11 w-full rounded-lg border bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/75 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:bg-raised/50 disabled:text-muted",
           error
             ? "border-rose-400 focus:border-rose-400 focus:ring-rose-400/25"
             : "border-control focus:border-accent focus:ring-accent/25",

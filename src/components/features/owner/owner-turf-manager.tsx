@@ -524,7 +524,7 @@ function TurfEditorPanel({
                 name="basePriceBdt"
                 type="number"
                 min="0"
-                label="Base price per slot (BDT ৳)"
+                label="Base price per slot (৳ BDT)"
                 required
                 value={basePriceBdt}
                 onChange={(e) => setBasePriceBdt(e.target.value)}
@@ -532,21 +532,35 @@ function TurfEditorPanel({
               <div className="space-y-1.5">
                 <label
                   htmlFor="owner-slot-duration"
-                  className="block text-sm font-medium text-ink"
+                  className="block text-sm font-bold text-ink"
                 >
                   Slot duration
                 </label>
-                <select
-                  id="owner-slot-duration"
-                  value={slotDurationMinutes}
-                  onChange={(e) => setSlotDurationMinutes(e.target.value)}
-                  className="block w-full rounded-lg border border-control bg-paper px-3 py-2.5 text-sm text-ink"
-                >
-                  <option value="30">30 minutes</option>
-                  <option value="60">60 minutes</option>
-                  <option value="90">90 minutes</option>
-                  <option value="120">120 minutes</option>
-                </select>
+                <div className="relative">
+                  <select
+                    id="owner-slot-duration"
+                    value={slotDurationMinutes}
+                    onChange={(e) => setSlotDurationMinutes(e.target.value)}
+                    className="block min-h-11 w-full appearance-none rounded-lg border border-control bg-paper py-2.5 pr-9 pl-3.5 text-sm text-ink transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
+                  >
+                    <option value="30">30 minutes</option>
+                    <option value="60">60 minutes</option>
+                    <option value="90">90 minutes</option>
+                    <option value="120">120 minutes</option>
+                  </select>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-muted"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </div>
               </div>
               <Input
                 name="contactPhone"
