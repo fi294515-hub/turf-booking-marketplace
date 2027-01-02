@@ -43,7 +43,7 @@ const SORT_OPTIONS: readonly { value: TurfSortOption; label: string }[] = [
 ];
 
 const INPUT_CLASS =
-  "h-11 w-full rounded-lg border border-control bg-paper px-3.5 text-sm font-medium text-ink placeholder:text-control transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25";
+  "h-11 w-full rounded-xl border border-control/80 bg-paper px-3.5 text-sm font-medium text-ink placeholder:text-muted/60 transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25";
 
 export function TurfDiscoveryFilters({
   initialValues,
@@ -144,7 +144,7 @@ export function TurfDiscoveryFilters({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-4 rounded-xl border border-line bg-surface p-4 shadow-[0_12px_32px_rgba(0,0,0,0.35)] sm:p-5"
+      className="space-y-4 rounded-2xl border border-line/90 bg-surface/92 p-4 shadow-[0_14px_38px_rgba(0,0,0,0.4)] ring-1 ring-inset ring-white/[0.04] backdrop-blur-md sm:p-5"
     >
       <div className="grid gap-3 md:grid-cols-12">
         <div className="relative md:col-span-4">

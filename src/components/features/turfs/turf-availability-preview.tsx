@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -42,6 +42,40 @@ const UNAVAILABLE_LABELS: Record<
   past: "Passed",
 };
 
+const WEEKDAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+const MONTH_SHORT = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+function buildQuickDates(startDateStr: string, days = 7) {
+  const [y, m, d] = startDateStr.split("-").map(Number);
+  if (!y || !m || !d) return [];
+  const baseUtc = Date.UTC(y, m - 1, d);
+  return Array.from({ length: days }).map((_, offset) => {
+    const dt = new Date(baseUtc + offset * 86_400_000);
+    const yyyy = dt.getUTCFullYear();
+    const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+    const dd = String(dt.getUTCDate()).padStart(2, "0");
+    return {
+      iso: `${yyyy}-${mm}-${dd}`,
+      weekday: offset === 0 ? "Today" : WEEKDAY_SHORT[dt.getUTCDay()],
+      dayNum: String(dt.getUTCDate()),
+      month: MONTH_SHORT[dt.getUTCMonth()],
+    };
+  });
+}
+
 function generateIdempotencyKey(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
     return `bk-${crypto.randomUUID()}`;
@@ -68,6 +102,12 @@ export function TurfAvailabilityPreview({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const idempotencyKeyRef = useRef<string>(generateIdempotencyKey());
+
+  const quickDates = useMemo(() => buildQuickDates(initialDate, 7), [initialDate]);
+  const openCount = useMemo(
+    () => slots.filter((s) => s.available).length,
+    [slots],
+  );
 
   const fetchSlots = useCallback(
     async (date: string) => {
@@ -154,21 +194,27 @@ export function TurfAvailabilityPreview({
   }
 
   return (
-    <div className="space-y-5 rounded-2xl border border-line bg-surface p-5 shadow-[0_14px_36px_rgba(0,0,0,0.4)] sm:p-6">
+    <div className="space-y-5 rounded-2xl border border-line bg-surface p-5 shadow-[0_18px_48px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-white/[0.05] sm:p-6">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h2 className="font-display text-2xl font-black italic uppercase tracking-tight text-ink">
-            Pick your slot
-          </h2>
+          <div className="flex items-center gap-2">
+            <h2 className="font-display text-2xl font-black italic uppercase tracking-tight text-ink">
+              Pick your slot
+            </h2>
+            <span className="inline-flex items-center gap-1 rounded-full border border-accent/35 bg-violet-tint px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-accent">
+              <span className="size-1.5 rounded-full bg-lime" />
+              {openCount} open
+            </span>
+          </div>
           <p className="mt-0.5 text-xs text-muted">
-            {slotDurationMinutes}-min slots · Server-verified (Asia/Dhaka)
+            {slotDurationMinutes}-min slots · Live server locks (Asia/Dhaka)
           </p>
         </div>
         <button
           type="button"
           onClick={() => void fetchSlots(selectedDate)}
           disabled={loading}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-control bg-paper px-3 text-xs font-bold text-ink transition-colors hover:border-accent hover:text-accent cursor-pointer disabled:opacity-50"
+          className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-control/80 bg-paper px-3 text-xs font-bold text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
         >
           <RefreshCw
             className={cn("h-3.5 w-3.5", loading ? "animate-spin" : "")}
@@ -178,13 +224,49 @@ export function TurfAvailabilityPreview({
         </button>
       </div>
 
+      {/* Playtomic-Style 7-Day Horizontal Quick Date Picker */}
+      {quickDates.length > 0 ? (
+        <div
+          role="group"
+          aria-label="Quick select play date"
+          className="flex gap-1.5 overflow-x-auto pb-1"
+        >
+          {quickDates.map((d) => {
+            const active = selectedDate === d.iso;
+            return (
+              <button
+                key={d.iso}
+                type="button"
+                onClick={() => handleDateChange(d.iso)}
+                className={cn(
+                  "flex min-w-[54px] shrink-0 cursor-pointer flex-col items-center rounded-xl border px-2 py-2 text-center transition-all",
+                  active
+                    ? "border-lime bg-lime text-paper shadow-[0_6px_18px_rgba(216,255,75,0.22)]"
+                    : "border-line bg-paper text-muted hover:border-accent/60 hover:text-ink",
+                )}
+              >
+                <span className="text-[10px] font-bold uppercase tracking-wider">
+                  {d.weekday}
+                </span>
+                <span className="mt-0.5 font-heading text-base leading-tight font-bold">
+                  {d.dayNum}
+                </span>
+                <span className="text-[9px] font-semibold uppercase opacity-80">
+                  {d.month}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
       <div className="space-y-1.5">
         <label
           htmlFor="availability-date"
-          className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted"
+          className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-muted"
         >
           <CalendarDays className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-          Play date
+          Or pick any date
         </label>
         <input
           id="availability-date"
@@ -192,7 +274,7 @@ export function TurfAvailabilityPreview({
           min={initialDate}
           value={selectedDate}
           onChange={(e) => handleDateChange(e.target.value)}
-          className="min-h-11 w-full rounded-lg border border-control bg-paper px-3.5 text-sm font-semibold text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
+          className="min-h-10 w-full rounded-xl border border-control/80 bg-paper px-3.5 text-sm font-semibold text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
         />
       </div>
 
@@ -203,7 +285,7 @@ export function TurfAvailabilityPreview({
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-16 animate-pulse rounded-lg border border-line bg-paper"
+              className="h-16 animate-pulse rounded-xl border border-line bg-paper"
             />
           ))}
         </div>
@@ -231,34 +313,38 @@ export function TurfAvailabilityPreview({
                   idempotencyKeyRef.current = generateIdempotencyKey();
                 }}
                 className={cn(
-                  "flex flex-col items-start rounded-lg border p-2.5 text-left transition-colors",
+                  "flex flex-col items-start rounded-xl border p-3 text-left transition-all duration-150",
                   slot.available
                     ? isSelected
-                      ? "border-accent bg-violet text-white shadow-[0_6px_18px_rgba(96,41,237,0.35)] cursor-pointer"
-                      : "border-control bg-paper text-ink hover:border-accent cursor-pointer"
-                    : "border-line/60 bg-paper/40 text-control line-through cursor-not-allowed opacity-65",
+                      ? "border-lime bg-violet text-white shadow-[0_8px_22px_rgba(16,185,129,0.34)] ring-1 ring-lime/60 cursor-pointer"
+                      : "border-line bg-paper text-ink hover:border-accent hover:bg-raised/70 cursor-pointer"
+                    : "border-line/50 bg-paper/40 text-muted/50 line-through cursor-not-allowed opacity-60",
                 )}
               >
-                <span className="flex items-center gap-1 text-xs font-extrabold">
+                <span className="flex items-center gap-1 font-mono text-xs font-bold">
                   <Clock className="h-3 w-3 opacity-80" aria-hidden="true" />
                   {slot.startTime}–{slot.endTime}
                 </span>
                 <div className="mt-1.5 flex w-full items-center justify-between gap-1 text-[11px]">
                   <span
                     className={cn(
-                      "font-extrabold",
-                      isSelected ? "text-lime" : slot.available ? "text-accent" : "text-control",
+                      "font-heading font-bold",
+                      isSelected
+                        ? "text-lime"
+                        : slot.available
+                          ? "text-accent"
+                          : "text-muted/60",
                     )}
                   >
                     {priceText}
                   </span>
                   <span
                     className={cn(
-                      "rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide",
+                      "rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide",
                       isSelected
                         ? "bg-white/20 text-white"
                         : slot.available
-                          ? "bg-lime/15 text-lime"
+                          ? "bg-accent/15 text-accent"
                           : "bg-raised text-muted",
                     )}
                   >
@@ -282,7 +368,7 @@ export function TurfAvailabilityPreview({
             </p>
             <p className="text-ink/90">
               Locked price snapshot:{" "}
-              <strong className="text-white">
+              <strong className="font-heading text-white">
                 {formatBdtFromPaisa(
                   parseNumericStringToPaisa(selectedSlot.priceBdt.toFixed(2)),
                 )}
@@ -306,7 +392,7 @@ export function TurfAvailabilityPreview({
                 placeholder="e.g. 7v7 team, need match ball"
                 value={customerNotes}
                 onChange={(e) => setCustomerNotes(e.target.value)}
-                className="min-h-9 w-full rounded-lg border border-control bg-paper px-3 text-xs text-ink placeholder:text-control focus:border-accent focus:outline-none"
+                className="min-h-9 w-full rounded-lg border border-control bg-paper px-3 text-xs text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none"
               />
             </div>
           ) : null}
@@ -322,6 +408,7 @@ export function TurfAvailabilityPreview({
       ) : isAuthenticated ? (
         userRole === "customer" ? (
           <Button
+            variant="lime"
             size="lg"
             className="w-full"
             disabled={!selectedSlot || loading || submitting}
@@ -350,7 +437,7 @@ export function TurfAvailabilityPreview({
       ) : (
         <Link
           href={`/login?next=${encodeURIComponent(`/turfs/${slug}`)}`}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-violet px-5 text-sm font-extrabold text-white shadow-[0_6px_18px_rgba(96,41,237,0.3)] transition-colors hover:bg-violet-hover"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-lime px-5 text-sm font-extrabold text-paper shadow-[0_10px_28px_rgba(216,255,75,0.22)] transition-all hover:bg-[#e5ff78]"
         >
           Sign in to Request Booking
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
