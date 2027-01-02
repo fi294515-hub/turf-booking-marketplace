@@ -11,7 +11,7 @@ import {
   listScopedDisputes,
   listScopedRefundRequests,
 } from "@/services/disputes-refunds.service";
-import { getOwnerOverviewMetrics } from "@/services/owner-dashboard.service";
+import { getUnreadNotificationCount } from "@/services/notification.service";
 
 export const metadata: Metadata = {
   title: "Owner — Disputes & Refunds",
@@ -24,10 +24,10 @@ async function OwnerDisputesContent() {
   if (user.status === "suspended") redirect("/suspended");
   if (user.role !== "owner") redirect(ROLE_DASHBOARD_ROUTES[user.role]);
 
-  const [disputes, refunds, metrics] = await Promise.all([
+  const [disputes, refunds, unreadCount] = await Promise.all([
     listScopedDisputes(),
     listScopedRefundRequests(),
-    getOwnerOverviewMetrics(),
+    getUnreadNotificationCount(),
   ]);
 
   return (
@@ -35,10 +35,7 @@ async function OwnerDisputesContent() {
       portalTitle="Owner Portal"
       user={user}
       logoutRedirect="/owner-login"
-      navItems={getOwnerNavItems(
-        "/owner/disputes",
-        metrics.unreadNotificationsCount,
-      )}
+      navItems={getOwnerNavItems("/owner/disputes", unreadCount)}
     >
       <div className="space-y-6">
         <div>

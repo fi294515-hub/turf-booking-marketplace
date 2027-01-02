@@ -15,7 +15,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { TurfMap } from "@/components/features/maps/turf-map";
+import { TurfMapDynamic } from "@/components/features/maps/turf-map-dynamic";
 import { ReportReviewButton } from "@/components/features/reviews/report-review-button";
 import { FavoriteToggleButton } from "@/components/features/turfs/favorite-toggle-button";
 import { TurfAvailabilityPreview } from "@/components/features/turfs/turf-availability-preview";
@@ -36,6 +36,7 @@ import { getCurrentCustomerFavoriteIds } from "@/services/favorites.service";
 import {
   getApprovedTurfBySlug,
   getTurfDateAvailabilityPreview,
+  type PublicTurfDetail,
 } from "@/services/turf-discovery.service";
 
 export const metadata: Metadata = {
@@ -47,6 +48,56 @@ async function NavbarWithSession() {
   return <PublicNavbar user={user} />;
 }
 
+async function TurfAvailabilityPanel({
+  turf,
+  todayDhaka,
+  userRole,
+  isAuthenticated,
+  bookingServiceReady,
+}: {
+  turf: PublicTurfDetail;
+  todayDhaka: string;
+  userRole: "customer" | "owner" | "admin" | null;
+  isAuthenticated: boolean;
+  bookingServiceReady: boolean;
+}) {
+  const initialSlots = await getTurfDateAvailabilityPreview(
+    turf.id,
+    todayDhaka,
+    turf,
+  );
+  return (
+    <TurfAvailabilityPreview
+      turfId={turf.id}
+      slug={turf.slug}
+      initialDate={todayDhaka}
+      initialSlots={initialSlots}
+      slotDurationMinutes={turf.slotDurationMinutes}
+      isAuthenticated={isAuthenticated}
+      userRole={userRole}
+      bookingServiceReady={bookingServiceReady}
+    />
+  );
+}
+
+function AvailabilityCardSkeleton() {
+  return (
+    <div className="space-y-4 rounded-2xl border border-line bg-surface p-6">
+      <div className="h-7 w-44 animate-pulse rounded-lg bg-raised" />
+      <div className="flex gap-1.5">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className="h-16 flex-1 animate-pulse rounded-xl bg-raised" />
+        ))}
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className="h-16 animate-pulse rounded-xl bg-raised" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 async function TurfDetailsContent({
   params,
 }: {
@@ -54,19 +105,17 @@ async function TurfDetailsContent({
 }) {
   await connection();
   const { slug } = await params;
-  const turf = await getApprovedTurfBySlug(slug);
+  const [turf, user, favoriteIds] = await Promise.all([
+    getApprovedTurfBySlug(slug),
+    getCurrentUserContext(),
+    getCurrentCustomerFavoriteIds(),
+  ]);
 
   if (!turf) {
     notFound();
   }
 
   const todayDhaka = getDhakaDateKey();
-  const [initialSlots, user, favoriteIds] = await Promise.all([
-    getTurfDateAvailabilityPreview(turf.id, todayDhaka),
-    getCurrentUserContext(),
-    getCurrentCustomerFavoriteIds(),
-  ]);
-
   const isSaved = favoriteIds.includes(turf.id);
   const isCustomer = user?.role === "customer";
   const bookingServiceReady = getServerIntegrationStatus().ready;
@@ -299,7 +348,7 @@ async function TurfDetailsContent({
             <h2 className="font-display text-2xl font-black italic uppercase tracking-tight text-ink">
               Location
             </h2>
-            <TurfMap
+            <TurfMapDynamic
               singleTurfMode
               heightClassName="h-72"
               markers={[
@@ -386,19 +435,18 @@ async function TurfDetailsContent({
           </section>
         </div>
 
-        {/* Right sticky column: Live Availability & Booking */}
+        {/* Right sticky column: Live Availability & Booking (streamed independently) */}
         <aside className="lg:col-span-4">
           <div className="lg:sticky lg:top-24">
-            <TurfAvailabilityPreview
-              turfId={turf.id}
-              slug={turf.slug}
-              initialDate={todayDhaka}
-              initialSlots={initialSlots}
-              slotDurationMinutes={turf.slotDurationMinutes}
-              isAuthenticated={Boolean(user)}
-              userRole={user?.role ?? null}
-              bookingServiceReady={bookingServiceReady}
-            />
+            <Suspense fallback={<AvailabilityCardSkeleton />}>
+              <TurfAvailabilityPanel
+                turf={turf}
+                todayDhaka={todayDhaka}
+                isAuthenticated={Boolean(user)}
+                userRole={user?.role ?? null}
+                bookingServiceReady={bookingServiceReady}
+              />
+            </Suspense>
           </div>
         </aside>
       </div>

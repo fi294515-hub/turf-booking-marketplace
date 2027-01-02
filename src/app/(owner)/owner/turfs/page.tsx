@@ -8,7 +8,7 @@ import { PortalShell, PortalSkeleton } from "@/components/layout/portal-shell";
 import { ROLE_DASHBOARD_ROUTES } from "@/lib/config/constants";
 import { getDhakaDateKey } from "@/lib/utils/datetime";
 import { getCurrentUserContext } from "@/services/auth-context.service";
-import { getOwnerOverviewMetrics } from "@/services/owner-dashboard.service";
+import { getUnreadNotificationCount } from "@/services/notification.service";
 import { listOwnerAssignedTurfs } from "@/services/owner-turfs.service";
 
 export const metadata: Metadata = {
@@ -22,9 +22,9 @@ async function OwnerTurfsContent() {
   if (user.status === "suspended") redirect("/suspended");
   if (user.role !== "owner") redirect(ROLE_DASHBOARD_ROUTES[user.role]);
 
-  const [turfs, metrics] = await Promise.all([
+  const [turfs, unreadCount] = await Promise.all([
     listOwnerAssignedTurfs(),
-    getOwnerOverviewMetrics(),
+    getUnreadNotificationCount(),
   ]);
 
   return (
@@ -32,7 +32,7 @@ async function OwnerTurfsContent() {
       portalTitle="Owner Portal"
       user={user}
       logoutRedirect="/owner-login"
-      navItems={getOwnerNavItems("/owner/turfs", metrics.unreadNotificationsCount)}
+      navItems={getOwnerNavItems("/owner/turfs", unreadCount)}
     >
       <div className="space-y-6">
         <div>

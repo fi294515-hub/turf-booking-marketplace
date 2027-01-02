@@ -10,7 +10,7 @@ import { ROLE_DASHBOARD_ROUTES } from "@/lib/config/constants";
 import { ConfigurationError } from "@/lib/errors";
 import { getCurrentUserContext } from "@/services/auth-context.service";
 import { getOwnerCommissionDashboard } from "@/services/commission.service";
-import { getOwnerOverviewMetrics } from "@/services/owner-dashboard.service";
+import { getUnreadNotificationCount } from "@/services/notification.service";
 
 export const metadata: Metadata = {
   title: "Owner — Commission Statements & Settlements",
@@ -29,12 +29,12 @@ async function OwnerCommissionsContent() {
   let unreadCount = 0;
 
   try {
-    const [d, metrics] = await Promise.all([
+    const [d, unread] = await Promise.all([
       getOwnerCommissionDashboard(),
-      getOwnerOverviewMetrics(),
+      getUnreadNotificationCount(),
     ]);
     dashboard = d;
-    unreadCount = metrics.unreadNotificationsCount;
+    unreadCount = unread;
   } catch (error) {
     if (error instanceof ConfigurationError) {
       configError = error.message;

@@ -4,7 +4,10 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { TurfMap, type MapTurfMarker } from "@/components/features/maps/turf-map";
+import {
+  TurfMapDynamic,
+  type MapTurfMarker,
+} from "@/components/features/maps/turf-map-dynamic";
 import { TurfCard } from "@/components/features/turfs/turf-card";
 import { TurfDiscoveryFilters } from "@/components/features/turfs/turf-discovery-filters";
 import { PublicFooter } from "@/components/layout/public-footer";
@@ -161,7 +164,7 @@ async function TurfDiscoveryContent({
       </div>
 
       {view === "map" ? (
-        <TurfMap markers={markers} heightClassName="h-[460px]" />
+        <TurfMapDynamic markers={markers} heightClassName="h-[460px]" />
       ) : null}
 
       {results.items.length === 0 ? (

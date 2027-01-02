@@ -110,11 +110,23 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  // Fast-path all non-protected, non-auth-entry public routes (/, /turfs, /turfs/[slug],
+  // policy pages, public APIs). These pages do not redirect based on auth state and their
+  // own Server Components resolve optional user session cleanly via React.cache().
+  if (!requiredPortal && !isAuthEntry && pathname !== "/suspended") {
+    return NextResponse.next();
+  }
+
   const hasSupabaseCookie = request.cookies
     .getAll()
     .some((c) => c.name.startsWith("sb-"));
 
-  if (!requiredPortal && !isAuthEntry && pathname !== "/suspended" && !hasSupabaseCookie) {
+  if (!hasSupabaseCookie) {
+    if (requiredPortal) {
+      const loginUrl = new URL(loginPathForPortal(requiredPortal), request.url);
+      loginUrl.searchParams.set("next", pathname);
+      return NextResponse.redirect(loginUrl);
+    }
     return NextResponse.next();
   }
 
@@ -150,12 +162,16 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  // Always verify user via Supabase Auth server (never trust cookie payload alone)
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Cryptographically verify JWT locally via JWKS (getClaims) without blocking on a
+  // remote Supabase Auth HTTP round-trip; refreshes expired access tokens automatically.
+  const { data: claimsData, error: claimsError } =
+    await supabase.auth.getClaims();
+  const userId =
+    !claimsError && typeof claimsData?.claims?.sub === "string"
+      ? claimsData.claims.sub
+      : null;
 
-  if (!user) {
+  if (!userId) {
     if (requiredPortal) {
       const loginUrl = new URL(loginPathForPortal(requiredPortal), request.url);
       loginUrl.searchParams.set("next", pathname);
@@ -164,15 +180,10 @@ export async function proxy(request: NextRequest) {
     return response;
   }
 
-  // Only query public.users when entering protected portals or auth entry pages
-  if (!requiredPortal && !isAuthEntry && pathname !== "/suspended") {
-    return response;
-  }
-
   const { data: profile } = await supabase
     .from("users")
     .select("role, status")
-    .eq("id", user.id)
+    .eq("id", userId)
     .maybeSingle();
 
   const role = (profile?.role ?? "customer") as UserRole;

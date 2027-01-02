@@ -7,7 +7,7 @@ import { OwnerReviewsClient } from "@/components/features/reviews/owner-reviews-
 import { PortalShell, PortalSkeleton } from "@/components/layout/portal-shell";
 import { ROLE_DASHBOARD_ROUTES } from "@/lib/config/constants";
 import { getCurrentUserContext } from "@/services/auth-context.service";
-import { getOwnerOverviewMetrics } from "@/services/owner-dashboard.service";
+import { getUnreadNotificationCount } from "@/services/notification.service";
 import { listOwnerReviews } from "@/services/reviews.service";
 
 export const metadata: Metadata = {
@@ -21,9 +21,9 @@ async function OwnerReviewsContent() {
   if (user.status === "suspended") redirect("/suspended");
   if (user.role !== "owner") redirect(ROLE_DASHBOARD_ROUTES[user.role]);
 
-  const [reviews, metrics] = await Promise.all([
+  const [reviews, unreadCount] = await Promise.all([
     listOwnerReviews(),
-    getOwnerOverviewMetrics(),
+    getUnreadNotificationCount(),
   ]);
 
   return (
@@ -31,10 +31,7 @@ async function OwnerReviewsContent() {
       portalTitle="Owner Portal"
       user={user}
       logoutRedirect="/owner-login"
-      navItems={getOwnerNavItems(
-        "/owner/reviews",
-        metrics.unreadNotificationsCount,
-      )}
+      navItems={getOwnerNavItems("/owner/reviews", unreadCount)}
     >
       <div className="space-y-6">
         <div>

@@ -10,7 +10,7 @@ import { ROLE_DASHBOARD_ROUTES } from "@/lib/config/constants";
 import { ConfigurationError } from "@/lib/errors";
 import { getCurrentUserContext } from "@/services/auth-context.service";
 import { listOwnerBookings } from "@/services/booking.service";
-import { getOwnerOverviewMetrics } from "@/services/owner-dashboard.service";
+import { getUnreadNotificationCount } from "@/services/notification.service";
 
 export const metadata: Metadata = {
   title: "Owner — Booking Requests & History",
@@ -28,12 +28,12 @@ async function OwnerBookingsContent() {
   let unreadCount = 0;
 
   try {
-    const [b, metrics] = await Promise.all([
+    const [b, unread] = await Promise.all([
       listOwnerBookings(),
-      getOwnerOverviewMetrics(),
+      getUnreadNotificationCount(),
     ]);
     bookings = b;
-    unreadCount = metrics.unreadNotificationsCount;
+    unreadCount = unread;
   } catch (error) {
     if (error instanceof ConfigurationError) {
       configError = error.message;
