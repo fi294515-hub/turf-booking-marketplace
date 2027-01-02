@@ -502,7 +502,7 @@ export default function HomePage() {
         </section>
 
         {/* Overlapping Liquid-Glass Command Search Dock */}
-        <div className={`${SHELL} relative z-10 -mt-[54px]`}>
+        <div className={`${SHELL} relative z-20 -mt-[54px]`}>
           <HeroSearchForm />
         </div>
 
