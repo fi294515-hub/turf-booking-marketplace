@@ -414,10 +414,10 @@ export default function HomePage() {
       </Suspense>
 
       <main className="flex-1">
-        {/* Cinematic Floodlit Stadium Hero */}
+        {/* Cinematic Midnight Black & Electric Blue Stadium Hero */}
         <section
           aria-labelledby="hero-title"
-          className="relative isolate overflow-hidden bg-[#050d0a] text-white"
+          className="relative isolate overflow-hidden bg-[#04070f] text-white"
         >
           <Image
             src="/images/hero-turf.jpg"
@@ -427,45 +427,56 @@ export default function HomePage() {
             sizes="100vw"
             className="-z-20 object-cover object-[64%_58%] scale-[1.01]"
           />
-          {/* Left-weighted editorial scrim + subtle stadium emerald glow */}
+          {/* Left-weighted Obsidian Black + Deep Championship Blue scrim */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 -z-10 bg-[linear-gradient(95deg,rgba(5,11,9,0.96)_0%,rgba(5,11,9,0.82)_38%,rgba(5,11,9,0.34)_72%,rgba(5,11,9,0.18)_100%)] max-sm:bg-[linear-gradient(180deg,rgba(5,11,9,0.92)_0%,rgba(5,11,9,0.78)_60%,rgba(5,11,9,0.92)_100%)]"
+            className="absolute inset-0 -z-10 bg-[linear-gradient(95deg,rgba(4,7,15,0.97)_0%,rgba(7,14,32,0.84)_40%,rgba(7,16,38,0.36)_72%,rgba(5,8,15,0.2)_100%)] max-sm:bg-[linear-gradient(180deg,rgba(4,7,15,0.94)_0%,rgba(7,14,32,0.8)_60%,rgba(4,7,15,0.94)_100%)]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 left-1/3 -z-10 h-96 w-96 rounded-full bg-accent/12 blur-[120px]"
+            className="pointer-events-none absolute -top-24 left-1/3 -z-10 h-96 w-96 rounded-full bg-[#2563eb]/20 blur-[130px]"
           />
 
           <div
             className={`${SHELL} relative flex min-h-[540px] flex-col justify-center pt-14 pb-[118px] lg:min-h-[570px]`}
           >
-            <div className="mb-6 inline-flex w-fit items-center gap-2.5 rounded-full border border-accent/35 bg-[#081712]/85 px-4 py-1.5 text-xs font-bold tracking-[0.14em] text-accent uppercase backdrop-blur-md">
-              <span className="relative flex size-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime opacity-75" />
-                <span className="relative inline-flex size-2 rounded-full bg-lime" />
-              </span>
-              Bangladesh · Live Arena Network
+            <div className="mb-6 flex flex-wrap items-center gap-3">
+              <div className="inline-flex w-fit items-center gap-2.5 rounded-full border border-accent/40 bg-[#071126]/90 px-4 py-1.5 text-xs font-bold tracking-[0.14em] text-accent uppercase backdrop-blur-md">
+                <span className="relative flex size-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime opacity-75" />
+                  <span className="relative inline-flex size-2 rounded-full bg-lime" />
+                </span>
+                Bangladesh · Live Arena Network
+              </div>
+
+              <Link
+                href="/owner-login"
+                className="inline-flex items-center gap-1.5 rounded-full border border-accent/35 bg-violet/25 px-3.5 py-1.5 text-xs font-extrabold text-white backdrop-blur-md transition-all hover:border-accent hover:bg-violet"
+              >
+                <Building2 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+                Own a Turf? Open Owner Portal
+                <ArrowRight className="h-3 w-3 text-lime" aria-hidden="true" />
+              </Link>
             </div>
 
             <h1
               id="hero-title"
-              className="font-display text-[clamp(3.9rem,8.6vw,7.6rem)] leading-[0.86] font-black italic tracking-[-0.025em] text-white uppercase drop-shadow-[0_12px_32px_rgba(0,0,0,0.65)]"
+              className="font-display text-[clamp(3.9rem,8.6vw,7.6rem)] leading-[0.86] font-black italic tracking-[-0.025em] text-white uppercase drop-shadow-[0_12px_32px_rgba(0,0,0,0.7)]"
             >
               Book it.
               <br />
-              <span className="bg-gradient-to-r from-lime via-[#e9ff88] to-accent bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-accent via-[#7dd3fc] to-lime bg-clip-text text-transparent">
                 Play it.
               </span>
             </h1>
 
-            <p className="mt-6 max-w-[465px] text-base leading-relaxed text-[#d7e8e0] sm:text-lg">
+            <p className="mt-6 max-w-[465px] text-base leading-relaxed text-[#d4e2f7] sm:text-lg">
               Discover FIFA-grade floodlit football turfs across Dhaka,
               Chattogram &amp; Sylhet. Lock real-time slots, pay owners
               directly, and step onto the pitch.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs font-semibold text-[#cbe0d6]">
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-xs font-semibold text-[#c4d5ef]">
               <span className="inline-flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-lime" aria-hidden="true" />
                 Zero double-booking holds
@@ -677,14 +688,14 @@ export default function HomePage() {
 
         {/* Turf Owner Partner Banner */}
         <section className={`${SHELL} py-16`}>
-          <div className="relative overflow-hidden rounded-3xl border border-accent/30 bg-gradient-to-br from-[#08241b] via-[#0c1916] to-[#07110e] p-8 shadow-[0_24px_64px_rgba(0,0,0,0.5)] sm:p-12">
+          <div className="relative overflow-hidden rounded-3xl border border-accent/35 bg-gradient-to-br from-[#081633] via-[#0b1326] to-[#05080f] p-8 shadow-[0_24px_64px_rgba(0,0,0,0.6)] sm:p-12">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-lime/12 blur-[100px]"
+              className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-[#2563eb]/25 blur-[110px]"
             />
             <div className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
               <div className="max-w-2xl space-y-3">
-                <span className="inline-flex items-center gap-2 rounded-full border border-lime/35 bg-lime/10 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-lime">
+                <span className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-violet/25 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-accent">
                   <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
                   For Football Turf Owners
                 </span>
@@ -692,7 +703,7 @@ export default function HomePage() {
                   Fill empty slots. Keep{" "}
                   <span className="text-lime">100% direct</span> payouts.
                 </h2>
-                <p className="text-sm leading-6 text-[#cce2d8] sm:text-base">
+                <p className="text-sm leading-6 text-[#c5d6f0] sm:text-base">
                   Receive bKash, Nagad, Bank, or Cash directly from players with
                   zero gateway settlement delays, plus a free 1-click walk-in
                   slot calendar and automated commission ledger.

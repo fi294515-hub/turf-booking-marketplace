@@ -9,7 +9,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-paper text-ink">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[480px] bg-[radial-gradient(ellipse_65%_60%_at_50%_0%,rgba(16,185,129,0.2),transparent_70%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[480px] bg-[radial-gradient(ellipse_65%_60%_at_50%_0%,rgba(37,99,235,0.24),transparent_70%)]"
       />
       <div
         aria-hidden="true"

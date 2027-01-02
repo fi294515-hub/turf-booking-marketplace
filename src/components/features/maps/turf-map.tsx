@@ -120,10 +120,10 @@ function buildPopupHtml(
   const directionsUrl = escapeHtml(
     buildDirectionsUrl(item.latitude, item.longitude),
   );
-  const titleColor = variant === "dark" ? "#f2fbf7" : "#060b0a";
-  const subColor = variant === "dark" ? "#93afa5" : "#355249";
-  const priceColor = variant === "dark" ? "#d8ff4b" : "#047857";
-  const linkColor = variant === "dark" ? "#34d399" : "#047857";
+  const titleColor = variant === "dark" ? "#f4f8ff" : "#05080f";
+  const subColor = variant === "dark" ? "#93a7c7" : "#314772";
+  const priceColor = variant === "dark" ? "#d8ff4b" : "#1d4ed8";
+  const linkColor = variant === "dark" ? "#38bdf8" : "#1d4ed8";
 
   const detailsLink = singleTurfMode
     ? ""
@@ -142,9 +142,9 @@ function buildPopupHtml(
 
 function buildPinHtml(item: MapTurfMarker, isSelected: boolean): string {
   const safePrice = escapeHtml(item.priceLabel);
-  const bg = isSelected ? "#d8ff4b" : "#047857";
-  const fg = isSelected ? "#060b0a" : "#ffffff";
-  const border = isSelected ? "#060b0a" : "#34d399";
+  const bg = isSelected ? "#d8ff4b" : "#1d4ed8";
+  const fg = isSelected ? "#05080f" : "#ffffff";
+  const border = isSelected ? "#05080f" : "#38bdf8";
 
   return `<div style="position:relative;transform:translate(-50%,-100%);display:inline-flex;flex-direction:column;align-items:center;pointer-events:auto;">
     <div style="background:${bg};color:${fg};border:2px solid ${border};border-radius:9999px;padding:3px 9px;font-size:11px;font-weight:800;font-family:system-ui,sans-serif;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,0.45);line-height:1.25;">
