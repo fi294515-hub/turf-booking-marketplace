@@ -108,7 +108,7 @@ export function HeroSearchForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="grid gap-2.5 rounded-2xl border border-line/90 bg-surface/92 p-3 shadow-[0_24px_64px_rgba(0,0,0,0.68)] ring-1 ring-inset ring-white/[0.06] backdrop-blur-xl sm:grid-cols-2 lg:grid-cols-[1.18fr_1.15fr_0.95fr_auto] lg:items-center lg:gap-0 lg:p-3.5"
+      className="relative z-20 grid gap-2.5 rounded-2xl border border-line/90 bg-surface/92 p-3 shadow-[0_24px_64px_rgba(0,0,0,0.68)] ring-1 ring-inset ring-white/[0.06] backdrop-blur-xl sm:grid-cols-2 lg:grid-cols-[1.18fr_1.15fr_0.95fr_auto] lg:items-center lg:gap-0 lg:p-3.5"
     >
       {/* Custom Stadium Emerald Location Selector */}
       <div ref={dropdownRef} className="relative min-w-0">

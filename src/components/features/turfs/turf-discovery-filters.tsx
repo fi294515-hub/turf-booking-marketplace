@@ -144,10 +144,10 @@ export function TurfDiscoveryFilters({
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-4 rounded-2xl border border-line/90 bg-surface/92 p-4 shadow-[0_14px_38px_rgba(0,0,0,0.4)] ring-1 ring-inset ring-white/[0.04] backdrop-blur-md sm:p-5"
+      className="relative z-20 space-y-4 rounded-2xl border border-line/90 bg-surface/92 p-4 shadow-[0_14px_38px_rgba(0,0,0,0.4)] ring-1 ring-inset ring-white/[0.04] backdrop-blur-md sm:p-5"
     >
-      <div className="grid gap-3 md:grid-cols-12">
-        <div className="relative md:col-span-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="relative min-w-0 sm:col-span-2 lg:col-span-4">
           <Search
             className="pointer-events-none absolute top-3.5 left-3.5 h-4 w-4 text-accent"
             aria-hidden="true"
@@ -168,7 +168,7 @@ export function TurfDiscoveryFilters({
           placeholder="City (Dhaka)"
           value={city}
           onChange={(e) => setCity(e.target.value)}
-          className={cn(INPUT_CLASS, "md:col-span-2")}
+          className={cn(INPUT_CLASS, "min-w-0 lg:col-span-2")}
         />
 
         <input
@@ -177,30 +177,31 @@ export function TurfDiscoveryFilters({
           placeholder="Area (Dhanmondi)"
           value={area}
           onChange={(e) => setArea(e.target.value)}
-          className={cn(INPUT_CLASS, "md:col-span-3")}
+          className={cn(INPUT_CLASS, "min-w-0 lg:col-span-2")}
         />
 
-        <div className="flex gap-2 md:col-span-3">
-          <Button type="submit" size="lg" className="flex-1">
+        <div className="flex min-w-0 gap-2 sm:col-span-2 lg:col-span-4">
+          <Button type="submit" size="md" className="min-h-11 min-w-0 flex-1 px-3 sm:px-4">
             Search
           </Button>
           <Button
             type="button"
             variant="secondary"
-            size="lg"
+            size="md"
             onClick={() => setShowAdvanced((v) => !v)}
             aria-expanded={showAdvanced}
-            className={
+            className={cn(
+              "min-h-11 shrink-0 px-3 sm:px-4",
               showAdvanced
                 ? "border-accent bg-violet-tint text-accent hover:bg-violet-tint-hover"
-                : undefined
-            }
+                : undefined,
+            )}
           >
             <SlidersHorizontal
-              className="h-4 w-4 text-accent"
+              className="h-4 w-4 shrink-0 text-accent"
               aria-hidden="true"
             />
-            Filters
+            <span>Filters</span>
           </Button>
         </div>
       </div>
@@ -348,7 +349,7 @@ export function TurfDiscoveryFilters({
               <ul
                 role="listbox"
                 aria-label="Sort options"
-                className="absolute left-0 z-40 mt-1.5 w-48 rounded-xl border border-line bg-surface p-1.5 shadow-[0_14px_34px_rgba(0,0,0,0.65)]"
+                className="absolute left-0 z-50 mt-1.5 w-48 rounded-xl border border-line bg-surface p-1.5 shadow-[0_18px_44px_rgba(0,0,0,0.85)] ring-1 ring-white/10"
               >
                 {SORT_OPTIONS.map((option) => {
                   const active = option.value === sort;

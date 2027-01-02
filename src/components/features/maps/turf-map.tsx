@@ -349,7 +349,7 @@ export function TurfMap({
   }, [engine, activeMarkerId]);
 
   return (
-    <div className="space-y-3">
+    <div className="relative z-0 isolate space-y-3">
       <div className="relative overflow-hidden rounded-2xl border border-line bg-surface">
         {/* Top map controls bar */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface/95 px-4 py-2.5 text-xs">
